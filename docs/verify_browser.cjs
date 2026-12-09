@@ -475,17 +475,17 @@ async function projectLinks(page, viewport) {
   const destination = path.join(outputDir, 'project-home-' + page.viewportSize().width + '.png');
   await page.screenshot({ path: destination, fullPage: true, animations: 'disabled' });
   screenshots.push(destination);
-  check(await page.locator('.landing-card').count() === 10, 'Project home has ten contribution cards');
+  check(await page.locator('.landing-card').count() === 11, 'Project home has eleven contribution cards');
   check(await page.locator('nav.top-nav, .site-nav, .global-nav').count() === 0, 'Project home has no global top menu');
-  const coreFields = await page.locator('.landing-card').evaluateAll(cards => cards.map(card => [
+  const coreFields = await page.locator('.landing-card:not(#convex-ula)').evaluateAll(cards => cards.map(card => [
     ':scope > .entry-index', ':scope > .entry-main', ':scope > .entry-main > .eyebrow',
     ':scope > .entry-main > h2 > a', ':scope > .entry-main > p', ':scope > .entry-meta',
     ':scope > .entry-meta > .entry-source > a', ':scope > .entry-meta > .card-scope',
     ':scope > .entry-meta > p > a[href$="FullProof.pdf"]',
   ].map(selector => card.querySelectorAll(selector).length)));
   check(coreFields.every(fields => fields.every(count => count === 1)),
-    'Every homepage entry has exactly one of each shared core field; optional assumption paragraphs may vary', coreFields);
-  check(await page.locator('.landing-card a[href$="FullProof.pdf"]').count() === 10, 'Every homepage entry offers a complete proof PDF');
+    'Each formalized development has the shared homepage fields', coreFields);
+  check(await page.locator('.landing-card a[href$="FullProof.pdf"]').count() === 10, 'Each formalized development offers a complete proof PDF');
   check((await page.locator('.landing-card h2').allTextContents()).includes('Unadjusted Langevin under Strong Convexity'),
     'ULA card states the strong convexity assumption');
   check((await page.locator('.landing-card h2').allTextContents()).includes('Interacting Particle Langevin under Strong Convexity'),
@@ -507,6 +507,20 @@ async function projectLinks(page, viewport) {
     await mixingCard.locator('.card-extra-assumptions').count() === 0,
     'Wasserstein mixing is contribution 10 with proved original-Hessian scope and no extra assumptions',
     { scope: mixingScope });
+  const convexPage = 'UnadjustedLangevin/exposition/convex.html';
+  const convexCard = page.locator('#convex-ula');
+  check((await convexCard.locator('.entry-index').textContent()).trim() === '11' &&
+    await convexCard.locator('a[href="' + convexPage + '#mathematical-proof"]').count() === 1,
+    'Convex ULA is contribution 11 and links directly to its proof');
+  await convexCard.locator('h2 a').click();
+  await page.waitForURL(url => url.pathname === '/' + convexPage);
+  check(await page.locator('#main-results').count() === 1 &&
+    await page.locator('#mathematical-proof').count() === 1 &&
+    await page.locator('.katex-display').count() > 0,
+    'Convex ULA opens the theorem and the mathematical proof with offline formulas');
+  await noPageOverflow(page);
+  await page.locator('.breadcrumb a').first().click();
+  await page.waitForURL(url => url.pathname === '/index.html');
   for (const library of LIBRARIES.filter(library => library.key !== 'IPLA/LSI')) {
     const relative = library.key + '/exposition/index.html';
     await page.locator('.landing-card a[href="' + relative + '"]').click();

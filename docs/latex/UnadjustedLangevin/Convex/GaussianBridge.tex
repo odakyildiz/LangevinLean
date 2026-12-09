@@ -1,0 +1,114 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Gaussian bridge residuals}{Gaussian bridge residuals}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+Removing the linear interpolation of the Gaussian endpoint leaves a centered residual independent of the endpoint, with an explicit variance.
+
+
+\section{\texorpdfstring{Covariance and endpoint independence}{Covariance and endpoint independence}}
+
+
+Split the walk into independent Gaussian past and future increments with isotropic variances \(s\) and \(t\). Subtract \(s/(s+t)\) times their sum from the past increment. This residual has zero cross covariance with the endpoint and isotropic variance \(st/(s+t)\). Summing coordinate variances gives its second moment. At iteration \(i\) out of \(m\), the variance is \(2ih(1-i/m)\).
+
+\begin{leanbox}{Lean: \texttt{gaussian\_\allowbreak{}split\_\allowbreak{}covariance}, \texttt{gaussianBridgeResidual}, \texttt{gaussianBridgeResidual\_\allowbreak{}eq} and 4 more}
+\leansource{\texttt{gaussian\_\allowbreak{}split\_\allowbreak{}covariance} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}GaussianBridge.lean, lines 25–52}
+\begin{leancode}
+\leanline{0}{private\ theorem\ gaussian\_split\_covariance\ (A\ B\ :\ Ω\ →\ H)}
+\leanline{4}{(hA\ :\ HasGaussianLaw\ A\ P)\ (hB\ :\ HasGaussianLaw\ B\ P)\ (hIndependent\ :\ IndepFun\ A\ B\ P)}
+\leanline{4}{\{s\ t\ :\ ℝ\}}
+\leanline{4}{(hCovA\ :\ ∀\ x\ y\ :\ H,\ cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ A\ ω{\leanfallback ⟫},\ fun\ ω\ ↦\ {\leanfallback ⟪}y,\ A\ ω{\leanfallback ⟫};\ P]\ =\ s\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫})}
+\leanline{4}{(hCovB\ :\ ∀\ x\ y\ :\ H,\ cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ B\ ω{\leanfallback ⟫},\ fun\ ω\ ↦\ {\leanfallback ⟪}y,\ B\ ω{\leanfallback ⟫};\ P]\ =\ t\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫})}
+\leanline{4}{(a\ b\ c\ d\ :\ ℝ)\ (x\ y\ :\ H)\ :}
+\leanline{4}{cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ a\ •\ A\ ω\ +\ b\ •\ B\ ω{\leanfallback ⟫},\ fun\ ω\ ↦\ {\leanfallback ⟪}y,\ c\ •\ A\ ω\ +\ d\ •\ B\ ω{\leanfallback ⟫};\ P]\ =}
+\leanline{6}{(a\ *\ c\ *\ s\ +\ b\ *\ d\ *\ t)\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫}}
+\end{leancode}
+\leansource{\texttt{gaussianBridgeResidual} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}GaussianBridge.lean, lines 56–57}
+\begin{leancode}
+\leanline{0}{def\ gaussianBridgeResidual\ (A\ B\ :\ Ω\ →\ H)\ (s\ t\ :\ ℝ)\ (ω\ :\ Ω)\ :\ H\ :=}
+\leanline{2}{(t\ /\ (s\ +\ t))\ •\ A\ ω\ -\ (s\ /\ (s\ +\ t))\ •\ B\ ω}
+\end{leancode}
+\leansource{\texttt{gaussianBridgeResidual\_\allowbreak{}eq} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}GaussianBridge.lean, lines 63–69}
+\begin{leancode}
+\leanline{0}{theorem\ gaussianBridgeResidual\_eq\ (A\ B\ :\ Ω\ →\ H)\ \{s\ t\ :\ ℝ\}}
+\leanline{4}{(hTotal\ :\ s\ +\ t\ ≠\ 0)\ (ω\ :\ Ω)\ :}
+\leanline{4}{gaussianBridgeResidual\ A\ B\ s\ t\ ω\ =\ A\ ω\ -\ (s\ /\ (s\ +\ t))\ •\ (A\ ω\ +\ B\ ω)}
+\end{leancode}
+\leansource{\texttt{gaussian\_\allowbreak{}bridge\_\allowbreak{}residual\_\allowbreak{}independent} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}GaussianBridge.lean, lines 74–93}
+\begin{leancode}
+\leanline{0}{theorem\ gaussian\_bridge\_residual\_independent\ (A\ B\ :\ Ω\ →\ H)}
+\leanline{4}{(hA\ :\ HasGaussianLaw\ A\ P)\ (hB\ :\ HasGaussianLaw\ B\ P)\ (hIndependent\ :\ IndepFun\ A\ B\ P)}
+\leanline{4}{\{s\ t\ :\ ℝ\}}
+\leanline{4}{(hCovA\ :\ ∀\ x\ y\ :\ H,\ cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ A\ ω{\leanfallback ⟫},\ fun\ ω\ ↦\ {\leanfallback ⟪}y,\ A\ ω{\leanfallback ⟫};\ P]\ =\ s\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫})}
+\leanline{4}{(hCovB\ :\ ∀\ x\ y\ :\ H,\ cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ B\ ω{\leanfallback ⟫},\ fun\ ω\ ↦\ {\leanfallback ⟪}y,\ B\ ω{\leanfallback ⟫};\ P]\ =\ t\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫})\ :}
+\leanline{4}{IndepFun\ (gaussianBridgeResidual\ A\ B\ s\ t)\ (fun\ ω\ ↦\ A\ ω\ +\ B\ ω)\ P}
+\end{leancode}
+\leansource{\texttt{gaussian\_\allowbreak{}bridge\_\allowbreak{}residual\_\allowbreak{}covariance} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}GaussianBridge.lean, lines 97–112}
+\begin{leancode}
+\leanline{0}{theorem\ gaussian\_bridge\_residual\_covariance\ (A\ B\ :\ Ω\ →\ H)}
+\leanline{4}{(hA\ :\ HasGaussianLaw\ A\ P)\ (hB\ :\ HasGaussianLaw\ B\ P)\ (hIndependent\ :\ IndepFun\ A\ B\ P)}
+\leanline{4}{\{s\ t\ :\ ℝ\}\ (hTotal\ :\ s\ +\ t\ ≠\ 0)}
+\leanline{4}{(hCovA\ :\ ∀\ x\ y\ :\ H,\ cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ A\ ω{\leanfallback ⟫},\ fun\ ω\ ↦\ {\leanfallback ⟪}y,\ A\ ω{\leanfallback ⟫};\ P]\ =\ s\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫})}
+\leanline{4}{(hCovB\ :\ ∀\ x\ y\ :\ H,\ cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ B\ ω{\leanfallback ⟫},\ fun\ ω\ ↦\ {\leanfallback ⟪}y,\ B\ ω{\leanfallback ⟫};\ P]\ =\ t\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫})}
+\leanline{4}{(x\ y\ :\ H)\ :}
+\leanline{4}{cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ gaussianBridgeResidual\ A\ B\ s\ t\ ω{\leanfallback ⟫},}
+\leanline{6}{fun\ ω\ ↦\ {\leanfallback ⟪}y,\ gaussianBridgeResidual\ A\ B\ s\ t\ ω{\leanfallback ⟫};\ P]\ =\ (s\ *\ t\ /\ (s\ +\ t))\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫}}
+\end{leancode}
+\leansource{\texttt{gaussian\_\allowbreak{}bridge\_\allowbreak{}residual\_\allowbreak{}second\_\allowbreak{}moment} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}GaussianBridge.lean, lines 116–148}
+\begin{leancode}
+\leanline{0}{theorem\ gaussian\_bridge\_residual\_second\_moment\ [FiniteDimensional\ ℝ\ H]}
+\leanline{4}{(A\ B\ :\ Ω\ →\ H)\ (hA\ :\ HasGaussianLaw\ A\ P)\ (hB\ :\ HasGaussianLaw\ B\ P)}
+\leanline{4}{(hIndependent\ :\ IndepFun\ A\ B\ P)\ \{s\ t\ :\ ℝ\}\ (hTotal\ :\ s\ +\ t\ ≠\ 0)}
+\leanline{4}{(hMeanA\ :\ (∫\ ω,\ A\ ω\ ∂P)\ =\ 0)\ (hMeanB\ :\ (∫\ ω,\ B\ ω\ ∂P)\ =\ 0)}
+\leanline{4}{(hCovA\ :\ ∀\ x\ y\ :\ H,\ cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ A\ ω{\leanfallback ⟫},\ fun\ ω\ ↦\ {\leanfallback ⟪}y,\ A\ ω{\leanfallback ⟫};\ P]\ =\ s\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫})}
+\leanline{4}{(hCovB\ :\ ∀\ x\ y\ :\ H,\ cov[fun\ ω\ ↦\ {\leanfallback ⟪}x,\ B\ ω{\leanfallback ⟫},\ fun\ ω\ ↦\ {\leanfallback ⟪}y,\ B\ ω{\leanfallback ⟫};\ P]\ =\ t\ *\ {\leanfallback ⟪}x,\ y{\leanfallback ⟫})\ :}
+\leanline{4}{(∫\ ω,\ ‖gaussianBridgeResidual\ A\ B\ s\ t\ ω‖\ \textasciicircum{}\ 2\ ∂P)\ =}
+\leanline{6}{(Module.finrank\ ℝ\ H\ :\ ℝ)\ *\ (s\ *\ t\ /\ (s\ +\ t))}
+\end{leancode}
+\leansource{\texttt{gaussian\_\allowbreak{}bridge\_\allowbreak{}time\_\allowbreak{}grid\_\allowbreak{}variance} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}GaussianBridge.lean, lines 152–156}
+\begin{leancode}
+\leanline{0}{theorem\ gaussian\_bridge\_time\_grid\_variance\ (i\ m\ h\ :\ ℝ)\ (hm\ :\ 0\ <\ m)\ (hh\ :\ 0\ <\ h)\ :}
+\leanline{4}{(2\ *\ i\ *\ h)\ *\ (2\ *\ (m\ -\ i)\ *\ h)\ /\ (2\ *\ i\ *\ h\ +\ 2\ *\ (m\ -\ i)\ *\ h)\ =}
+\leanline{6}{2\ *\ i\ *\ h\ *\ (1\ -\ i\ /\ m)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The linear transform of a jointly Gaussian pair is Gaussian. Independence of the two input blocks removes mixed covariances, and zero covariance identifies independence of the residual and endpoint. The norm-square identity sums the coordinate second moments.
+\end{leanbox}
+
+\end{document}

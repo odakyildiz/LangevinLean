@@ -56,6 +56,14 @@ import UnadjustedLangevin.GibbsStationarity
 import UnadjustedLangevin.BrownianSegmentsGlobal
 import UnadjustedLangevin.CanonicalULA
 import UnadjustedLangevin.GaussianULA
+import UnadjustedLangevin.Convex.Comparison
+import UnadjustedLangevin.Convex.Coercivity
+import UnadjustedLangevin.Convex.StationaryQuadrature
+import UnadjustedLangevin.Convex.GaussianBridge
+import UnadjustedLangevin.Convex.Harris
+import UnadjustedLangevin.Convex.UniformBound
+import UnadjustedLangevin.Convex.Tangent
+import UnadjustedLangevin.Convex.FirstOrder
 import UnadjustedLangevin.Degenerate
 import UnadjustedLangevin.LSI.Theorem
 import UnadjustedLangevin.LSI.Regularity

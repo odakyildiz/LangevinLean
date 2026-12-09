@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
-from build_site import ROOT, LIBRARIES, load, module_page, latex_path
+from build_site import ROOT, LIBRARIES, load, module_page, latex_path, relative
 from references import DEVELOPMENTS, PAPERS
 from lean_latex import header_lines
 
@@ -83,6 +83,7 @@ def verify():
     assert not any(workflows.glob('*.yml')) and not any(workflows.glob('*.yaml')), 'GitHub Actions workflows are prohibited; run checks locally'
     sources,parsed,notes=load()
     from site_content import CONFIG
+    from convex_ula_content import CONVEX_ULA_PAGE
     from average_content import AVERAGE_PAGES
     from ipla_application_content import IPLA_APPLICATION_PAGES
     supplement_pages = {**AVERAGE_PAGES, **IPLA_APPLICATION_PAGES}
@@ -101,7 +102,7 @@ def verify():
         if path not in cache:
             doc=Page();doc.feed(path.read_text());cache[path]=doc
         return cache[path]
-    outputs=[module_page(p) for p in sources]+[l+'/exposition/index.html' for l in CONFIG]+['index.html']+list(supplement_pages)
+    outputs=[module_page(p) for p in sources]+[l+'/exposition/index.html' for l in CONFIG]+['index.html', CONVEX_ULA_PAGE]+list(supplement_pages)
     links=blocks=0
     for path in outputs:
         target=ROOT/path
@@ -112,9 +113,19 @@ def verify():
         assert len(doc.ids)==len(set(doc.ids)),f'Duplicate HTML IDs: {path}'
         assert 'katex-error' not in text,f'Invalid rendered formula: {path}'
         assert not re.search(r'\\[\[(]',''.join(doc.text)),f'Unrendered mathematics: {path}'
-        if path!='index.html':
-            if path.startswith('docs/modules/'):
-                source_path=path.removeprefix('docs/modules/').removesuffix('.html')+'.lean'
+        source_path = (path.removeprefix('docs/modules/').removesuffix('.html') + '.lean'
+                       if path.startswith('docs/modules/') else None)
+        overview = notes[source_path].get('overview') if source_path else None
+        if path == CONVEX_ULA_PAGE:
+            assert {'main-results', 'mathematical-proof', 'stationary-quadrature', 'verification'} <= set(doc.ids), (
+                f'Missing convex ULA theorem, proof, or verification: {path}')
+            assert {'preprint/convex-ula.pdf', 'preprint/convex-ula.tex'} <= set(doc.links), (
+                f'Missing preprint links: {path}')
+        elif overview:
+            assert relative(overview, path) in doc.links, f'Missing independent proof overview: {path}'
+            assert not doc.references, f'Unexpected inherited reference notice: {path}'
+        elif path != 'index.html':
+            if source_path:
                 library=next(lib for lib in LIBRARIES if source_path.startswith(lib))
                 if '/LSI/' in source_path: library+='/LSI'
             elif path in supplement_pages:
@@ -160,11 +171,11 @@ def verify():
                 assert (start,end)==(decl['start'],decl['end']),f'Truncated declaration {source}: {name}'
                 assert name not in represented,f'Repeated declaration {path}: {name}'
                 represented.add(name)
-        if path.startswith('docs/modules/'):
+        if source_path:
             # Numbered report references and the citation panel link to the
             # consolidated PDFs; individual proof boxes still have no PDF export.
             assert not re.search(r'<a[^>]*\bdownload[^>]*href="[^"]*\.pdf', text), 'Individual module pages must not offer separate PDF downloads'
-            source=next(p for p in sources if module_page(p)==path)
+            source=source_path
             assert represented==set(parsed.get(source,{})),f'Missing complete Lean declaration: {source}'
             assert any(b['data-role']=='module' and b['data-source']==source for b in doc.blocks),f'Missing full module: {source}'
             assert (ROOT/latex_path(source)).read_text().endswith('\\end{document}\n'),f'Incomplete LaTeX: {source}'

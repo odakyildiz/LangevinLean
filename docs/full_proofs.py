@@ -72,10 +72,11 @@ def _volume_plans(configurations, notes, sources):
             visit(root)
     # Publish the additional mathematical lemmas in the atlas as well, so a
     # proof page never supplies a citation to a report that omits its result.
-    # Aggregate imports, audit pages and the generated standalone bundle have
-    # no declarations of their own and are not mathematical report sections.
+    # Leave separately authored overviews outside these reports. Aggregate
+    # imports, audit pages and the generated bundle have no sections of their own.
     for path, note in notes.items():
-        if path != 'IPLA/Standalone.lean' and any(step['declarations'] for step in note['steps']):
+        if (path != 'IPLA/Standalone.lean' and not note.get('overview')
+                and any(step['declarations'] for step in note['steps'])):
             visit(path)
     owners = {path: report_owner(path) for path in order}
     if any(owner not in libraries for owner in owners.values()):

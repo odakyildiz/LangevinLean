@@ -12,8 +12,8 @@ The shared theory is organized for reuse by further methods.
 
 Open the [documentation homepage](index.html), then choose strongly convex ULA,
 ULA under LSI, strongly convex IPLA, proximal algorithms, kinetic Langevin,
-KIPLMC, PBGSO, latent diffusion, average-smoothness LMC, or Wasserstein mixing.
-The ten contribution overviews pair mathematical results with Lean,
+KIPLMC, PBGSO, latent diffusion, average-smoothness LMC, Wasserstein mixing,
+or convex ULA. The contribution overviews pair mathematical results with Lean,
 verification commands, and proof diagrams linking to detailed HTML proof pages.
 They have module pages and downloadable LaTeX expositions. PBGSO's main page
 pairs its four main paper theorems and final discretisation bounds New A and
@@ -87,6 +87,8 @@ HTML includes the offline fonts, formula rendering, and source viewers.
 - **ULA under Strong Convexity:** [theorem, workflow, and proof diagram](UnadjustedLangevin/exposition/index.html),
   [library guide](UnadjustedLangevin/README.md), and
   [convergence theorem](UnadjustedLangevin/CanonicalULA.lean).
+- **ULA under Convexity:** [uniform last-iterate bound and proof](UnadjustedLangevin/exposition/convex.html)
+  and [preprint](UnadjustedLangevin/exposition/preprint/convex-ula.pdf).
 - **ULA under LSI:** [detailed mathematical argument, Lean scope, and proof diagram](UnadjustedLangevin/LSI/exposition/index.html),
   with a downloadable LaTeX proof and [source-by-source archive](UnadjustedLangevin/LSI/exposition/proof.html).
 - **IPLA under Strong Convexity:** [theorem, workflow, and proof diagram](IPLA/exposition/index.html),

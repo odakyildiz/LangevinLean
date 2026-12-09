@@ -14,6 +14,7 @@ analogue is also linked as a footnote from IPLA:
 - [Latent diffusion: assumptions, results and exact Lean statements](../LatentDiffusion/exposition/index.html)
 - [Langevin Monte Carlo with average smoothness](../AverageLMC/exposition/index.html)
 - [Wasserstein mixing under the original Hessian assumptions](../WassersteinMixing/exposition/index.html)
+- [ULA under Convexity](../UnadjustedLangevin/exposition/convex.html)
 
 Wasserstein mixing is contribution 10. Theorem 1 and Corollary 1.1 are proved
 from the paper's original $C^2$ Hessian bounds. The actual stationary diffusion,
@@ -141,7 +142,7 @@ links to imported proofs and users, the complete module context, and a downloada
 LaTeX exposition under `latex/`. The generated IPLA standalone bundle links to the
 proof of each included source module in HTML; its LaTeX export gathers all those
 mathematical statements and proofs into one document in dependency order.
-All ten homepage entries link to a mathematical proof report at
+The ten formalized homepage entries link to a mathematical proof report at
 `pdf/<library>/FullProof.pdf`. IPLA's strongly convex and LSI treatments have
 separate reports, making eleven reports in total. Each report contains its theorem statements, detailed argument,
 and its own supporting proofs in dependency order. Shared results are proved once

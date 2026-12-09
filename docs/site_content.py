@@ -241,6 +241,7 @@ def home_document(lib, config, notes, sources, parsed, math, catalog=None):
     body+='<div class="toolbar"><div><label for="module-search">Find a proof </label><input class="search" id="module-search" type="search" placeholder="Name, topic, or source file" aria-controls="module-directory"></div><span class="small" id="module-count" aria-live="polite"></span></div><div id="module-directory">'
     groups={}
     for path,note in sorted(notes.items()):
+        if note.get('overview', page) != page: continue
         if not (path.startswith(lib+'/') or path==lib+'.lean'):continue
         if not entropy and '/LSI/' in path:continue
         group='Analysis foundations' if '/Analysis/' in path else 'Proof library'
@@ -285,14 +286,16 @@ def verification_section(lib, page, extra='', note=''):
 
 
 def project_document(notes, catalog=None):
+    from convex_ula_content import CONVEX_ULA_PAGE
+
     page='index.html'
     body=('<header class="hero project-hero">'
           '<h1>Langevin algorithms in Lean</h1>'
           '<p class="subtitle">Formalization of Langevin-based stochastic algorithms and their convergence bounds for sampling and particle methods, with mathematical proofs alongside Lean. '
           'These pages are prepared by <a href="https://odakyildiz.com/">Omer Deniz Akyildiz</a> with AI assistance as part of an ongoing effort to formalize Langevin algorithms comprehensively. '
           'This is draft work, and the pages may contain mistakes.</p></header>'
-          '<section class="cards" id="developments" aria-label="Formalized developments">')
-    # One record per development; every entry is rendered with the same fields.
+          '<section class="cards" id="developments" aria-label="Langevin developments">')
+    # The formalized developments share source, scope and report links.
     cards=[('UnadjustedLangevin','Wasserstein distance',
             'Wasserstein error bounds for Gaussian ULA in both stable step-size regimes.',
             'Published bounds; Gibbs stationarity proved.',
@@ -354,8 +357,15 @@ def project_document(notes, catalog=None):
                + ('<p><a href="WassersteinMixing/exposition/ipla.html">Application to IPLA</a></p>'
                   if key == 'WassersteinMixing' else '') +
                '</div></article>')
-    body+=('</section><section class="section reading-guide" aria-label="Reading and verification">'
-           '<div class="reading-note"><h2>Read the proofs</h2><p>Each development has one PDF with its theorem statements, the mathematical argument and the supporting proofs. After every step, the PDF gives the exact Lean statement and explains how the Lean proof follows the mathematics. On the web pages, each step of the proof roadmap opens the same mathematics beside the complete Lean code.</p></div>'
+    body+=(f'<article class="landing-card" id="convex-ula"><span class="entry-index" aria-hidden="true">{len(cards) + 1:02}</span>'
+           '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
+           f'<h2><a href="{CONVEX_ULA_PAGE}">Unadjusted Langevin under Convexity</a></h2>'
+           '<p>Geometric last-iterate convergence and matching first-order bounds for the invariant bias of Gaussian ULA.</p></div>'
+           '<div class="entry-meta"><p class="entry-source">Independent proof</p>'
+           '<p class="card-scope">Convexity, a Lipschitz gradient, and a normalizable Gibbs target.</p>'
+           f'<p><a href="{CONVEX_ULA_PAGE}#mathematical-proof">Read the proof</a></p></div></article>'
+           '</section><section class="section reading-guide" aria-label="Reading and verification">'
+           '<div class="reading-note"><h2>Read the proofs</h2><p>The proof PDFs contain theorem statements, mathematical arguments and supporting proofs, with exact Lean statements and explanations. On the web pages, each step of a formalized proof roadmap opens the mathematics beside the complete Lean code.</p></div>'
            '<div class="verification-summary"><h2>Verify locally</h2><p>After installation and cloning:</p>')
     body+=commands('lake exe cache get\nbash scripts/check-local.sh','project-commands')
     body+='<p class="small"><a href="README.md">Installation and verification instructions</a></p></div></section>'

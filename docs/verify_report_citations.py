@@ -110,7 +110,7 @@ def validate_plans(plans, notes, sources, parsed):
         require(expected_roots <= set(plan['roots']), f'{library}: omitted configured proof root')
         roots.update(plan['roots'])
     roots.update(path for path, note in notes.items()
-                 if any(step['declarations'] for step in note['steps']))
+                 if not note.get('overview') and any(step['declarations'] for step in note['steps']))
     roots.discard('IPLA/Standalone.lean')
     required = set()
 

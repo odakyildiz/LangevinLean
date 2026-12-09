@@ -284,13 +284,17 @@ def module_document(path, note, sources, parsed, math, catalog=None):
         math = lambda value: catalog.resolve_html(typeset(value), page)
     lib = next(l for l in LIBRARIES if path.startswith(l))
     if '/LSI/' in path: lib += '/LSI'
+    overview = note.get('overview')
+    overview_page = overview or f'{lib}/exposition/index.html'
+    overview_label = 'Proof overview' if overview else f'{lib} proof overview'
+    notice = '' if overview else reference_notice(lib, supporting=True)
     local_imports = [p for p in imports(sources[path]) if p in sources]
     users = [p for p, source in sources.items() if path in imports(source)]
     summary = math(resolve_prose(note['summary'], path, page))
-    body = (f'<div class="breadcrumb"><a href="{relative(lib+"/exposition/index.html",page)}">'
-            f'{lib} proof overview</a> / {E(path)}</div><header class="hero module-hero">'
+    body = (f'<div class="breadcrumb"><a href="{relative(overview_page,page)}">'
+            f'{overview_label}</a> / {E(path)}</div><header class="hero module-hero">'
             '<div class="eyebrow">Module proof · Mathematics alongside Lean</div>'
-            f'<h1>{E(note["title"])}</h1>' + reference_notice(lib, supporting=True) + summary +
+            f'<h1>{E(note["title"])}</h1>' + notice + summary +
             f'<p class="small"><a href="{relative(path,page)}">Open Lean source</a> · '
             f'<a href="{relative(latex_path(path),page)}" download>Download LaTeX proof</a> · '
             '<a href="#verification">Verify this module</a></p></header>')
@@ -574,6 +578,7 @@ def main():
     args = parser.parse_args()
     sources, parsed, notes = load()
     from site_content import CONFIG, home_document, project_document
+    from convex_ula_content import CONVEX_ULA_PAGE, convex_ula_document
     from average_content import AVERAGE_PAGES
     from ipla_application_content import IPLA_APPLICATION_PAGES
     supplement_pages = {**AVERAGE_PAGES, **IPLA_APPLICATION_PAGES}
@@ -608,6 +613,7 @@ def main():
                                         'references':[(first['file'], first['name'])]})
             outputs['docs/latex/'+lib+'/Overview.tex'] = latex_document(lib+'/Overview.lean',overview,notes,catalog,sources,parsed)
     outputs['index.html'] = project_document(notes,catalog)
+    outputs[CONVEX_ULA_PAGE] = convex_ula_document()
     from build_pbgso import outputs as pbgso_outputs, authoring_inputs as pbgso_inputs
     outputs.update(pbgso_outputs())
     from build_latent_diffusion import outputs as latent_outputs, authoring_inputs as latent_inputs
@@ -621,7 +627,7 @@ def main():
         catalog.plans, indent=2, ensure_ascii=False) + '\n'
     for page, config in supplement_pages.items():
         outputs[page] = supplement_document(page, config, sources, parsed, math, catalog)
-    inputs = ['docs/math_notation.py','docs/report_citations.py','docs/report_links.py','docs/build_site.py','docs/full_proofs.py','docs/site_content.py','docs/classical_proofs.py','docs/entropy_content.py',
+    inputs = ['docs/math_notation.py','docs/report_citations.py','docs/report_links.py','docs/build_site.py','docs/full_proofs.py','docs/site_content.py','docs/convex_ula_content.py','docs/classical_proofs.py','docs/entropy_content.py',
               'docs/kinetic_content.py','docs/kinetic_overviews.py','docs/average_content.py','docs/wasserstein_mixing_content.py','docs/ipla_application_content.py','docs/references.py',
               'docs/paper_sources.py','docs/paper_sources_classical.py','docs/paper_sources_kinetic.py','docs/paper_sources_wasserstein.py',
               'docs/assets/site.css','docs/assets/site.js','docs/assets/diagrams.js',

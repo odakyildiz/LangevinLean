@@ -1,0 +1,293 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Gaussian Lyapunov drift and Harris contraction}{Gaussian Lyapunov drift and Harris contraction}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+Radial Gaussian moments give the convex Euler drift. A compact minorization enters a weighted coupling contraction and a quadratic transport bound.
+
+
+\section{\texorpdfstring{A weighted coupling cost}{A weighted coupling cost}}
+
+
+The cost of two distinct states uses a constant term and the sum of their Lyapunov weights. Outside the small sublevel the drift lowers this cost. Inside it a common move decreases the probability of paying the constant term. The exponential radial weight also dominates the squared distance.
+
+\begin{leanbox}{Lean: \texttt{harrisPairCost}, \texttt{harris\_\allowbreak{}pair\_\allowbreak{}one\_\allowbreak{}step}, \texttt{harris\_\allowbreak{}weighted\_\allowbreak{}cost\_\allowbreak{}decay} and 1 more}
+\leansource{\texttt{harrisPairCost} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 22–24}
+\begin{leancode}
+\leanline{0}{def\ harrisPairCost\ (V\ :\ E\ →\ ℝ)\ (weight\ :\ ℝ)\ (x\ y\ :\ E)\ :\ ℝ\ :=\ by}
+\leanline{2}{classical}
+\leanline{2}{exact\ if\ x\ =\ y\ then\ 0\ else\ 2\ +\ weight\ *\ (V\ x\ +\ V\ y)}
+\end{leancode}
+\leansource{\texttt{harris\_\allowbreak{}pair\_\allowbreak{}one\_\allowbreak{}step} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 27–47}
+\begin{leancode}
+\leanline{0}{theorem\ harris\_pair\_one\_step\ \{s\ cost\ retention\ offset\ weight\ threshold\ meeting\ rate\ :\ ℝ\}}
+\leanline{4}{(hs\ :\ 0\ ≤\ s)\ (hretention\ :\ 0\ ≤\ retention)\ (hweight\ :\ 0\ ≤\ weight)}
+\leanline{4}{(hrate\ :\ 1\ -\ meeting\ /\ 2\ ≤\ rate)\ (hgap\ :\ retention\ ≤\ rate)}
+\leanline{4}{(hsmall\ :\ weight\ *\ (retention\ *\ threshold\ +\ 2\ *\ offset)\ ≤\ meeting)}
+\leanline{4}{(hlarge\ :\ 2\ *\ (1\ -\ rate)\ +\ 2\ *\ weight\ *\ offset\ ≤}
+\leanline{6}{weight\ *\ (rate\ -\ retention)\ *\ threshold)}
+\leanline{4}{(hdrift\ :\ cost\ ≤\ 2\ +\ weight\ *\ (retention\ *\ s\ +\ 2\ *\ offset))}
+\leanline{4}{(hmeet\ :\ s\ ≤\ threshold\ →}
+\leanline{6}{cost\ ≤\ 2\ *\ (1\ -\ meeting)\ +\ weight\ *\ (retention\ *\ s\ +\ 2\ *\ offset))\ :}
+\leanline{4}{cost\ ≤\ rate\ *\ (2\ +\ weight\ *\ s)}
+\end{leancode}
+\leansource{\texttt{harris\_\allowbreak{}weighted\_\allowbreak{}cost\_\allowbreak{}decay} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 50–59}
+\begin{leancode}
+\leanline{0}{theorem\ harris\_weighted\_cost\_decay\ (cost\ :\ ℕ\ →\ ℝ)\ \{rate\ :\ ℝ\}\ (hrate\ :\ 0\ ≤\ rate)}
+\leanline{4}{(hstep\ :\ ∀\ n,\ cost\ (n\ +\ 1)\ ≤\ rate\ *\ cost\ n)\ (n\ :\ ℕ)\ :}
+\leanline{4}{cost\ n\ ≤\ rate\ \textasciicircum{}\ n\ *\ cost\ 0}
+\end{leancode}
+\leansource{\texttt{harris\_\allowbreak{}norm\_\allowbreak{}sq\_\allowbreak{}le\_\allowbreak{}pairCost} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 587–611}
+\begin{leancode}
+\leanline{0}{theorem\ harris\_norm\_sq\_le\_pairCost\ (a\ weight\ :\ ℝ)\ (ha\ :\ 0\ <\ a)\ (hw\ :\ 0\ <\ weight)\ (x\ y\ :\ H)\ :}
+\leanline{4}{‖x\ -\ y‖\ \textasciicircum{}\ 2\ ≤\ (4\ /\ (weight\ *\ a\ \textasciicircum{}\ 2))\ *}
+\leanline{6}{harrisPairCost\ (harrisLyapunov\ a)\ weight\ x\ y}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The pairwise contraction combines the two drift estimates and a meeting probability on the small set. Iteration raises the contraction factor to a power.
+\end{leanbox}
+
+\section{\texorpdfstring{Exponential Gaussian Euler drift}{Exponential Gaussian Euler drift}}
+
+
+Use \(V(x)=\exp(a\sqrt{1+\|x\|^2})\). Cocoercivity and a positive radial gradient bound yield deterministic decrease outside a ball. The Gaussian exponential estimate adds a controlled term at each step, and the bounded interior contributes an additive term of order \(h\).
+
+\begin{leanbox}{Lean: \texttt{harrisRadius}, \texttt{harrisLyapunov}, \texttt{one\_\allowbreak{}le\_\allowbreak{}harrisRadius} and 9 more}
+\leansource{\texttt{harrisRadius} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 68–68}
+\begin{leancode}
+\leanline{0}{def\ harrisRadius\ (x\ :\ H)\ :\ ℝ\ :=\ Real.sqrt\ (1\ +\ ‖x‖\ \textasciicircum{}\ 2)}
+\end{leancode}
+\leansource{\texttt{harrisLyapunov} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 71–71}
+\begin{leancode}
+\leanline{0}{def\ harrisLyapunov\ (a\ :\ ℝ)\ (x\ :\ H)\ :\ ℝ\ :=\ Real.exp\ (a\ *\ harrisRadius\ x)}
+\end{leancode}
+\leansource{\texttt{one\_\allowbreak{}le\_\allowbreak{}harrisRadius} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 74–78}
+\begin{leancode}
+\leanline{0}{theorem\ one\_le\_harrisRadius\ (x\ :\ H)\ :\ 1\ ≤\ harrisRadius\ x}
+\end{leancode}
+\leansource{\texttt{norm\_\allowbreak{}le\_\allowbreak{}harrisRadius} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 81–85}
+\begin{leancode}
+\leanline{0}{theorem\ norm\_le\_harrisRadius\ (x\ :\ H)\ :\ ‖x‖\ ≤\ harrisRadius\ x}
+\end{leancode}
+\leansource{\texttt{harrisRadius\_\allowbreak{}add\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 88–99}
+\begin{leancode}
+\leanline{0}{theorem\ harrisRadius\_add\_le\ (x\ z\ :\ H)\ :}
+\leanline{4}{harrisRadius\ (x\ +\ z)\ ≤\ harrisRadius\ x\ +}
+\leanline{6}{(inner\ ℝ\ x\ z\ +\ ‖z‖\ \textasciicircum{}\ 2\ /\ 2)\ /\ harrisRadius\ x}
+\end{leancode}
+\leansource{\texttt{gaussian\_\allowbreak{}radial\_\allowbreak{}lyapunov\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 105–241}
+\begin{leancode}
+\leanline{0}{theorem\ gaussian\_radial\_lyapunov\_le\ (a\ h\ :\ ℝ)\ (ha\ :\ 0\ ≤\ a)\ (hh\ :\ 0\ <\ h)}
+\leanline{4}{(hsmall\ :\ 4\ *\ a\ *\ h\ ≤\ 1)\ (y\ :\ H)\ :}
+\leanline{4}{(∫⁻\ ξ,\ ENNReal.ofReal\ (harrisLyapunov\ a\ (y\ +\ Real.sqrt\ (2\ *\ h)\ •\ ξ))\ ∂stdGaussian\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (harrisLyapunov\ a\ y\ *}
+\leanline{8}{Real.exp\ (h\ *\ (2\ *\ a\ \textasciicircum{}\ 2\ +\ 2\ *\ a\ *\ Module.finrank\ ℝ\ H\ /\ harrisRadius\ y)))}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}harris\_\allowbreak{}euler\_\allowbreak{}radius\_\allowbreak{}drift} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 246–300}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_harris\_euler\_radius\_drift}
+\leanline{4}{(U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (h\ c\ b\ :\ ℝ)\ (hh\ :\ 0\ ≤\ h)\ (hc\ :\ 0\ <\ c)}
+\leanline{4}{(hstep\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 1\ /\ 2)\ (hconv\ :\ ConvexOn\ ℝ\ Set.univ\ U)}
+\leanline{4}{(hU\ :\ Differentiable\ ℝ\ U)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))}
+\leanline{4}{(hcritical\ :\ gradient\ U\ 0\ =\ 0)\ (x\ :\ H)\ (hx\ :\ 1\ ≤\ ‖x‖)}
+\leanline{4}{(houter\ :\ 2\ *\ b\ ≤\ c\ *\ ‖x‖)}
+\leanline{4}{(hcoerce\ :\ c\ *\ ‖x‖\ -\ b\ ≤\ inner\ ℝ\ (gradient\ U\ x)\ x)\ :}
+\leanline{4}{‖x‖\ /\ 2\ ≤\ ‖x\ -\ h\ •\ gradient\ U\ x‖\ ∧}
+\leanline{6}{harrisRadius\ (x\ -\ h\ •\ gradient\ U\ x)\ ≤\ harrisRadius\ x\ -\ h\ *\ c\ /\ 8}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}harris\_\allowbreak{}ula\_\allowbreak{}lyapunov\_\allowbreak{}outside} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 303–333}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_harris\_ula\_lyapunov\_outside}
+\leanline{4}{(U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (a\ h\ c\ b\ :\ ℝ)\ (ha\ :\ 0\ ≤\ a)\ (hh\ :\ 0\ <\ h)}
+\leanline{4}{(hc\ :\ 0\ <\ c)\ (hasmall\ :\ a\ ≤\ c\ /\ 64)\ (hnoise\ :\ 4\ *\ a\ *\ h\ ≤\ 1)}
+\leanline{4}{(hstep\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 1\ /\ 2)\ (hconv\ :\ ConvexOn\ ℝ\ Set.univ\ U)}
+\leanline{4}{(hU\ :\ Differentiable\ ℝ\ U)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))}
+\leanline{4}{(hcritical\ :\ gradient\ U\ 0\ =\ 0)\ (x\ :\ H)\ (hx\ :\ 1\ ≤\ ‖x‖)}
+\leanline{4}{(houter\ :\ 2\ *\ b\ ≤\ c\ *\ ‖x‖)\ (hsize\ :\ 64\ *\ (Module.finrank\ ℝ\ H\ :\ ℝ)\ ≤\ c\ *\ ‖x‖)}
+\leanline{4}{(hcoerce\ :\ c\ *\ ‖x‖\ -\ b\ ≤\ inner\ ℝ\ (gradient\ U\ x)\ x)\ :}
+\leanline{4}{(∫⁻\ ξ,\ ENNReal.ofReal}
+\leanline{8}{(harrisLyapunov\ a\ (x\ -\ h\ •\ gradient\ U\ x\ +\ Real.sqrt\ (2\ *\ h)\ •\ ξ))\ ∂stdGaussian\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (Real.exp\ (-a\ *\ c\ *\ h\ /\ 32)\ *\ harrisLyapunov\ a\ x)}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}radial\_\allowbreak{}gradient\_\allowbreak{}of\_\allowbreak{}linear\_\allowbreak{}lower\_\allowbreak{}bound} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 338–344}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_radial\_gradient\_of\_linear\_lower\_bound\ (U\ :\ H\ →\ ℝ)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ Set.univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)\ (c\ b\ :\ ℝ)}
+\leanline{4}{(hlinear\ :\ ∀\ x,\ c\ *\ ‖x‖\ -\ b\ ≤\ U\ x\ -\ U\ 0)\ (x\ :\ H)\ :}
+\leanline{4}{c\ *\ ‖x‖\ -\ b\ ≤\ inner\ ℝ\ (gradient\ U\ x)\ x}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}harris\_\allowbreak{}euler\_\allowbreak{}radius\_\allowbreak{}nonincreasing} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 348–370}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_harris\_euler\_radius\_nonincreasing\ (U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (h\ :\ ℝ)}
+\leanline{4}{(hh\ :\ 0\ ≤\ h)\ (hstep\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 2)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ Set.univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hcritical\ :\ gradient\ U\ 0\ =\ 0)\ (x\ :\ H)\ :}
+\leanline{4}{harrisRadius\ (x\ -\ h\ •\ gradient\ U\ x)\ ≤\ harrisRadius\ x}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}harris\_\allowbreak{}ula\_\allowbreak{}lyapunov\_\allowbreak{}drift} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 447–512}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_harris\_ula\_lyapunov\_drift}
+\leanline{4}{(U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (a\ h\ hmax\ c\ b\ R\ :\ ℝ)\ (ha\ :\ 0\ ≤\ a)\ (hh\ :\ 0\ <\ h)}
+\leanline{4}{(hhmax\ :\ h\ ≤\ hmax)\ (hc\ :\ 0\ <\ c)\ (hasmall\ :\ a\ ≤\ c\ /\ 64)\ (hnoise\ :\ 4\ *\ a\ *\ h\ ≤\ 1)}
+\leanline{4}{(hstep\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 1\ /\ 2)\ (hconv\ :\ ConvexOn\ ℝ\ Set.univ\ U)}
+\leanline{4}{(hU\ :\ Differentiable\ ℝ\ U)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hcritical\ :\ gradient\ U\ 0\ =\ 0)}
+\leanline{4}{(hR\ :\ 1\ ≤\ R)\ (houter\ :\ 2\ *\ b\ ≤\ c\ *\ R)\ (hsize\ :\ 64\ *\ (Module.finrank\ ℝ\ H\ :\ ℝ)\ ≤\ c\ *\ R)}
+\leanline{4}{(hlinear\ :\ ∀\ x,\ c\ *\ ‖x‖\ -\ b\ ≤\ U\ x\ -\ U\ 0)\ (x\ :\ H)\ :}
+\leanline{4}{(∫⁻\ ξ,\ ENNReal.ofReal}
+\leanline{8}{(harrisLyapunov\ a\ (x\ -\ h\ •\ gradient\ U\ x\ +\ Real.sqrt\ (2\ *\ h)\ •\ ξ))\ ∂stdGaussian\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (Real.exp\ (-(a\ *\ c\ /\ 32)\ *\ h)\ *\ harrisLyapunov\ a\ x\ +}
+\leanline{8}{h\ *\ ((2\ *\ a\ \textasciicircum{}\ 2\ +\ 2\ *\ a\ *\ Module.finrank\ ℝ\ H)\ *}
+\leanline{10}{Real.exp\ (hmax\ *\ (2\ *\ a\ \textasciicircum{}\ 2\ +\ 2\ *\ a\ *\ Module.finrank\ ℝ\ H))\ +\ a\ *\ c\ /\ 32)\ *}
+\leanline{10}{Real.exp\ (a\ *\ Real.sqrt\ (1\ +\ R\ \textasciicircum{}\ 2)))}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}has\_\allowbreak{}harris\_\allowbreak{}drift} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 516–583}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gibbs\_ula\_has\_harris\_drift\ (U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ Set.univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ :}
+\leanline{4}{∃\ center\ :\ H,\ ∃\ a\ k\ B\ hmax\ :\ ℝ,\ 0\ <\ a\ ∧\ 0\ <\ k\ ∧\ 0\ ≤\ B\ ∧\ 0\ <\ hmax\ ∧}
+\leanline{6}{∀\ h,\ 0\ <\ h\ →\ h\ ≤\ hmax\ →\ ∀\ x\ :\ H,}
+\leanline{8}{(∫⁻\ ξ,\ ENNReal.ofReal\ (harrisLyapunov\ a}
+\leanline{10}{(x\ -\ h\ •\ gradient\ U\ x\ +\ Real.sqrt\ (2\ *\ h)\ •\ ξ\ -\ center))\ ∂stdGaussian\ H)\ ≤}
+\leanline{8}{ENNReal.ofReal\ (Real.exp\ (-k\ *\ h)\ *\ harrisLyapunov\ a\ (x\ -\ center)\ +\ h\ *\ B)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The Gaussian estimate completes the square after the tangent bound for the square root. The convex radial estimate uses the supporting plane and cocoercivity.
+\end{leanbox}
+
+\section{\texorpdfstring{Likelihood lower bound for Gaussian paths}{Likelihood lower bound for Gaussian paths}}
+
+
+The product of the one-step Euler densities is bounded below by the driftless path density times an exponential of the endpoint potential difference and the sum of squared gradients. The convex supporting plane allows the linear terms in the log likelihood to telescope.
+
+\begin{leanbox}{Lean: \texttt{convex\_\allowbreak{}gaussian\_\allowbreak{}bridge\_\allowbreak{}log\_\allowbreak{}weight\_\allowbreak{}lower}, \texttt{convex\_\allowbreak{}gaussian\_\allowbreak{}bridge\_\allowbreak{}density\_\allowbreak{}product\_\allowbreak{}lower}}
+\leansource{\texttt{convex\_\allowbreak{}gaussian\_\allowbreak{}bridge\_\allowbreak{}log\_\allowbreak{}weight\_\allowbreak{}lower} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 375–404}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gaussian\_bridge\_log\_weight\_lower\ (U\ :\ H\ →\ ℝ)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ Set.univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(h\ :\ ℝ)\ (hh\ :\ 0\ <\ h)\ (z\ :\ ℕ\ →\ H)\ (n\ :\ ℕ)\ :}
+\leanline{4}{(U\ (z\ 0)\ -\ U\ (z\ n))\ /\ 2\ -}
+\leanline{8}{h\ /\ 4\ *\ (∑\ i\ ∈\ Finset.range\ n,\ ‖gradient\ U\ (z\ i)‖\ \textasciicircum{}\ 2)\ ≤}
+\leanline{6}{∑\ i\ ∈\ Finset.range\ n,\ (‖z\ (i\ +\ 1)\ -\ z\ i‖\ \textasciicircum{}\ 2\ /\ (4\ *\ h)\ -}
+\leanline{8}{‖z\ (i\ +\ 1)\ -\ z\ i\ +\ h\ •\ gradient\ U\ (z\ i)‖\ \textasciicircum{}\ 2\ /\ (4\ *\ h))}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}gaussian\_\allowbreak{}bridge\_\allowbreak{}density\_\allowbreak{}product\_\allowbreak{}lower} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 409–443}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gaussian\_bridge\_density\_product\_lower\ (U\ :\ H\ →\ ℝ)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ Set.univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(h\ :\ ℝ)\ (hh\ :\ 0\ <\ h)\ (z\ :\ ℕ\ →\ H)\ (n\ :\ ℕ)\ :}
+\leanline{4}{(∏\ i\ ∈\ Finset.range\ n,\ gaussianProposalDensity\ h\ (z\ i)\ (z\ (i\ +\ 1)))\ *}
+\leanline{8}{ENNReal.ofReal\ (Real.exp\ ((U\ (z\ 0)\ -\ U\ (z\ n))\ /\ 2\ -}
+\leanline{10}{h\ /\ 4\ *\ (∑\ i\ ∈\ Finset.range\ n,\ ‖gradient\ U\ (z\ i)‖\ \textasciicircum{}\ 2)))\ ≤}
+\leanline{6}{∏\ i\ ∈\ Finset.range\ n,}
+\leanline{8}{gaussianProposalDensity\ h\ (z\ i\ -\ h\ •\ gradient\ U\ (z\ i))\ (z\ (i\ +\ 1))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Lean expands each shifted squared norm, then multiplies the Gaussian density ratios and bounds the accumulated gradient pairing.
+\end{leanbox}
+
+\section{\texorpdfstring{Iteration of a coupled block kernel}{Iteration of a coupled block kernel}}
+
+
+Iteration of a coupled kernel contracts the expected weighted cost. Any resulting endpoint coupling with finite expected cost gives a quadratic Wasserstein bound by domination of the squared distance.
+
+\begin{leanbox}{Lean: \texttt{harrisCoupledLaw}, \texttt{harris\_\allowbreak{}lintegral\_\allowbreak{}iterate\_\allowbreak{}le}, \texttt{wasserstein2\_\allowbreak{}le\_\allowbreak{}sqrt\_\allowbreak{}harris\_\allowbreak{}cost} and 3 more}
+\leansource{\texttt{harrisCoupledLaw} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 620–622}
+\begin{leancode}
+\leanline{0}{def\ harrisCoupledLaw\ (K\ :\ Kernel\ E\ E)\ (γ\ :\ Measure\ E)\ :\ ℕ\ →\ Measure\ E}
+\leanline{2}{|\ 0\ =>\ γ}
+\leanline{2}{|\ n\ +\ 1\ =>\ K\ ∘ₘ\ harrisCoupledLaw\ K\ γ\ n}
+\end{leancode}
+\leansource{\texttt{harris\_\allowbreak{}lintegral\_\allowbreak{}iterate\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 625–639}
+\begin{leancode}
+\leanline{0}{theorem\ harris\_lintegral\_iterate\_le\ (K\ :\ Kernel\ E\ E)\ (γ\ :\ Measure\ E)}
+\leanline{4}{(cost\ :\ E\ →\ ℝ≥0∞)\ (hcost\ :\ Measurable\ cost)\ (rate\ :\ ℝ≥0∞)}
+\leanline{4}{(hcontract\ :\ ∀\ x,\ (∫⁻\ y,\ cost\ y\ ∂K\ x)\ ≤\ rate\ *\ cost\ x)\ (n\ :\ ℕ)\ :}
+\leanline{4}{(∫⁻\ y,\ cost\ y\ ∂harrisCoupledLaw\ K\ γ\ n)\ ≤}
+\leanline{6}{rate\ \textasciicircum{}\ n\ *\ (∫⁻\ y,\ cost\ y\ ∂γ)}
+\end{leancode}
+\leansource{\texttt{wasserstein2\_\allowbreak{}le\_\allowbreak{}sqrt\_\allowbreak{}harris\_\allowbreak{}cost} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 649–672}
+\begin{leancode}
+\leanline{0}{theorem\ wasserstein2\_le\_sqrt\_harris\_cost\ \{μ\ ν\ :\ Measure\ H\}\ (γ\ :\ Coupling\ μ\ ν)}
+\leanline{4}{(cost\ :\ H\ ×\ H\ →\ ℝ≥0∞)\ (hcost\ :\ Measurable\ cost)\ (A\ B\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hB\ :\ 0\ ≤\ B)}
+\leanline{4}{(hdom\ :\ ∀\ p,\ ENNReal.ofReal\ (‖p.1\ -\ p.2‖\ \textasciicircum{}\ 2)\ ≤\ ENNReal.ofReal\ A\ *\ cost\ p)}
+\leanline{4}{(hbound\ :\ (∫⁻\ p,\ cost\ p\ ∂γ.joint)\ ≤\ ENNReal.ofReal\ B)\ :}
+\leanline{4}{wasserstein2\ μ\ ν\ ≤\ ENNReal.ofReal\ (Real.sqrt\ (A\ *\ B))}
+\end{leancode}
+\leansource{\texttt{wasserstein2\_\allowbreak{}harris\_\allowbreak{}decay} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 686–702}
+\begin{leancode}
+\leanline{0}{theorem\ wasserstein2\_harris\_decay}
+\leanline{4}{(K\ :\ Kernel\ (H\ ×\ H)\ (H\ ×\ H))\ (γ\ :\ Measure\ (H\ ×\ H))}
+\leanline{4}{(cost\ :\ H\ ×\ H\ →\ ℝ≥0∞)\ (hcost\ :\ Measurable\ cost)}
+\leanline{4}{(rate\ A\ B\ :\ ℝ)\ (hrate\ :\ 0\ ≤\ rate)\ (hA\ :\ 0\ ≤\ A)\ (hB\ :\ 0\ ≤\ B)}
+\leanline{4}{(hcontract\ :\ ∀\ p,\ (∫⁻\ q,\ cost\ q\ ∂K\ p)\ ≤\ ENNReal.ofReal\ rate\ *\ cost\ p)}
+\leanline{4}{(hdom\ :\ ∀\ p,\ ENNReal.ofReal\ (‖p.1\ -\ p.2‖\ \textasciicircum{}\ 2)\ ≤\ ENNReal.ofReal\ A\ *\ cost\ p)}
+\leanline{4}{(hinit\ :\ (∫⁻\ p,\ cost\ p\ ∂γ)\ ≤\ ENNReal.ofReal\ B)}
+\leanline{4}{(n\ :\ ℕ)\ (μ\ ν\ :\ Measure\ H)}
+\leanline{4}{(hleft\ :\ (harrisCoupledLaw\ K\ γ\ n).map\ Prod.fst\ =\ μ)}
+\leanline{4}{(hright\ :\ (harrisCoupledLaw\ K\ γ\ n).map\ Prod.snd\ =\ ν)\ :}
+\leanline{4}{wasserstein2\ μ\ ν\ ≤\ ENNReal.ofReal\ (Real.sqrt\ (A\ *\ (rate\ \textasciicircum{}\ n\ *\ B)))}
+\end{leancode}
+\leansource{\texttt{wasserstein2Real\_\allowbreak{}le\_\allowbreak{}sqrt\_\allowbreak{}harris\_\allowbreak{}cost} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 675–681}
+\begin{leancode}
+\leanline{0}{theorem\ wasserstein2Real\_le\_sqrt\_harris\_cost\ \{μ\ ν\ :\ Measure\ H\}\ (γ\ :\ Coupling\ μ\ ν)}
+\leanline{4}{(cost\ :\ H\ ×\ H\ →\ ℝ≥0∞)\ (hcost\ :\ Measurable\ cost)\ (A\ B\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hB\ :\ 0\ ≤\ B)}
+\leanline{4}{(hdom\ :\ ∀\ p,\ ENNReal.ofReal\ (‖p.1\ -\ p.2‖\ \textasciicircum{}\ 2)\ ≤\ ENNReal.ofReal\ A\ *\ cost\ p)}
+\leanline{4}{(hbound\ :\ (∫⁻\ p,\ cost\ p\ ∂γ.joint)\ ≤\ ENNReal.ofReal\ B)\ :}
+\leanline{4}{wasserstein2Real\ μ\ ν\ ≤\ Real.sqrt\ (A\ *\ B)}
+\end{leancode}
+\leansource{\texttt{wasserstein2Real\_\allowbreak{}harris\_\allowbreak{}decay} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Harris.lean, lines 705–718}
+\begin{leancode}
+\leanline{0}{theorem\ wasserstein2Real\_harris\_decay}
+\leanline{4}{(K\ :\ Kernel\ (H\ ×\ H)\ (H\ ×\ H))\ (γ\ :\ Measure\ (H\ ×\ H))}
+\leanline{4}{(cost\ :\ H\ ×\ H\ →\ ℝ≥0∞)\ (hcost\ :\ Measurable\ cost)}
+\leanline{4}{(rate\ A\ B\ :\ ℝ)\ (hrate\ :\ 0\ ≤\ rate)\ (hA\ :\ 0\ ≤\ A)\ (hB\ :\ 0\ ≤\ B)}
+\leanline{4}{(hcontract\ :\ ∀\ p,\ (∫⁻\ q,\ cost\ q\ ∂K\ p)\ ≤\ ENNReal.ofReal\ rate\ *\ cost\ p)}
+\leanline{4}{(hdom\ :\ ∀\ p,\ ENNReal.ofReal\ (‖p.1\ -\ p.2‖\ \textasciicircum{}\ 2)\ ≤\ ENNReal.ofReal\ A\ *\ cost\ p)}
+\leanline{4}{(hinit\ :\ (∫⁻\ p,\ cost\ p\ ∂γ)\ ≤\ ENNReal.ofReal\ B)}
+\leanline{4}{(n\ :\ ℕ)\ (μ\ ν\ :\ Measure\ H)}
+\leanline{4}{(hleft\ :\ (harrisCoupledLaw\ K\ γ\ n).map\ Prod.fst\ =\ μ)}
+\leanline{4}{(hright\ :\ (harrisCoupledLaw\ K\ γ\ n).map\ Prod.snd\ =\ ν)\ :}
+\leanline{4}{wasserstein2Real\ μ\ ν\ ≤\ Real.sqrt\ (A\ *\ (rate\ \textasciicircum{}\ n\ *\ B))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The kernel integration identity propagates the cost estimate. The final inequality uses an actual coupling and the quadratic moment bound.
+\end{leanbox}
+
+\end{document}
