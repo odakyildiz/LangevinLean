@@ -29,8 +29,8 @@ The [convex ULA theorem](UnadjustedLangevin/exposition/convex.html#main-results)
 assumes convexity, a Lipschitz gradient and a finite Gibbs partition function.
 Its [Lean proof](UnadjustedLangevin/Convex/ColdTheorem.lean) gives upper and
 lower bounds on the stationary bias, the error from any prescribed point $x$
-and the least number of gradient evaluations. For each fixed target and start,
-fixed-step ULA needs $\Theta_{U,x}(\varepsilon^{-1}\log(1/\varepsilon))$
+and the least number of gradient evaluations. For fixed dimension, target and start,
+fixed-step ULA needs $\Theta_{d,U,x}(\varepsilon^{-1}\log(1/\varepsilon))$
 evaluations as $\varepsilon\downarrow0$ to reach and maintain absolute Euclidean
 $W_2$ error at most $\varepsilon$. The
 [Gaussian examples](UnadjustedLangevin/exposition/convex.html#gaussian)

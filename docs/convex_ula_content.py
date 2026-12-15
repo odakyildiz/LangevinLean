@@ -13,8 +13,8 @@ THEOREM_NAME = "A1.ula_bounds"
 OVERVIEW = r"""
 <header class="hero">
   <h1>Unadjusted Langevin under Convexity</h1>
-  <p class="subtitle">For each target satisfying A1 and each fixed starting point, ULA needs
-  \(\Theta(\varepsilon^{-1}\log(1/\varepsilon))\) gradient evaluations to reach
+  <p class="subtitle">For fixed dimension \(d\), potential \(U\) satisfying A1 and starting point \(x\), ULA needs
+  \(\Theta_{d,U,x}(\varepsilon^{-1}\log(1/\varepsilon))\) gradient evaluations to reach
   and maintain absolute Euclidean \(W_2\) error at most \(\varepsilon\).</p>
   <p>The <a href="#finite-bounds">finite bounds</a> preserve both sharp asymptotic constants.
   For a Gaussian and a Huber target with linear tails, the <a href="#unit-gaussian">exact count</a>
@@ -76,7 +76,7 @@ in the proof below give</p>
 \boxed{c_-\frac{\log(e/\varepsilon)}{\varepsilon}
 \le N_{U,x}(\varepsilon)\le c_+\frac{\log(e/\varepsilon)}{\varepsilon}}.
 \]
-<p>All constants may depend on \(U\) and \(x\). The minimum ranges over
+<p>The constants may depend on \(d,U,x\). The minimum ranges over
 <strong>all positive fixed steps</strong>, including those above \(h_0\).</p>
 """
 
@@ -84,10 +84,11 @@ in the proof below give</p>
 RELATED = r"""
 <section class="section" id="related-work">
   <h2><a href="preprint/convex-ula.pdf#nameddest=subsection.1.1">Related work and iteration complexity</a></h2>
-  <p>For each fixed target and point, Theorem 1 matches the power of
-  \(\varepsilon\) in the sharp strongly convex bound. Under A1 the constants
-  can grow without bound even at fixed \(d,x,\varepsilon\) as the
-  <a href="#gaussian">target scale</a> changes.</p>
+  <p><strong>Dimension dependence.</strong> Only \(\varepsilon\) varies in the first row.
+  Theorem 1 matches the power of \(\varepsilon\) in the sharp strongly convex bound.
+  The constants \(c_-,c_+\) and the threshold \(\varepsilon_0\) may depend on \(d\).
+  For \(\pi=N(0,I_d)\) and \(\|x\|=1\), the <a href="#gaussian">leading coefficient</a>
+  of \(\log(1/\varepsilon)/\varepsilon\) is \(\sqrt d/4\).</p>
   <h3>Fixed-step ULA in absolute Euclidean \(W_2\)</h3>
   <p>One iteration uses one gradient. Write \(W_0=W_2(\mu_0,\pi)\).
   The cited rates hold for small errors with \(L\) and the stated regularity
@@ -98,10 +99,13 @@ RELATED = r"""
       <th scope="col">Gradient evaluations</th></tr></thead>
     <tbody>
       <tr><td><a href="#main-results">This paper, Theorem 1</a></td>
-        <td>A1, fixed target and prescribed point, every \(n\ge N\)</td>
-        <td>\(\Theta_{U,x}(\log(e/\varepsilon)/\varepsilon)\)</td></tr>
+        <td>A1, <strong>fixed \(d,U,x\)</strong>, every \(n\ge N\)</td>
+        <td>\(\Theta_{d,U,x}(\log(e/\varepsilon)/\varepsilon)\)</td></tr>
+      <tr><td><a href="#gaussian">This paper, §2.2</a></td>
+        <td>A1, worst case over targets at fixed \(d,x,\varepsilon\)</td>
+        <td>\(\sup_{U:\,\mathrm{A1}} N_{U,x}(\varepsilon)=\infty\)</td></tr>
       <tr><td><a href="#exponential-example">This paper, Gaussian family</a></td>
-        <td>One variance \(4^d\), all others one, start at zero</td>
+        <td>One variance \(4^d\), all others one, \(L=1\), start at zero</td>
         <td>\(\Theta(4^d\sqrt d\,\log(2^d/\varepsilon)/\varepsilon)\)</td></tr>
       <tr><td><a href="https://arxiv.org/pdf/1605.01559#page=8">Durmus and Moulines (2019)</a></td>
         <td>Strong convexity, Lipschitz gradient, \(W_0=O(\sqrt d)\)</td>
