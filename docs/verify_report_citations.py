@@ -258,7 +258,7 @@ class ReportHTML(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == 'a':
-            self.links.append(attrs)
+            self.links.append((attrs, self._panel is not None))
         if self._panel is not None:
             if tag not in ('br', 'hr', 'img', 'input', 'meta', 'link'):
                 self._depth += 1
@@ -304,7 +304,7 @@ def validate_html_content(value, page, plans, registry, expected_key=None, root=
     anchors = {library: {item['anchor'] for item in locations.values()}
                for library, locations in registry.items()}
     linked = []
-    for attrs in parser.links:
+    for attrs, in_citation_panel in parser.links:
         is_citation = ('report-citation' in attrs.get('class', '').split() or
                        'data-report' in attrs or 'data-report-section' in attrs)
         href = attrs.get('href', '')
@@ -319,7 +319,7 @@ def validate_html_content(value, page, plans, registry, expected_key=None, root=
             require(normalized_title(attrs.get('title', '')) == normalized_title(location['title']),
                     f'{page}: report link has a stale destination title')
             linked.append((actual_library, anchor))
-        elif 'nameddest=' in urlsplit(href).fragment:
+        elif in_citation_panel and 'nameddest=' in urlsplit(href).fragment:
             library, anchor = report_href(href, page, plans, root)
             require(anchor in anchors[library], f'{page}: unknown precise report-panel destination {anchor}')
             linked.append((library, anchor))

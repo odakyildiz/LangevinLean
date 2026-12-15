@@ -1,0 +1,90 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Propagating a positive correlation}{Propagating a positive correlation}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+A recurrence propagates an initial correlation over blocks of ULA, with an explicit allowance for defects in symmetry.
+
+
+\section{\texorpdfstring{A scalar recurrence}{A scalar recurrence}}
+
+
+Control the successive differences \(v_{i+1}-qv_i\) through the second-order recurrence. For \(0<q\le1/2\), the accumulated errors yield \(v_{j+2}\ge q^j/8-4e\). A uniform bound on a test gives an initial bound on its squared integral.
+
+\begin{leanbox}{Lean: \texttt{cold\_\allowbreak{}recurrence}, \texttt{coldPair\_\allowbreak{}sq\_\allowbreak{}bound}}
+\leansource{\texttt{cold\_\allowbreak{}recurrence} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdCorrelation.lean, lines 20–32}
+\begin{leancode}
+\leanline{0}{private\ lemma\ cold\_recurrence\ (v\ :\ ℕ\ →\ ℝ)\ \{q\ e\ :\ ℝ\}}
+\leanline{4}{(hq\ :\ 0\ <\ q)\ (hq'\ :\ q\ ≤\ 1\ /\ 2)\ (he\ :\ 0\ ≤\ e)}
+\leanline{4}{(h₀\ :\ ∀\ i,\ 0\ ≤\ v\ i)\ (h₁\ :\ q\ *\ v\ 1\ ≤\ 1\ /\ 8)\ (h₂\ :\ 1\ /\ 4\ -\ 4\ *\ e\ ≤\ v\ 2)}
+\leanline{4}{(hstep\ :\ ∀\ i,\ 2\ *\ q\ *\ v\ (i\ +\ 1)\ ≤\ v\ (i\ +\ 2)\ +\ q\ \textasciicircum{}\ 2\ *\ v\ i\ +\ 2\ *\ q\ *\ e)}
+\leanline{4}{(j\ :\ ℕ)\ :\ q\ \textasciicircum{}\ j\ /\ 8\ -\ 4\ *\ e\ ≤\ v\ (j\ +\ 2)}
+\end{leancode}
+\leansource{\texttt{coldPair\_\allowbreak{}sq\_\allowbreak{}bound} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdCorrelation.lean, lines 35–42}
+\begin{leancode}
+\leanline{0}{theorem\ coldPair\_sq\_bound\ (μ\ :\ Measure\ E)\ [IsProbabilityMeasure\ μ]}
+\leanline{4}{(f\ :\ E\ →\ ℝ)\ \{R\ :\ ℝ\}\ (hf\ :\ ∀\ z,\ ‖f\ z‖\ ≤\ R)\ :\ coldPair\ μ\ f\ f\ ≤\ R\ \textasciicircum{}\ 2}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{Apply the recurrence to the chain}{Apply the recurrence to the chain}}
+
+
+Use approximate symmetry of shifted tests and the product inequality to compare successive squared integrals. The localized initial pairing supplies the starting lower bound. Transferring back to the correlation at \(2(j+2)\) blocks costs a total error at most \((j+6)e\).
+
+\begin{leanbox}{Lean: \texttt{cold\_\allowbreak{}correlation}}
+\leansource{\texttt{cold\_\allowbreak{}correlation} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdCorrelation.lean, lines 46–95}
+\begin{leancode}
+\leanline{0}{theorem\ cold\_correlation\ (μ\ :\ Measure\ E)\ [IsProbabilityMeasure\ μ]}
+\leanline{4}{(U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)}
+\leanline{4}{(hU\ :\ Differentiable\ ℝ\ U)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))}
+\leanline{4}{\{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (hstep\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 1)}
+\leanline{4}{(m\ :\ ℕ)\ (B\ :\ ℝ≥0)\ \{e\ :\ ℝ\}\ (he\ :\ 0\ ≤\ e)}
+\leanline{4}{(hs\ :\ ∀\ n\ :\ ℕ,\ ∀\ f\ g\ :\ E\ →\ ℝ,\ ColdTest\ B\ f\ →\ ColdTest\ B\ g\ →}
+\leanline{6}{coldPair\ μ\ f\ (shiftTest\ U\ h\ g\ (m*n))\ ≤\ coldPair\ μ\ g\ (shiftTest\ U\ h\ f\ (m*n))\ +\ n\ *\ e)}
+\leanline{4}{\{q\ R\ :\ ℝ\}\ (hq\ :\ 0\ <\ q)\ (hq'\ :\ q\ ≤\ 1\ /\ 2)\ (hR\ :\ q\ *\ R\ \textasciicircum{}\ 2\ ≤\ 1\ /\ 8)}
+\leanline{4}{(F\ g\ :\ E\ →\ ℝ)\ (hF\ :\ ColdTest\ B\ F)\ (hg\ :\ ColdTest\ B\ g)\ (hg₁\ :\ ∀\ z,\ ‖g\ z‖\ ≤\ 1)}
+\leanline{4}{(hsmooth\ :\ ∀\ z,\ ‖shiftTest\ U\ h\ F\ m\ z‖\ ≤\ R)}
+\leanline{4}{(hloc\ :\ 1\ /\ 2\ -\ 2\ *\ e\ ≤\ coldPair\ μ\ F\ (shiftTest\ U\ h\ g\ (m*2)))}
+\leanline{4}{(j\ :\ ℕ)\ :}
+\leanline{4}{q\ \textasciicircum{}\ j\ /\ 8\ ≤\ coldPair\ μ\ F\ (shiftTest\ U\ h\ F\ (m*(2*(j+2))))\ +\ (j\ +\ 6\ :\ ℝ)\ *\ e}
+\end{leancode}
+\end{leanbox}
+
+\end{document}

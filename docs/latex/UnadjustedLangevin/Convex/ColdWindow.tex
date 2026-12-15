@@ -1,0 +1,135 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{A range of tolerances that forces small steps}{A range of tolerances that forces small steps}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+Let \(R^2=\mathbb E_\pi\|Z-c\|^2\) for a minimizer \(c\). Set \(D=4LR^3/d^2\) and \(e=\min\{1,1/(LD)\}\). For \(0<\varepsilon\le e\), persistent accuracy forces \(h\le D\varepsilon\).
+
+
+\section{\texorpdfstring{The score estimate at the requested tolerance}{The score estimate at the requested tolerance}}
+
+
+Since \(d\le LR^2\), the interval ensures \(\eta=2L(R+\varepsilon)\varepsilon\le d\). The score estimate gives \(h(d+\eta)^2\le4L(R+\varepsilon)^3\varepsilon\).
+
+\begin{leanbox}{Lean: \texttt{coldStepSlope}, \texttt{coldWindow}, \texttt{cold\_\allowbreak{}window\_\allowbreak{}small} and 4 more}
+\leansource{\texttt{coldStepSlope} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdWindow.lean, lines 20–20}
+\begin{leancode}
+\leanline{0}{def\ coldStepSlope\ (d\ L\ R\ :\ ℝ)\ :=\ 4\ *\ L\ *\ R\ \textasciicircum{}\ 3\ /\ d\ \textasciicircum{}\ 2}
+\end{leancode}
+\leansource{\texttt{coldWindow} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdWindow.lean, lines 23–23}
+\begin{leancode}
+\leanline{0}{def\ coldWindow\ (d\ L\ R\ :\ ℝ)\ :=\ min\ 1\ (1\ /\ (L\ *\ coldStepSlope\ d\ L\ R))}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}window\_\allowbreak{}small} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdWindow.lean, lines 28–47}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_window\_small\ \{d\ L\ R\ :\ ℝ\}\ (hd\ :\ 0\ <\ d)\ (hL\ :\ 0\ <\ L)\ (hR\ :\ 0\ <\ R)}
+\leanline{4}{(hdR\ :\ d\ ≤\ L\ *\ R\ \textasciicircum{}\ 2)\ :}
+\leanline{4}{let\ e\ :=\ coldWindow\ d\ L\ R}
+\leanline{4}{4\ *\ e\ *\ L\ *\ R\ ≤\ d\ ∧\ e\ <\ Real.sqrt\ (d\ /\ L)}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}window\_\allowbreak{}growth} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdWindow.lean, lines 49–57}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_window\_growth\ \{d\ L\ R\ ε\ :\ ℝ\}\ (hd\ :\ 0\ <\ d)\ (hL\ :\ 0\ <\ L)\ (hR\ :\ 0\ <\ R)}
+\leanline{4}{(hdR\ :\ d\ ≤\ L\ *\ R\ \textasciicircum{}\ 2)\ (hε\ :\ 0\ <\ ε)\ (he\ :\ ε\ ≤\ coldWindow\ d\ L\ R)\ :}
+\leanline{4}{2\ *\ L\ *\ (R\ +\ ε)\ *\ ε\ ≤\ d}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}window\_\allowbreak{}slope} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdWindow.lean, lines 59–71}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_window\_slope\ \{d\ L\ R\ ε\ h\ :\ ℝ\}\ (hd\ :\ 0\ <\ d)\ (\_hL\ :\ 0\ <\ L)\ (hR\ :\ 0\ <\ R)}
+\leanline{4}{(hdR\ :\ d\ ≤\ L\ *\ R\ \textasciicircum{}\ 2)\ (hε\ :\ 0\ <\ ε)\ (hh\ :\ 0\ <\ h)}
+\leanline{4}{(hb\ :\ h\ *\ (d\ +\ 2\ *\ L\ *\ (R\ +\ ε)\ *\ ε)\ \textasciicircum{}\ 2\ ≤\ 4\ *\ L\ *\ (R\ +\ ε)\ \textasciicircum{}\ 3\ *\ ε)\ :}
+\leanline{4}{h\ ≤\ coldStepSlope\ d\ L\ R\ *\ ε}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}window\_\allowbreak{}radius} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdWindow.lean, lines 76–89}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_window\_radius\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hL\ :\ 0\ <\ (L\ :\ ℝ))\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (c\ :\ E)\ :}
+\leanline{4}{let\ d\ :=\ (Module.finrank\ ℝ\ E\ :\ ℝ)}
+\leanline{4}{let\ R\ :=\ Real.sqrt\ (∫\ z,\ ‖z\ -\ c‖\ \textasciicircum{}\ 2\ ∂gibbsMeasure\ U)}
+\leanline{4}{0\ <\ R\ ∧\ d\ ≤\ (L\ :\ ℝ)\ *\ R\ \textasciicircum{}\ 2}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}window\_\allowbreak{}score} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdWindow.lean, lines 92–108}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_cold\_window\_score\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hL\ :\ 0\ <\ (L\ :\ ℝ))\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ :\ E)\ (hm\ :\ IsMinOn\ U\ univ\ c)\ (x\ :\ E)\ :}
+\leanline{4}{let\ d\ :=\ (Module.finrank\ ℝ\ E\ :\ ℝ)}
+\leanline{4}{let\ R\ :=\ Real.sqrt\ (∫\ z,\ ‖z\ -\ c‖\ \textasciicircum{}\ 2\ ∂gibbsMeasure\ U)}
+\leanline{4}{∀\ ε\ :\ ℝ,\ 0\ <\ ε\ →\ ε\ ≤\ coldWindow\ d\ L\ R\ →\ ∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ ∀\ N\ :\ ℕ,}
+\leanline{6}{(∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≤}
+\leanline{8}{ENNReal.ofReal\ ε)\ →}
+\leanline{6}{h\ *\ (d\ +\ 2\ *\ (L\ :\ ℝ)\ *\ (R\ +\ ε)\ *\ ε)\ \textasciicircum{}\ 2\ ≤\ 4\ *\ (L\ :\ ℝ)\ *\ (R\ +\ ε)\ \textasciicircum{}\ 3\ *\ ε}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Use \(d(R+\varepsilon)^2\le R^2(d+\eta)\) to obtain the linear step bound.
+\end{leanbox}
+
+\section{\texorpdfstring{A positive lower bound on elapsed time}{A positive lower bound on elapsed time}}
+
+
+Put \(T(t)=(\sqrt{d/L}-t)^2/(2d)\). Every successful run satisfies \(Nh\ge T(\varepsilon)\ge T(e)>0\).
+
+\begin{leanbox}{Lean: \texttt{coldFloor}, \texttt{convex\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}window}}
+\leansource{\texttt{coldFloor} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdWindow.lean, lines 26–26}
+\begin{leancode}
+\leanline{0}{def\ coldFloor\ (d\ L\ ε\ :\ ℝ)\ :=\ (Real.sqrt\ (d\ /\ L)\ -\ ε)\ \textasciicircum{}\ 2\ /\ (2\ *\ d)}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}window} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdWindow.lean, lines 112–143}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_cold\_window\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hL\ :\ 0\ <\ (L\ :\ ℝ))\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ :\ E)\ (hm\ :\ IsMinOn\ U\ univ\ c)\ (x\ :\ E)\ :}
+\leanline{4}{let\ d\ :=\ (Module.finrank\ ℝ\ E\ :\ ℝ)}
+\leanline{4}{let\ R\ :=\ Real.sqrt\ (∫\ z,\ ‖z\ -\ c‖\ \textasciicircum{}\ 2\ ∂gibbsMeasure\ U)}
+\leanline{4}{let\ D\ :=\ coldStepSlope\ d\ L\ R}
+\leanline{4}{let\ e\ :=\ coldWindow\ d\ L\ R}
+\leanline{4}{0\ <\ D\ ∧\ 0\ <\ e\ ∧\ e\ ≤\ 1\ ∧\ 0\ <\ coldFloor\ d\ L\ e\ ∧}
+\leanline{4}{∀\ ε\ :\ ℝ,\ 0\ <\ ε\ →\ ε\ ≤\ e\ →\ ∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ ∀\ N\ :\ ℕ,}
+\leanline{6}{(∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≤}
+\leanline{8}{ENNReal.ofReal\ ε)\ →}
+\leanline{6}{h\ ≤\ D\ *\ ε\ ∧\ coldFloor\ d\ L\ e\ ≤\ coldFloor\ d\ L\ ε\ ∧\ coldFloor\ d\ L\ ε\ ≤\ (N\ :\ ℝ)\ *\ h}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The step bound implies \(hL\le1\). Apply the spread inequality at \(N\) and use \(e<\sqrt{d/L}\).
+\end{leanbox}
+
+\end{document}

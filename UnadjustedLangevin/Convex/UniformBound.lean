@@ -89,6 +89,24 @@ theorem convex_ulaLawStep_wasserstein2_le (U : H → ℝ) (L : ℝ≥0)
   exact Filter.Eventually.of_forall fun p ↦
     convex_proposal_nonexpansive U L hconv hU hLip hh hStep p.1.1 p.1.2 p.2
 
+/-- A Gaussian Euler step preserves the finite second moment of its input law. -/
+theorem ulaLawStep_memLp_two (U : H → ℝ) (L : ℝ≥0) (hLip : LipschitzWith L (gradient U))
+    (h : ℝ) (μ : Measure H) [IsProbabilityMeasure μ] (hμ : MemLp (fun x : H ↦ x) 2 μ) :
+    MemLp (fun x : H ↦ x) 2 (ulaLawStep U h μ) := by
+  have hCentered : MemLp (fun x ↦ gradient U x - gradient U 0) 2 μ :=
+    (ULA.centered_lipschitz hLip).comp_memLp (by simp) hμ
+  have hg : MemLp (gradient U) 2 μ := by
+    simpa only [Pi.add_def, sub_add_cancel] using hCentered.add (memLp_const (gradient U 0))
+  have hz : MemLp (fun z : H ↦ z) 2 (stdGaussian H) :=
+    IsGaussian.memLp_id (stdGaussian H) 2 (by norm_num)
+  have hProposal : MemLp (fun p : H × H ↦ malaProposal U h p.1 p.2) 2 (μ.prod (stdGaussian H)) := by
+    have hState := (hμ.comp_fst (stdGaussian H)).sub ((hg.comp_fst (stdGaussian H)).const_smul h)
+    simpa only [malaProposal, Pi.add_apply, Pi.sub_apply, Pi.smul_apply] using!
+      hState.add ((hz.comp_snd μ).const_smul (Real.sqrt (2 * h)))
+  rw [ulaLawStep]
+  exact (memLp_map_measure_iff (by fun_prop) (malaProposal_measurable U h L hLip).aemeasurable).2
+    hProposal
+
 /-- Probability is preserved along every iterate of the Gaussian law step. -/
 theorem ulaLawStep_iterate_isProbability (U : H → ℝ) (L : ℝ≥0)
     (hLip : LipschitzWith L (gradient U)) (h : ℝ) (μ : Measure H)

@@ -1,0 +1,169 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{The invariant law by coordinate stretching}{The invariant law by coordinate stretching}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+For \(0<h\le1\), rescaling each centered Gaussian coordinate gives an invariant law of the ordinary ULA step.
+
+
+\section{\texorpdfstring{The affine map}{The affine map}}
+
+
+The gradient in a coordinate of precision \(a\) is \(a(x_i-c_i)\). Multiply its centered coordinate by \((1-ha/2)^{-1/2}\). Positive precision and \(ha\le1\) make the affine map invertible.
+
+\begin{leanbox}{Lean: \texttt{coldPrecision}, \texttt{coldCenter}, \texttt{coldPrecision\_\allowbreak{}bounds} and 7 more}
+\leansource{\texttt{coldPrecision} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 24–24}
+\begin{leancode}
+\leanline{0}{def\ coldPrecision\ (k\ :\ ℕ)\ (i\ :\ I\ k)\ :\ ℝ\ :=\ if\ i\ =\ 0\ then\ coldGaussianAlpha\ k\ else\ 1}
+\end{leancode}
+\leansource{\texttt{coldCenter} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 26–26}
+\begin{leancode}
+\leanline{0}{def\ coldCenter\ (k\ :\ ℕ)\ :\ E\ k\ :=\ WithLp.toLp\ 2\ (fun\ i\ ↦\ if\ i\ =\ 1\ then\ 1\ else\ 0)}
+\end{leancode}
+\leansource{\texttt{coldPrecision\_\allowbreak{}bounds} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 28–32}
+\begin{leancode}
+\leanline{0}{theorem\ coldPrecision\_bounds\ (k\ :\ ℕ)\ (i\ :\ I\ k)\ :}
+\leanline{4}{coldGaussianAlpha\ k\ ≤\ coldPrecision\ k\ i\ ∧\ coldPrecision\ k\ i\ ≤\ 1}
+\end{leancode}
+\leansource{\texttt{coldPrecision\_\allowbreak{}pos} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 34–35}
+\begin{leancode}
+\leanline{0}{theorem\ coldPrecision\_pos\ (k\ :\ ℕ)\ (i\ :\ I\ k)\ :\ 0\ <\ coldPrecision\ k\ i}
+\end{leancode}
+\leansource{\texttt{coldGradient} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 37–39}
+\begin{leancode}
+\leanline{0}{theorem\ coldGradient\ (k\ :\ ℕ)\ (x\ :\ E\ k)\ (i\ :\ I\ k)\ :}
+\leanline{4}{gradient\ (coldGaussianPotential\ k)\ x\ i\ =\ coldPrecision\ k\ i\ *\ (x\ i\ -\ coldCenter\ k\ i)}
+\end{leancode}
+\leansource{\texttt{coldStretchLin} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 41–48}
+\begin{leancode}
+\leanline{0}{private\ def\ coldStretchLin\ (k\ :\ ℕ)\ (h\ :\ ℝ)\ :\ E\ k\ →ₗ[ℝ]\ E\ k\ where}
+\leanline{2}{toFun\ x\ :=\ WithLp.toLp\ 2\ (fun\ i\ ↦\ x\ i\ /\ Real.sqrt\ (1\ -\ h\ *\ coldPrecision\ k\ i\ /\ 2))}
+\leanline{2}{map\_add'\ x\ y\ :=\ by}
+\leanline{4}{ext\ i}
+\leanline{4}{exact\ add\_div\ \_\ \_\ \_}
+\leanline{2}{map\_smul'\ a\ x\ :=\ by}
+\leanline{4}{ext\ i}
+\leanline{4}{exact\ mul\_div\_assoc\ \_\ \_\ \_}
+\end{leancode}
+\leansource{\texttt{coldStretch} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 51–52}
+\begin{leancode}
+\leanline{0}{def\ coldStretch\ (k\ :\ ℕ)\ (h\ :\ ℝ)\ (x\ :\ E\ k)\ :\ E\ k\ :=}
+\leanline{2}{coldStretchLin\ k\ h\ (x\ -\ coldCenter\ k)\ +\ coldCenter\ k}
+\end{leancode}
+\leansource{\texttt{coldStretch\_\allowbreak{}measurable} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 54–56}
+\begin{leancode}
+\leanline{0}{theorem\ coldStretch\_measurable\ (k\ :\ ℕ)\ (h\ :\ ℝ)\ :\ Measurable\ (coldStretch\ k\ h)}
+\end{leancode}
+\leansource{\texttt{coldStretch\_\allowbreak{}shift} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 58–63}
+\begin{leancode}
+\leanline{0}{theorem\ coldStretch\_shift\ (k\ :\ ℕ)\ (h\ :\ ℝ)\ (x\ :\ E\ k)\ (i\ :\ I\ k)\ :}
+\leanline{4}{coldStretch\ k\ h\ x\ i\ -\ coldCenter\ k\ i\ =}
+\leanline{6}{(x\ i\ -\ coldCenter\ k\ i)\ /\ Real.sqrt\ (1\ -\ h\ *\ coldPrecision\ k\ i\ /\ 2)}
+\end{leancode}
+\leansource{\texttt{coldPrecision\_\allowbreak{}step} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 65–67}
+\begin{leancode}
+\leanline{0}{theorem\ coldPrecision\_step\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)\ (i\ :\ I\ k)\ :}
+\leanline{4}{h\ *\ coldPrecision\ k\ i\ ≤\ 1}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{Its density}{Its density}}
+
+
+The change of variables scales volume by a constant. The image law therefore has a density proportional to the Gaussian weight with coordinate precisions \(a(1-ha/2)\).
+
+\begin{leanbox}{Lean: \texttt{coldStretch\_\allowbreak{}volume}, \texttt{coldTilt}, \texttt{coldTilt\_\allowbreak{}measurable} and 2 more}
+\leansource{\texttt{coldStretch\_\allowbreak{}volume} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 69–89}
+\begin{leancode}
+\leanline{0}{private\ theorem\ coldStretch\_volume\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)\ :}
+\leanline{4}{∃\ t\ :\ ℝ≥0∞,\ (volume\ :\ Measure\ (E\ k)).map\ (coldStretch\ k\ h)\ =\ t\ •\ volume}
+\end{leancode}
+\leansource{\texttt{coldTilt} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 91–92}
+\begin{leancode}
+\leanline{0}{private\ def\ coldTilt\ (k\ :\ ℕ)\ (h\ :\ ℝ)\ (x\ :\ E\ k)\ :\ ℝ\ :=}
+\leanline{2}{∑\ i,\ coldPrecision\ k\ i\ /\ 2\ *\ (1\ -\ h\ *\ coldPrecision\ k\ i\ /\ 2)\ *\ (x\ i\ -\ coldCenter\ k\ i)\ \textasciicircum{}\ 2}
+\end{leancode}
+\leansource{\texttt{coldTilt\_\allowbreak{}measurable} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 94–97}
+\begin{leancode}
+\leanline{0}{private\ theorem\ coldTilt\_measurable\ (k\ :\ ℕ)\ (h\ :\ ℝ)\ :}
+\leanline{4}{Measurable\ (gibbsWeight\ (coldTilt\ k\ h))}
+\end{leancode}
+\leansource{\texttt{coldTilt\_\allowbreak{}eq} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 99–108}
+\begin{leancode}
+\leanline{0}{private\ theorem\ coldTilt\_eq\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)\ (x\ :\ E\ k)\ :}
+\leanline{4}{coldTilt\ k\ h\ (coldStretch\ k\ h\ x)\ =\ coldGaussianPotential\ k\ x}
+\end{leancode}
+\leansource{\texttt{coldStretch\_\allowbreak{}density} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 110–121}
+\begin{leancode}
+\leanline{0}{private\ theorem\ coldStretch\_density\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)\ :}
+\leanline{4}{∃\ t\ :\ ℝ≥0∞,\ (gibbsMeasure\ (coldGaussianPotential\ k)).map\ (coldStretch\ k\ h)\ =}
+\leanline{6}{t\ •\ volume.withDensity\ (gibbsWeight\ (coldTilt\ k\ h))}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{Detailed balance}{Detailed balance}}
+
+
+Expand the sum of the tilted potential and Gaussian transition exponent. Swapping the two arguments leaves it unchanged, so detailed balance makes the image law invariant.
+
+\begin{leanbox}{Lean: \texttt{cold\_\allowbreak{}balance\_\allowbreak{}exponent}, \texttt{cold\_\allowbreak{}balance}, \texttt{coldStretch\_\allowbreak{}invariant}}
+\leansource{\texttt{cold\_\allowbreak{}balance\_\allowbreak{}exponent} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 123–135}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_balance\_exponent\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (x\ y\ :\ E\ k)\ :}
+\leanline{4}{-coldTilt\ k\ h\ x\ +\ -‖y\ -\ (x\ -\ h\ •\ gradient\ (coldGaussianPotential\ k)\ x)‖\ \textasciicircum{}\ 2\ /\ (4\ *\ h)\ =}
+\leanline{4}{-coldTilt\ k\ h\ y\ +\ -‖x\ -\ (y\ -\ h\ •\ gradient\ (coldGaussianPotential\ k)\ y)‖\ \textasciicircum{}\ 2\ /\ (4\ *\ h)}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}balance} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 137–150}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_balance\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (x\ y\ :\ E\ k)\ :}
+\leanline{4}{gibbsWeight\ (coldTilt\ k\ h)\ x\ *\ gaussianProposalDensity\ h}
+\leanline{6}{(x\ -\ h\ •\ gradient\ (coldGaussianPotential\ k)\ x)\ y\ =}
+\leanline{4}{gibbsWeight\ (coldTilt\ k\ h)\ y\ *\ gaussianProposalDensity\ h}
+\leanline{6}{(y\ -\ h\ •\ gradient\ (coldGaussianPotential\ k)\ y)\ x}
+\end{leancode}
+\leansource{\texttt{coldStretch\_\allowbreak{}invariant} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianStretch.lean, lines 153–195}
+\begin{leancode}
+\leanline{0}{theorem\ coldStretch\_invariant\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)\ :}
+\leanline{4}{let\ U\ :=\ coldGaussianPotential\ k}
+\leanline{4}{let\ ν\ :=\ (gibbsMeasure\ U).map\ (coldStretch\ k\ h)}
+\leanline{4}{ulaLawStep\ U\ h\ ν\ =\ ν}
+\end{leancode}
+\end{leanbox}
+
+\end{document}

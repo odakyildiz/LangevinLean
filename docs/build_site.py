@@ -613,7 +613,7 @@ def main():
                                         'references':[(first['file'], first['name'])]})
             outputs['docs/latex/'+lib+'/Overview.tex'] = latex_document(lib+'/Overview.lean',overview,notes,catalog,sources,parsed)
     outputs['index.html'] = project_document(notes,catalog)
-    outputs[CONVEX_ULA_PAGE] = convex_ula_document()
+    outputs[CONVEX_ULA_PAGE] = convex_ula_document(sources, parsed)
     from build_pbgso import outputs as pbgso_outputs, authoring_inputs as pbgso_inputs
     outputs.update(pbgso_outputs())
     from build_latent_diffusion import outputs as latent_outputs, authoring_inputs as latent_inputs

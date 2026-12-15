@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{A stronger cold iteration lower bound}{A stronger cold iteration lower bound}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+The gradient energy improves the necessary step bound without reducing the interval of tolerances on which the iteration bound holds.
+
+
+\section{\texorpdfstring{Compare the step coefficients}{Compare the step coefficients}}
+
+
+Let \(R^2=\pi\|x-c\|^2\) and \(I=\pi\|\nabla U\|^2\). Cauchy–Schwarz gives \(d^2\le IR^2\). Together with \(I\le Ld\), this gives \(d\le LR^2\). For the new bias coefficient \(b=I/(\sqrt{4I+4Ld+L^2R^2}+LR)\) and \(D=4LR^3/d^2\), it follows that \(Db\ge1\).
+
+\begin{leanbox}{Lean: \texttt{score\_\allowbreak{}moment\_\allowbreak{}energy}, \texttt{score\_\allowbreak{}ratio\_\allowbreak{}scalar}, \texttt{scoreBiasSlope\_\allowbreak{}improves}}
+\leansource{\texttt{score\_\allowbreak{}moment\_\allowbreak{}energy} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasCount.lean, lines 17–49}
+\begin{leancode}
+\leanline{0}{lemma\ score\_moment\_energy\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (c\ :\ E)\ :}
+\leanline{4}{(d\ :\ ℝ)\ \textasciicircum{}\ 2\ ≤\ scoreEnergy\ U\ *\ scoreMoment\ U\ c}
+\end{leancode}
+\leansource{\texttt{score\_\allowbreak{}ratio\_\allowbreak{}scalar} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasCount.lean, lines 51–71}
+\begin{leancode}
+\leanline{0}{private\ lemma\ score\_ratio\_scalar\ \{d\ L\ R\ I\ :\ ℝ\}\ (hd\ :\ 0\ <\ d)\ (hL\ :\ 0\ <\ L)}
+\leanline{4}{(hR\ :\ 0\ <\ R)\ (hi\ :\ 0\ <\ I)\ (hle\ :\ I\ ≤\ L\ *\ d)\ (hR₀\ :\ d\ ≤\ L\ *\ R\ \textasciicircum{}\ 2)}
+\leanline{4}{(hI\ :\ d\ \textasciicircum{}\ 2\ ≤\ I\ *\ R\ \textasciicircum{}\ 2)\ :}
+\leanline{4}{1\ ≤\ coldStepSlope\ d\ L\ R\ *\ (I\ /\ (2\ *\ scoreLinearPart\ d\ (R\ \textasciicircum{}\ 2)\ I\ L\ 0))}
+\end{leancode}
+\leansource{\texttt{scoreBiasSlope\_\allowbreak{}improves} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasCount.lean, lines 75–96}
+\begin{leancode}
+\leanline{0}{theorem\ scoreBiasSlope\_improves\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (c\ :\ E)\ :}
+\leanline{4}{1\ ≤\ coldStepSlope\ d\ L\ (coldRadius\ U\ c)\ *\ scoreBiasSlope\ U\ L\ c}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The scalar comparison bounds the denominator of \(b\) by \(4LR\), then uses the lower bound on \(I\).
+\end{leanbox}
+
+\section{\texorpdfstring{Combine with the two time bounds}{Combine with the two time bounds}}
+
+
+Choose the center of the radius at a minimizer and start at any \(x\). For \(0 < \varepsilon\le\min(1,1/(LD))\), the earlier logarithmic lower coefficient \(a\) gives
+\[N\ge\frac b\varepsilon\max\left\{Da(1+\log(1/\varepsilon)),\frac{(\sqrt{d/L}-\varepsilon)^2}{2d}\right\}.\]
+
+\begin{leanbox}{Lean: \texttt{convex\_\allowbreak{}ula\_\allowbreak{}score\_\allowbreak{}count}}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}score\_\allowbreak{}count} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasCount.lean, lines 100–137}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_score\_count\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ :\ E)\ (hc\ :\ IsMinOn\ U\ univ\ c)\ (x\ :\ E)\ :}
+\leanline{4}{let\ D\ :=\ coldStepSlope\ d\ L\ (coldRadius\ U\ c)}
+\leanline{4}{let\ e\ :=\ coldWindow\ d\ L\ (coldRadius\ U\ c)}
+\leanline{4}{let\ a\ :=\ coldLowerFactor\ U\ L\ c\ x\ e}
+\leanline{4}{let\ b\ :=\ scoreBiasSlope\ U\ L\ c}
+\leanline{4}{1\ ≤\ D\ *\ b\ ∧\ ∀\ ε\ :\ ℝ,\ 0\ <\ ε\ →\ ε\ ≤\ e\ →}
+\leanline{6}{b\ /\ ε\ *\ max\ (D\ *\ a\ *\ (1\ +\ Real.log\ (1\ /\ ε)))\ (coldFloor\ d\ L\ ε)\ ≤}
+\leanline{8}{(coldUlaOptimalCount\ U\ x\ ε\ :\ ℝ)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Each successful run must satisfy the lower bounds for elapsed time and \(bh\le\varepsilon\). Combining them before taking the optimal count preserves both terms.
+\end{leanbox}
+
+\end{document}

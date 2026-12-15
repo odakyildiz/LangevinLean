@@ -518,6 +518,10 @@ async function projectLinks(page, viewport) {
     await page.locator('#mathematical-proof').count() === 1 &&
     await page.locator('.katex-display').count() > 0,
     'Convex ULA opens the theorem and the mathematical proof with offline formulas');
+  const convexTheorem = page.locator('#lean-first-order');
+  check(await convexTheorem.locator('.math-pane').count() === 1 &&
+    await convexTheorem.locator('pre[data-declaration="A1.ula_bounds"]').count() === 1,
+    'Convex ULA places the exact Lean theorem next to its mathematical statement');
   await noPageOverflow(page);
   await page.locator('.breadcrumb a').first().click();
   await page.waitForURL(url => url.pathname === '/index.html');

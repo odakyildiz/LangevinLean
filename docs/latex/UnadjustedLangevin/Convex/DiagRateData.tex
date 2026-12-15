@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Gaussian error, bias and decay rates}{Gaussian error, bias and decay rates}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+Let \(\alpha_i\) be the coordinate precisions and \(u_i=x_i-c_i\) the initial displacements. The mean and standard deviation determine the error in each coordinate.
+
+
+\section{\texorpdfstring{Finite and stationary error}{Finite and stationary error}}
+
+
+Write \(q_i=(1-\alpha_i h)^n\) and \(t_i=(1-\alpha_i h/2)^{-1/2}\). The two errors are \(q_i u_i\) and \((t_i\sqrt{1-q_i^2}-1)/\sqrt{\alpha_i}\). Their squared sum over coordinates gives the squared distance. Setting every \(q_i=0\) gives the stationary bias, whose slope is \(b=\sqrt{\sum_i\alpha_i}/4\).
+
+\begin{leanbox}{Lean: \texttt{error}, \texttt{bias}, \texttt{slope}}
+\leansource{\texttt{error} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DiagRateData.lean, lines 21–24}
+\begin{leancode}
+\leanline{0}{def\ error\ (α\ :\ Fin\ d\ →\ ℝ)\ (c\ x\ :\ E)\ (h\ :\ ℝ)\ (n\ :\ ℕ)\ :\ ℝ\ :=}
+\leanline{2}{Real.sqrt\ (∑\ i,\ (((1\ -\ α\ i\ *\ h)\ \textasciicircum{}\ n\ *\ (x\ i\ -\ c\ i))\ \textasciicircum{}\ 2\ +}
+\leanline{4}{((Real.sqrt\ (1\ -\ ((1\ -\ α\ i\ *\ h)\ \textasciicircum{}\ n)\ \textasciicircum{}\ 2)\ *\ (Real.sqrt\ (1\ -\ α\ i\ *\ h\ /\ 2))⁻¹\ -\ 1)\ *}
+\leanline{6}{(Real.sqrt\ (α\ i))⁻¹)\ \textasciicircum{}\ 2))}
+\end{leancode}
+\leansource{\texttt{bias} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DiagRateData.lean, lines 27–28}
+\begin{leancode}
+\leanline{0}{def\ bias\ (α\ :\ Fin\ d\ →\ ℝ)\ (h\ :\ ℝ)\ :\ ℝ\ :=}
+\leanline{2}{Real.sqrt\ (∑\ i,\ (((Real.sqrt\ (1\ -\ α\ i\ *\ h\ /\ 2))⁻¹\ -\ 1)\ *\ (Real.sqrt\ (α\ i))⁻¹)\ \textasciicircum{}\ 2)}
+\end{leancode}
+\leansource{\texttt{slope} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DiagRateData.lean, lines 31–31}
+\begin{leancode}
+\leanline{0}{def\ slope\ (α\ :\ Fin\ d\ →\ ℝ)\ :\ ℝ\ :=\ Real.sqrt\ (∑\ i,\ α\ i)\ /\ 4}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{Dependence on the starting point}{Dependence on the starting point}}
+
+
+For \(u_i\ne0\) the mean contributes at rate \(\alpha_i\). For \(u_i=0\) the first contribution comes from \(q_i^2\) at rate \(2\alpha_i\). The slowest rate \(r\) is the minimum over coordinates.
+
+\begin{leanbox}{Lean: \texttt{speed}, \texttt{rate}}
+\leansource{\texttt{speed} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DiagRateData.lean, lines 35–35}
+\begin{leancode}
+\leanline{0}{def\ speed\ (a\ u\ :\ ℝ)\ :\ ℝ\ :=\ if\ u\ =\ 0\ then\ 2\ *\ a\ else\ a}
+\end{leancode}
+\leansource{\texttt{rate} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DiagRateData.lean, lines 38–39}
+\begin{leancode}
+\leanline{0}{def\ rate\ [NeZero\ d]\ (α\ :\ Fin\ d\ →\ ℝ)\ (c\ x\ :\ E)\ :\ ℝ\ :=}
+\leanline{2}{Finset.univ.inf'\ Finset.univ\_nonempty\ (fun\ i\ ↦\ speed\ (α\ i)\ (x\ i\ -\ c\ i))}
+\end{leancode}
+\end{leanbox}
+
+\end{document}

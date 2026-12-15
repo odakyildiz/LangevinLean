@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Mixing on a ball and the Gibbs displacement}{Mixing on a ball and the Gibbs displacement}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+Two estimates apply over the same time interval. One controls the change of the target under ULA, and the other compares two ULA trajectories in law.
+
+
+\section{\texorpdfstring{Sum the block errors}{Sum the block errors}}
+
+
+The unweighted block error is at most \(P^{10}h\). Nonexpansivity bounds the displacement of the target after \(N\) blocks by \(NP^{10}h\).
+
+\begin{leanbox}{Lean: \texttt{blockConstant\_\allowbreak{}le\_\allowbreak{}power}, \texttt{single\_\allowbreak{}exp\_\allowbreak{}gibbs\_\allowbreak{}error}}
+\leansource{\texttt{blockConstant\_\allowbreak{}le\_\allowbreak{}power} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}SingleExpMixing.lean, lines 22–38}
+\begin{leancode}
+\leanline{0}{private\ theorem\ blockConstant\_le\_power\ (d\ :\ ℕ)\ (L\ :\ ℝ≥0)\ \{P\ :\ ℝ\}\ (hP\ :\ 10000\ ≤\ P)}
+\leanline{4}{(hd\ :\ (d\ :\ ℝ)\ ≤\ P)\ (hLP\ :\ (L\ :\ ℝ)\ ≤\ P)\ :}
+\leanline{4}{convexUlaUnweightedBlockConstant\ d\ L\ ≤\ P\ \textasciicircum{}\ 10}
+\end{leancode}
+\leansource{\texttt{single\_\allowbreak{}exp\_\allowbreak{}gibbs\_\allowbreak{}error} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}SingleExpMixing.lean, lines 41–57}
+\begin{leancode}
+\leanline{0}{theorem\ single\_exp\_gibbs\_error\ (d\ :\ ℕ)\ [NeZero\ d]\ (U\ :\ E\ d\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hU\ :\ Differentiable\ ℝ\ U)\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{\{P\ h\ :\ ℝ\}\ (hP\ :\ 10000\ ≤\ P)\ (hd\ :\ (d\ :\ ℝ)\ ≤\ P)\ (hLP\ :\ (L\ :\ ℝ)\ ≤\ P)}
+\leanline{4}{(hh\ :\ 0\ <\ h)\ (hh₁\ :\ h\ ≤\ 1\ /\ 2)\ (hhL\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 1\ /\ 2)\ (N\ :\ ℕ)\ :}
+\leanline{4}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[convexUlaBlockLength\ h\ *\ N]\ (gibbsMeasure\ U))}
+\leanline{6}{(gibbsMeasure\ U)\ ≤\ ENNReal.ofReal\ ((N\ :\ ℝ)\ *\ (P\ \textasciicircum{}\ 10\ *\ h))}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{Use local smoothing with a tail bound}{Use local smoothing with a tail bound}}
+
+
+For periods of duration at least \(16R^2\) and excess second moment at most \(b\), the distance after \(j\) periods is at most \(2\sqrt{R^2((7/8)^j+16b)+b}\).
+
+\begin{leanbox}{Lean: \texttt{convex\_\allowbreak{}ula\_\allowbreak{}local\_\allowbreak{}mixing}}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}local\_\allowbreak{}mixing} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}SingleExpMixing.lean, lines 61–75}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_local\_mixing\ (d\ :\ ℕ)\ (U\ :\ E\ d\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hU\ :\ Differentiable\ ℝ\ U)\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)}
+\leanline{4}{(hstep\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 1)\ (n\ j\ :\ ℕ)\ (hn\ :\ 0\ <\ n)}
+\leanline{4}{(μ\ ν\ :\ Measure\ (E\ d))\ [IsProbabilityMeasure\ μ]\ [IsProbabilityMeasure\ ν]}
+\leanline{4}{(c\ :\ E\ d)\ \{R\ b\ :\ ℝ\}\ (hR\ :\ 1\ ≤\ R)\ (hb\ :\ 0\ ≤\ b)}
+\leanline{4}{(htime\ :\ 16\ *\ R\ \textasciicircum{}\ 2\ ≤\ (n\ :\ ℝ)\ *\ h)}
+\leanline{4}{(hμ\ :\ ∀\ i,\ radialExcess\ ((ulaLawStep\ U\ h)\textasciicircum{}[i]\ μ)\ c\ R\ ≤\ ENNReal.ofReal\ b)}
+\leanline{4}{(hν\ :\ ∀\ i,\ radialExcess\ ((ulaLawStep\ U\ h)\textasciicircum{}[i]\ ν)\ c\ R\ ≤\ ENNReal.ofReal\ b)\ :}
+\leanline{4}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n\ *\ j]\ μ)\ ((ulaLawStep\ U\ h)\textasciicircum{}[n\ *\ j]\ ν)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (Real.sqrt\ (4\ *\ (R\ \textasciicircum{}\ 2\ *\ ((7\ /\ 8)\ \textasciicircum{}\ j\ +\ 16\ *\ b)\ +\ b)))}
+\end{leancode}
+\end{leanbox}
+
+\end{document}

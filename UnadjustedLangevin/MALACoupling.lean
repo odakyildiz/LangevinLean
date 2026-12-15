@@ -238,10 +238,8 @@ theorem malaProposal_nonexpansive (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
 
 /-- The expected distance after choosing acceptance or rejection is bounded
 by the old distance plus the rejected proposal displacement. -/
-theorem malaCoupledStep_pointwise (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
-    (hm : 0 < m) (hh : 0 ≤ h) (hsmall : h ≤ 2 / (m + (L : ℝ)))
-    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
-    (hLip : LipschitzWith L (gradient U)) (x y ξ : H) :
+theorem malaCoupledStep_pointwise_of_nonexpansive (U : H → ℝ) (h : ℝ) (x y ξ : H)
+    (hc : ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖) :
     malaProposalAcceptance U h (y,ξ) *
         ‖malaProposal U h x ξ - malaProposal U h y ξ‖ +
       (1 - malaProposalAcceptance U h (y,ξ)) * ‖malaProposal U h x ξ - y‖ ≤
@@ -255,9 +253,20 @@ theorem malaCoupledStep_pointwise (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
     simpa only [sub_add_sub_cancel] using norm_add_le
       (malaProposal U h x ξ-malaProposal U h y ξ) (malaProposal U h y ξ-y)
   have ht' := mul_le_mul_of_nonneg_left ht (sub_nonneg.mpr ha1)
-  have hc := malaProposal_nonexpansive U m h L hm hh hsmall hdiff hsc hLip x y ξ
   unfold malaRejectionDisplacement malaProposalAcceptance malaAcceptance at *
   nlinarith
+
+/-- Strong convexity and a stable step give the pointwise coupled estimate. -/
+theorem malaCoupledStep_pointwise (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
+    (hm : 0 < m) (hh : 0 ≤ h) (hsmall : h ≤ 2 / (m + (L : ℝ)))
+    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+    (hLip : LipschitzWith L (gradient U)) (x y ξ : H) :
+    malaProposalAcceptance U h (y,ξ) *
+        ‖malaProposal U h x ξ - malaProposal U h y ξ‖ +
+      (1 - malaProposalAcceptance U h (y,ξ)) * ‖malaProposal U h x ξ - y‖ ≤
+      ‖x-y‖ + malaRejectionDisplacement U h y ξ :=
+  malaCoupledStep_pointwise_of_nonexpansive U h x y ξ
+    (malaProposal_nonexpansive U m h L hm hh hsmall hdiff hsc hLip x y ξ)
 
 /-- Extended first-moment transport cost; finiteness is proved below. -/
 def malaL1Cost (ρ : Measure (H × H)) : ℝ≥0∞ :=
@@ -311,11 +320,12 @@ private theorem malaCoupledStep_cost_formula (U : H → ℝ) (h : ℝ) (L : ℝ�
   · exact (ha.mul ((hpx.sub hpy).norm)).ennreal_ofReal
 
 /-- A single coupled step adds at most the proved Gibbs-averaged rejection error. -/
-theorem malaCoupledStep_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
-    (hm : 0 < m) (hh : 0 < h) (h1 : h ≤ 1)
-    (hsmall : h ≤ 2 / (m + (L : ℝ)))
-    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+theorem malaCoupledStep_cost_le_of_nonexpansive (U : H → ℝ) (h : ℝ) (L : ℝ≥0)
+    (hh : 0 < h) (h1 : h ≤ 1)
+    (hdiff : Differentiable ℝ U)
     (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable (fun p : H × H ↦ malaAmplitude U p.1 p.2 ^ 3) (malaPairMeasure U))
+    (hNonexpansive : ∀ x y ξ, ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖)
     (ρ : Measure (H × H)) [IsProbabilityMeasure ρ]
     (hsnd : ρ.map Prod.snd = gibbsMeasure U) :
     malaL1Cost (malaCoupledStep U h ρ) ≤ malaL1Cost ρ +
@@ -345,19 +355,18 @@ theorem malaCoupledStep_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
       ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h) := by
     change (∫⁻ p, ENNReal.ofReal
       (malaRejectionDisplacement U h (G p).1 (G p).2) ∂ρ.prod (stdGaussian H)) ≤ _
+    have hError := malaRejectionDisplacement_integrable_and_bound U h L hh h1 hdiff hLip hCube
     rw [← lintegral_map hr.ennreal_ofReal hG, hmap,
-      ← ofReal_integral_eq_lintegral_ofReal
-        (malaRejectionDisplacement_integrable U m h L hm hh h1 hdiff hsc hLip)
+      ← ofReal_integral_eq_lintegral_ofReal hError.1
         (Filter.Eventually.of_forall fun p ↦ malaRejectionDisplacement_nonneg U h p.1 p.2)]
-    exact ENNReal.ofReal_le_ofReal
-      (malaRejectionDisplacement_integral_bound U m h L hm hh h1 hdiff hsc hLip)
+    exact ENNReal.ofReal_le_ofReal hError.2
   rw [malaCoupledStep_cost_formula U h L hdiff hLip]
   calc
     _ ≤ ∫⁻ p : (H × H) × H, ENNReal.ofReal
         (‖p.1.1-p.1.2‖ + malaRejectionDisplacement U h p.1.2 p.2)
         ∂ρ.prod (stdGaussian H) :=
       lintegral_mono fun p ↦ ENNReal.ofReal_le_ofReal
-        (malaCoupledStep_pointwise U m h L hm hh.le hsmall hdiff hsc hLip _ _ _)
+        (malaCoupledStep_pointwise_of_nonexpansive U h _ _ _ (hNonexpansive _ _ _))
     _ = malaL1Cost ρ + (∫⁻ p : (H × H) × H,
         ENNReal.ofReal (malaRejectionDisplacement U h p.1.2 p.2) ∂ρ.prod (stdGaussian H)) := by
       simp_rw [ENNReal.ofReal_add (norm_nonneg _) (malaRejectionDisplacement_nonneg U h _ _)]
@@ -366,17 +375,31 @@ theorem malaCoupledStep_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
       rw [lintegral_add_left hd', hold]
     _ ≤ _ := add_le_add le_rfl hrej
 
-/-- The explicit synchronous coupling has first-moment cost at most the
-number of steps times the local rejection error. -/
-theorem malaCoupledChain_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
+/-- Strong convexity supplies proposal nonexpansivity and the Gibbs moment. -/
+theorem malaCoupledStep_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
     (hm : 0 < m) (hh : 0 < h) (h1 : h ≤ 1)
     (hsmall : h ≤ 2 / (m + (L : ℝ)))
     (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
     (hLip : LipschitzWith L (gradient U))
+    (ρ : Measure (H × H)) [IsProbabilityMeasure ρ]
+    (hsnd : ρ.map Prod.snd = gibbsMeasure U) :
+    malaL1Cost (malaCoupledStep U h ρ) ≤ malaL1Cost ρ +
+      ENNReal.ofReal (malaRejectionConstant U L * h * Real.sqrt h) :=
+  malaCoupledStep_cost_le_of_nonexpansive U h L hh h1 hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip)
+    (malaProposal_nonexpansive U m h L hm hh.le hsmall hdiff hsc hLip) ρ hsnd
+
+/-- The explicit synchronous coupling has first-moment cost at most the
+number of steps times the local rejection error. -/
+theorem malaCoupledChain_cost_le_of_nonexpansive (U : H → ℝ) (h : ℝ) (L : ℝ≥0)
+    [IsProbabilityMeasure (gibbsMeasure U)] (hh : 0 < h) (h1 : h ≤ 1)
+    (hdiff : Differentiable ℝ U)
+    (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable (fun p : H × H ↦ malaAmplitude U p.1 p.2 ^ 3) (malaPairMeasure U))
+    (hNonexpansive : ∀ x y ξ, ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖)
     (hstationary : malaOneStep U h (gibbsMeasure U) = gibbsMeasure U) (n : ℕ) :
     malaL1Cost (malaCoupledChain U h (gibbsMeasure U) n) ≤
       (n : ℝ≥0∞) * ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h) := by
-  haveI := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
   induction n with
   | zero =>
       have hdiag : Measurable (fun x : H ↦ (x,x)) := measurable_id.prodMk measurable_id
@@ -389,10 +412,25 @@ theorem malaCoupledChain_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
   | succ n ih =>
       haveI := malaCoupledChain_isProbability U h L hdiff hLip (gibbsMeasure U) n
       have hs := malaCoupledChain_snd U h L hdiff hLip (gibbsMeasure U) hstationary n
-      have hb := malaCoupledStep_cost_le U m h L hm hh h1 hsmall hdiff hsc hLip _ hs
+      have hb := malaCoupledStep_cost_le_of_nonexpansive U h L hh h1 hdiff hLip
+        hCube hNonexpansive _ hs
       change malaL1Cost (malaCoupledStep U h (malaCoupledChain U h (gibbsMeasure U) n)) ≤ _
       have hc := add_le_add ih (le_refl (ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h)))
       exact hb.trans (by simpa only [Nat.cast_add, Nat.cast_one, add_mul, one_mul] using hc)
+
+/-- The accumulated first-moment cost for a strongly convex potential. -/
+theorem malaCoupledChain_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
+    (hm : 0 < m) (hh : 0 < h) (h1 : h ≤ 1)
+    (hsmall : h ≤ 2 / (m + (L : ℝ)))
+    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+    (hLip : LipschitzWith L (gradient U))
+    (hstationary : malaOneStep U h (gibbsMeasure U) = gibbsMeasure U) (n : ℕ) :
+    malaL1Cost (malaCoupledChain U h (gibbsMeasure U) n) ≤
+      (n : ℝ≥0∞) * ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h) := by
+  letI := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
+  exact malaCoupledChain_cost_le_of_nonexpansive U h L hh h1 hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip)
+    (malaProposal_nonexpansive U m h L hm hh.le hsmall hdiff hsc hLip) hstationary n
 
 /-- The coupling distance is integrable, as a conclusion of the quantitative
 extended-cost estimate rather than an additional moment hypothesis. -/
@@ -434,6 +472,38 @@ theorem malaCoupledChain_distance_integral_le (U : H → ℝ) (m h : ℝ) (L : �
   rw [ofReal_integral_eq_lintegral_ofReal
     (malaCoupledChain_distance_integrable U m h L hm hh h1 hsmall hdiff hsc hLip hstationary n)
     (Filter.Eventually.of_forall fun p : H × H ↦ norm_nonneg (p.1-p.2))]
+  exact hb
+
+/-- The accumulated ordinary first-moment bound for a nonexpansive proposal. -/
+theorem malaCoupledChain_distance_of_nonexpansive (U : H → ℝ) (h : ℝ) (L : ℝ≥0)
+    [IsProbabilityMeasure (gibbsMeasure U)] (hh : 0 < h) (h1 : h ≤ 1)
+    (hdiff : Differentiable ℝ U) (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable (fun p : H × H ↦ malaAmplitude U p.1 p.2 ^ 3) (malaPairMeasure U))
+    (hNonexpansive : ∀ x y ξ, ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖)
+    (hstationary : malaOneStep U h (gibbsMeasure U) = gibbsMeasure U) (n : ℕ) :
+    Integrable (fun p : H × H ↦ ‖p.1-p.2‖) (malaCoupledChain U h (gibbsMeasure U) n) ∧
+      (∫ p : H × H, ‖p.1-p.2‖ ∂malaCoupledChain U h (gibbsMeasure U) n) ≤
+        (n : ℝ) * malaRejectionConstant U L * h * Real.sqrt h := by
+  have hb := malaCoupledChain_cost_le_of_nonexpansive U h L hh h1 hdiff hLip
+    hCube hNonexpansive hstationary n
+  have hC := malaRejectionConstant_nonneg U L
+  have hrewrite : (n : ℝ≥0∞) * ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h) =
+      ENNReal.ofReal ((n : ℝ)*malaRejectionConstant U L*h*Real.sqrt h) := by
+    rw [show (n : ℝ)*malaRejectionConstant U L*h*Real.sqrt h =
+      (n : ℝ)*(malaRejectionConstant U L*h*Real.sqrt h) by ring,
+      ENNReal.ofReal_mul (Nat.cast_nonneg n)]
+    simp
+  rw [hrewrite] at hb
+  let ρ := malaCoupledChain U h (gibbsMeasure U) n
+  have hd : Measurable (fun p : H × H ↦ ‖p.1-p.2‖) :=
+    (measurable_fst.sub measurable_snd).norm
+  have hnonneg : ∀ᵐ p : H × H ∂ρ, 0 ≤ ‖p.1-p.2‖ :=
+    Filter.Eventually.of_forall fun _ ↦ norm_nonneg _
+  have hint : Integrable (fun p : H × H ↦ ‖p.1-p.2‖) ρ :=
+    ⟨hd.aestronglyMeasurable,
+      (hasFiniteIntegral_iff_ofReal hnonneg).2 (hb.trans_lt ENNReal.ofReal_lt_top)⟩
+  refine ⟨hint, (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp ?_⟩
+  rw [ofReal_integral_eq_lintegral_ofReal hint hnonneg]
   exact hb
 
 end ULA

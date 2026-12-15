@@ -1,0 +1,104 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Uniform radial estimates for the Gibbs and ULA laws}{Uniform radial estimates for the Gibbs and ULA laws}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+One exponent controls the Gibbs law, all its ULA iterates and every invariant law of the discretization.
+
+
+\section{\texorpdfstring{Choosing the reduced exponent}{Choosing the reduced exponent}}
+
+
+Let \(M\) be the larger of the Gibbs moment estimate and the drift budget. Choose \(K=\max\{2,\log(M)/2\}\) and \(a=u/K\).
+
+\begin{leanbox}{Lean: \texttt{rootBudget}, \texttt{rootPower}, \texttt{rootA}}
+\leansource{\texttt{rootBudget} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootSetup.lean, lines 16–19}
+\begin{leancode}
+\leanline{0}{def\ rootBudget\ (d\ :\ ℕ)\ (L\ :\ ℝ≥0)\ (η\ b\ :\ ℝ)\ :\ ℝ\ :=}
+\leanline{2}{let\ H\ :=\ rootMaxStep\ L\ η}
+\leanline{2}{max\ ((2\ :\ ℝ)\ \textasciicircum{}\ d\ *\ Real.exp\ (rootExponent\ η\ +\ b\ /\ 2))}
+\leanline{4}{(rootIncrement\ d\ η\ b\ H\ *\ Real.exp\ (rootRate\ η\ *\ H)\ /\ rootRate\ η)}
+\end{leancode}
+\leansource{\texttt{rootPower} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootSetup.lean, lines 22–22}
+\begin{leancode}
+\leanline{0}{def\ rootPower\ (M\ :\ ℝ)\ :\ ℝ\ :=\ max\ 2\ (Real.log\ M\ /\ 2)}
+\end{leancode}
+\leansource{\texttt{rootA} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootSetup.lean, lines 25–26}
+\begin{leancode}
+\leanline{0}{def\ rootA\ (d\ :\ ℕ)\ (L\ :\ ℝ≥0)\ (η\ b\ :\ ℝ)\ :\ ℝ\ :=}
+\leanline{2}{rootExponent\ η\ /\ rootPower\ (rootBudget\ d\ L\ η\ b)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The maximum makes the fractional moment bounds applicable to both the Gibbs and Euler estimates.
+\end{leanbox}
+
+\section{\texorpdfstring{Uniform estimates and existence}{Uniform estimates and existence}}
+
+
+The squared reduced weight has mean at most \(e^4\) for each of the three families of laws. For a point start, the first moment after time \(10/(3a^2)\) is at most \(V(x)/48+15/2\).
+
+\begin{leanbox}{Lean: \texttt{ula\_\allowbreak{}root\_\allowbreak{}setup}}
+\leansource{\texttt{ula\_\allowbreak{}root\_\allowbreak{}setup} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootSetup.lean, lines 34–133}
+\begin{leancode}
+\leanline{0}{theorem\ ula\_root\_setup\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ :\ E)\ (hm\ :\ IsMinOn\ U\ univ\ c)\ (η\ b\ :\ ℝ)\ (hη\ :\ 0\ <\ η)\ (hb\ :\ 0\ ≤\ b)}
+\leanline{4}{(htail\ :\ ∀\ x,\ η\ *\ ‖x\ -\ c‖\ -\ b\ ≤\ U\ x\ -\ U\ c)\ :}
+\leanline{4}{let\ d\ :=\ Module.finrank\ ℝ\ E}
+\leanline{4}{let\ a\ :=\ rootA\ d\ L\ η\ b}
+\leanline{4}{let\ H\ :=\ rootMaxStep\ L\ η}
+\leanline{4}{let\ V\ :=\ fun\ x\ ↦\ harrisLyapunov\ a\ (x\ -\ c)}
+\leanline{4}{0\ <\ a\ ∧\ 0\ <\ H\ ∧\ H\ ≤\ 1\ /\ 2\ ∧\ H\ *\ (L\ :\ ℝ)\ ≤\ 1\ ∧}
+\leanline{6}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x\ \textasciicircum{}\ 2)\ ∂gibbsMeasure\ U)\ ≤\ ENNReal.ofReal\ (Real.exp\ 4)\ ∧}
+\leanline{6}{∀\ h,\ 0\ <\ h\ →\ h\ ≤\ H\ →}
+\leanline{8}{(∀\ n\ :\ ℕ,\ (10\ /\ 3)\ /\ a\ \textasciicircum{}\ 2\ ≤\ (n\ :\ ℝ)\ *\ h\ →\ ∀\ x,}
+\leanline{10}{let\ μ\ :=\ (ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x)}
+\leanline{10}{Integrable\ V\ μ\ ∧\ (∫\ z,\ V\ z\ ∂μ)\ ≤\ V\ x\ /\ 48\ +\ 15\ /\ 2)\ ∧}
+\leanline{8}{(∀\ n\ :\ ℕ,\ (∫⁻\ x,\ ENNReal.ofReal\ (V\ x\ \textasciicircum{}\ 2)}
+\leanline{10}{∂((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (gibbsMeasure\ U)))\ ≤\ ENNReal.ofReal\ (Real.exp\ 4))\ ∧}
+\leanline{8}{(∀\ ν\ :\ ProbabilityMeasure\ E,\ ulaLawStep\ U\ h\ (ν\ :\ Measure\ E)\ =\ (ν\ :\ Measure\ E)\ →}
+\leanline{10}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x\ \textasciicircum{}\ 2)\ ∂(ν\ :\ Measure\ E))\ ≤\ ENNReal.ofReal\ (Real.exp\ 4))\ ∧}
+\leanline{8}{(∃\ ν\ :\ ProbabilityMeasure\ E,\ ulaLawStep\ U\ h\ (ν\ :\ Measure\ E)\ =\ (ν\ :\ Measure\ E))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Iterate the initial drift bound, obtain an invariant probability, and apply Jensen’s inequality at the smaller exponent.
+\end{leanbox}
+
+\end{document}

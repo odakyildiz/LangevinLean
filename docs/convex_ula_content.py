@@ -1,247 +1,506 @@
-"""Last-iterate Wasserstein bounds for smooth convex ULA."""
+"""Two-sided error and iteration bounds for fixed-step ULA under A1."""
 
-from build_site import HELPERS, shell
+from build_site import HELPERS, commands, declaration_header, shell, toolbar
 from report_citations import citation_panel
 
 
 CONVEX_ULA_PAGE = "UnadjustedLangevin/exposition/convex.html"
 TITLE = "Unadjusted Langevin under Convexity"
+THEOREM_SOURCE = "UnadjustedLangevin/Convex/ColdTheorem.lean"
+THEOREM_NAME = "A1.ula_bounds"
 
 
-def convex_ula_document():
-    body = r"""
+OVERVIEW = r"""
 <header class="hero">
   <h1>Unadjusted Langevin under Convexity</h1>
-  <p class="subtitle">Geometric last-iterate convergence in \(W_2\) with a
-  first-order step-size bias, under convexity and a Lipschitz gradient.</p>
-  <p class="status">The proof combines weighted synchronous contraction of
-  the Gaussian Euler chain with a stationary fourth-moment comparison. The
-  Lean audit identifies the checked steps and the inputs to the formal bound.</p>
-  <p class="small">Preprint by Omer Deniz Akyildiz ·
-  <a href="preprint/convex-ula.pdf">PDF</a> ·
-  <a href="preprint/convex-ula.tex" download>LaTeX source</a></p>
+  <p class="subtitle">For each target satisfying A1 and each fixed starting point, ULA needs
+  \(\Theta(\varepsilon^{-1}\log(1/\varepsilon))\) gradient evaluations to reach
+  and maintain absolute Euclidean \(W_2\) error at most \(\varepsilon\).</p>
+  <p>The <a href="#finite-bounds">finite bounds</a> preserve both sharp asymptotic constants.
+  For a Gaussian and a Huber target with linear tails, the <a href="#unit-gaussian">exact count</a>
+  at \(\varepsilon=0.01\) from zero is 150.</p>
+  <p class="small">Main theorem and proof · Preprint by Omer Deniz Akyildiz · <a href="preprint/convex-ula.pdf">PDF</a></p>
 </header>
 <nav class="jump-nav" aria-label="On this page">
-  <a href="#main-results">Main bound</a>
-  <a href="#mathematical-proof">Mathematical proof</a>
+  <a href="#main-results">Main theorem</a>
+  <a href="#lean-statements">Exact Lean statement</a>
+  <a href="#related-work">Iteration complexity</a>
+  <a href="#finite-bounds">Finite bounds</a>
+  <a href="#examples">Examples</a>
+  <a href="#mathematical-proof">Proof</a>
   <a href="#verification">Lean audit</a>
 </nav>
+"""
 
-<section class="section" id="main-results">
-  <h2>Last-iterate Wasserstein bound</h2>
-  <div class="paper-assumption">
-    <h3>Assumptions</h3>
-    <p>Let \(d\ge1\) and let \(U:\mathbb R^d\to\mathbb R\) be convex and
-    differentiable with an \(L\)-Lipschitz gradient for some \(L&gt;0\).
-    Assume \(Z=\int e^{-U(x)}\,dx&lt;\infty\) and write
-    \(\pi(dx)=Z^{-1}e^{-U(x)}\,dx\). Start at any point \(X_0=x\).</p>
-  </div>
-  <p>Write \(Q_h\) for the transition of ordinary ULA, with independent standard
-  Gaussian vectors \(\xi_k\).</p>
-  \[
-  X_{k+1}=X_k-h\nabla U(X_k)+\sqrt{2h}\,\xi_{k+1}.
-  \]
-  <p>Fix a minimizer \(x_*\) of \(U\). There are constants
-  \(a,c,C,c_b,h_0&gt;0\) for this target such that for every
-  \(0&lt;h\le h_0\), ULA has a unique invariant probability \(\pi_h\), and for
-  every \(x\in\mathbb R^d\) and \(n\ge0\),</p>
-  \[
-  \boxed{\begin{aligned}
-  W_2(\operatorname{Law}(X_n),\pi)&amp;\le C e^{a\|x-x_*\|}e^{-cnh}+Ch,\\
-  c_bh&amp;\le W_2(\pi_h,\pi)\le Ch.
-  \end{aligned}}
-  \]
-  <p>For an initial law \(\mu\) with \(\int V^2\,d\mu&lt;\infty\), where
-  \(V(x)=e^{a\sqrt{1+\|x-x_*\|^2}}\), the same bound holds with
-  \((1+\int V^2\,d\mu)^{1/2}\) in place of the point-start factor.
-  For a fixed target and point start, take \(h=\varepsilon/(2C)\) for small
-  \(\varepsilon\) and choose \(nh\) of order \(\log(1/\varepsilon)\) so the
-  transient is at most \(\varepsilon/2\). This gives \(W_2\) error at most
-  \(\varepsilon\) in \(O(\varepsilon^{-1}\log(1/\varepsilon))\) iterations.</p>
-  <div class="paper-assumption">
-    <h3>Example with vanishing curvature</h3>
-    <p>For \(U(x)=\sum_{i=1}^d\sqrt{1+x_i^2}\), the Hessian eigenvalues
-    \((1+x_i^2)^{-3/2}\) tend to zero as the corresponding coordinates grow.
-    The theorem applies with \(L=1\).</p>
-  </div>
-</section>
 
-<section class="section" id="mathematical-proof">
-  <h2>The mathematical proof</h2>
-  <article class="proof-step" id="mixing">
-    <h3><span class="step-number">01</span>Radial growth and curvature averaged over a ball
-    <a class="permalink" href="#mixing" aria-label="Link to radial growth and averaged curvature">§</a></h3>
-    <p>A sublevel set of \(U\) containing a ball has finite volume by
-    normalizability. Convexity makes it bounded, since the convex hull of a
-    ball and a distant point has volume growing with the distance. This gives
-    a minimizer \(x_*\) and a linear lower bound outside a ball by extrapolating
-    along rays. The supporting-plane inequality then bounds the radial
-    component of \(g=\nabla U\) from below away from the ball. For small
-    \(a&gt;0\), both \(V\) and \(V^2\) are integrable under \(\pi\). Radial
-    decrease in the Euler drift map and a Gaussian exponential moment give
-    Lyapunov estimates for both weights, uniformly at small step sizes.
-    <a href="https://arxiv.org/abs/1507.05021">Durmus and Moulines (2017), Proposition 13</a>.</p>
-    <p>The weak Hessian \(H=Dg\) exists almost everywhere and satisfies
-    \(0\preceq H\preceq LI_d\). Along a line in any unit direction through a
-    small disk orthogonal to that direction, the linear lower bound forces the
-    directional derivative to increase by a definite amount between two
-    distant endpoints. Integrating this change over the parallel lines and
-    using positivity of \(H\) gives a fixed ball \(B\) and a constant
-    \(\alpha&gt;0\) with \(\int_B H(z)\,dz\succeq\alpha I_d\).</p>
-  </article>
+STATEMENT = r"""
+<p><strong>A1.</strong> Let \(d\ge1\) and let \(U:\mathbb R^d\to\mathbb R\) be convex
+and differentiable with globally Lipschitz gradient. Assume
+\(Z=\int_{\mathbb R^d}e^{-U(y)}\,dy&lt;\infty\) and write
+\(\pi(dy)=Z^{-1}e^{-U(y)}\,dy\).</p>
+<p>Fix any starting point \(X_0=x\). With independent standard Gaussian
+vectors \(\xi_k\) and one fixed step \(h&gt;0\), let \(Q_h\) be the transition</p>
+\[
+X_{k+1}=X_k-h\nabla U(X_k)+\sqrt{2h}\,\xi_{k+1}.
+\]
+<p>Define the error from iteration \(N\) onwards and the least gradient count by</p>
+\[
+\begin{aligned}
+ E_{U,x}(h,N)&=\sup_{n\ge N}W_2(\delta_x Q_h^n,\pi),\\
+ N_{U,x}(\varepsilon)&=\min\{N\in\mathbb N_0\mid \exists h&gt;0,\ E_{U,x}(h,N)\le\varepsilon\}.
+\end{aligned}
+\]
+<p><strong>Under A1</strong>, there are positive constants \(c_b,B,a_1,a_2,r_1,r_2,h_0\)
+such that for \(0&lt;h\le h_0\), \(Q_h\) has a unique invariant law \(\pi_h\)
+and for every \(N\ge0\),</p>
+\[
+\begin{gathered}
+ c_b h\le W_2(\pi_h,\pi)\le B h,\\
+ a_1(h+e^{-r_1Nh})\le E_{U,x}(h,N)\le a_2(h+e^{-r_2Nh}).
+\end{gathered}
+\]
+<p>The minimum exists for every \(\varepsilon&gt;0\). To specify the
+<a href="../Convex/ColdWindow.lean">accuracy interval</a>, take a gradient
+Lipschitz bound \(L&gt;0\) and a minimizer \(c\) of \(U\). Set</p>
+\[
+ \begin{gathered}
+ R^2=\int\|y-c\|^2\,\pi(dy),\\
+ D=\frac{4LR^3}{d^2},\qquad
+ \varepsilon_0=\min\{1,1/(LD)\}.
+ \end{gathered}
+\]
+<p>For \(0&lt;\varepsilon\le\varepsilon_0\), the
+<a href="../Convex/ColdExplicit.lean">explicit positive coefficients</a>
+in the proof below give</p>
+\[
+\boxed{c_-\frac{\log(e/\varepsilon)}{\varepsilon}
+\le N_{U,x}(\varepsilon)\le c_+\frac{\log(e/\varepsilon)}{\varepsilon}}.
+\]
+<p>All constants may depend on \(U\) and \(x\). The minimum ranges over
+<strong>all positive fixed steps</strong>, including those above \(h_0\).</p>
+"""
 
-  <article class="proof-step" id="tangent">
-    <h3><span class="step-number">02</span>Weighted contraction with common Gaussian increments
-    <a class="permalink" href="#tangent" aria-label="Link to weighted synchronous contraction">§</a></h3>
-    <p>Take \(h\le\min\{1/2,1/L\}\) and set \(m=\lceil 1/h\rceil\),
-    \(\tau=mh\in[1,2]\), and \(K_h=Q_h^m\).
-    On compact endpoint sets, the Gaussian bridge representation of the
-    Euler path density gives a uniform positive lower bound for the ULA
-    transition density at every grid time \(ih\in[1/2,2]\). The supporting-plane
-    inequality bounds the linear term in the path likelihood by the endpoint
-    potential difference. The Gaussian bridge has uniformly bounded second
-    moments on these sets, so Lipschitz continuity and Jensen's inequality
-    bound the remaining likelihood factor from below.</p>
-    <p>Where the Euler block map is differentiable, its tangent vector satisfies
-    \(u_{i+1}=(I_d-hH(X_i))u_i\). The positive Hessian Euler step dissipates
-    at least \(h\,u_i^{\mathsf T}H(X_i)u_i\) in squared norm. Cauchy–Schwarz
-    bounds the change of direction by this same dissipation, yielding</p>
-    \[
-    \begin{gathered}
-    h\sum_{i&lt;m} u_0^{\mathsf T}H(X_i)u_0\le C_\tau\mathcal D,\\
-    C_\tau=2+2L^2\tau^2,\qquad \mathcal D=\|u_0\|^2-\|u_m\|^2.
-    \end{gathered}
-    \]
-    <p>During the latter half of a block the density lower bound lets the
-    expected dissipation see the positive averaged Hessian from any compact
-    start. Outside the Lyapunov sublevel, the weight contracts in expectation
-    and the tangent norm is nonincreasing pathwise. Combining the two gives
-    a uniform factor \(q\in(0,1)\) in weighted mean square with
-    \(w=1+\beta V\) for a suitable \(\beta&gt;0\). Iteration and integration
-    along translated line segments give, for the actual common-noise
-    endpoints \(\Phi_j\) after \(j\) blocks and all input pairs,</p>
-    \[
-    \begin{gathered}
-    \mathbb E\|\Phi_j(x)-\Phi_j(y)\|^2\\
-    \le q^j\,\|x-y\|^2\,\frac{w(x)+w(y)}2.
-    \end{gathered}
-    \]
-    <p>The factor \(\|x-y\|^2\) controls the propagation of a small initial
-    discrepancy. The line-segment argument uses almost-everywhere
-    differentiability, convexity of \(w\), and continuity of the endpoint map.</p>
-  </article>
 
-  <article class="proof-step" id="stationary-quadrature">
-    <h3><span class="step-number">03</span>One stationary block costs order \(h\)
-    <a class="permalink" href="#stationary-quadrature" aria-label="Link to stationary quadrature">§</a></h3>
-    <p>The preprint verifies reversibility of the diffusion at the stated
-    gradient regularity using a stopped change of measure and smooth
-    approximation. Start that diffusion \(Y\) in stationarity and initialize
-    ULA at \(Y_0\), sharing its Brownian increments. Write
-    \(R_k=\sum_{j&lt;k}\int_{jh}^{(j+1)h}(g(Y_s)-g(Y_{jh}))\,ds\).
-    For smooth Lipschitz approximations of \(g\), the forward and reversed
-    Itô formulas cancel their generator terms. The remaining martingale
-    terms have triangular weights with squared integral \(kh^3/3\).
-    The fourth-moment inequality for a stochastic integral with bounded
-    quadratic variation, followed by uniform approximation, gives
-    \(\|R_k\|_{L^4}\le 3^{1/4}Lh\sqrt{2dkh/3}\).
-    <a href="https://www.numdam.org/book-part/AST_1988__157-158__249_0/">Lyons and Zheng (1988)</a>.</p>
-    <p>With \(D_k=X_k-Y_{kh}\), apply the nonexpansive Euler map to
-    \(X_k\) and \(Y_{kh}+R_k\). The Lipschitz gradient bounds the
-    remainder in the shifted error recursion by \(hL\|R_k\|_{L^4}\).
-    Summing and restoring \(R_m\) gives \(\|X_m-Y_\tau\|_{L^4}\le C_4 h\).
-    Both endpoints have uniformly bounded second moments of \(w\), by
-    stationarity of the diffusion and the Lyapunov estimate for \(V^2\).
-    Cauchy–Schwarz therefore gives the weighted block estimate</p>
-    \[
-    \mathbb E\!\left[\|X_m-Y_\tau\|^2
-      \frac{w(X_m)+w(Y_\tau)}2\right]\le D^2 h^2.
-    \]
-  </article>
-
-  <article class="proof-step" id="bias">
-    <h3><span class="step-number">04</span>Geometric summation and the last iterate
-    <a class="permalink" href="#bias" aria-label="Link to stationary bias">§</a></h3>
-    <p>Propagating the stationary block coupling for \(j\) further blocks
-    with the same new Gaussian noise yields</p>
-    \[
-    W_2(\pi K_h^{j+1},\pi K_h^j)\le Dh\,q^{j/2}.
-    \]
-    <p>The geometric sum makes the block laws Cauchy in \(W_2\) and bounds
-    their limit within \(Dh/(1-\sqrt q)\) of \(\pi\). Nonexpansivity of the
-    block kernel gives invariance of the limit. The coupling estimate also
-    brings every point-start block law geometrically to this limit, which
-    implies uniqueness. Since the one-step kernel commutes with its block
-    power, the same limit is the unique invariant probability of ULA. The
-    Lyapunov estimate bounds its \(V^2\) moment. Coupling a point with this
-    invariant law and applying nonexpansivity over the remaining steps gives
-    the transient bound at any iteration.</p>
-  </article>
-
-  <article class="proof-step" id="bias-lower-bound">
-    <h3><span class="step-number">05</span>Matching lower bound for the invariant bias
-    <a class="permalink" href="#bias-lower-bound" aria-label="Link to the stationary lower bound">§</a></h3>
-    <p>Write \(z=x-x_*\). Expanding the squared norm of the ULA update
-    at stationarity and comparing with integration by parts for the Gibbs
-    density gives</p>
-    \[
-    \begin{gathered}
-    \int\langle z,g(x)\rangle\,d\pi_h=d+\frac h2\int\|g\|^2\,d\pi_h,\\
-    \int\langle z,g(x)\rangle\,d\pi=d.
-    \end{gathered}
-    \]
-    <p>Let \(S_2\) bound the second moments of both laws about \(x_*\)
-    uniformly in \(h\). Cauchy–Schwarz and the first identity give
-    \(\int\|g\|^2\,d\pi_h\ge d^2/S_2\). Lipschitz continuity of \(g\),
-    together with \(g(x_*)=0\), bounds the difference of the two displayed
-    expectations by \(2L\sqrt{S_2}\,W_2(\pi_h,\pi)\). Comparing the bounds
-    gives \(c_b=d^2/(4LS_2^{3/2})\).</p>
-  </article>
-</section>
-
-<section class="section" id="verification">
-  <h2>Formalization audit</h2>
-  <p>The mathematical theorem in the preprint uses convexity, a Lipschitz
-  gradient, and a finite Gibbs partition. The Lean first-order endpoint takes
-  the geometric bounds on successive block gaps, convergence to a supplied
-  invariant law, and a block mixing bound from the initial law as inputs. The entries
-  below identify the checked inequalities and the analytic arguments in the preprint.</p>
-  <ol>
-    <li><strong>Coercivity and Gaussian drift.</strong>
-      Lean derives a minimizer, linear radial growth, and an exponential
-      Gibbs moment from normalizability. It checks the Gaussian Lyapunov
-      inequality used to control the position weights.
-      <a href="../../docs/modules/UnadjustedLangevin/Convex/Coercivity.html">Coercivity</a> ·
-      <a href="../../docs/modules/UnadjustedLangevin/Convex/Harris.html#decl-convex_gibbs_ula_has_harris_drift">Gaussian ULA drift</a></li>
-    <li><strong>Bridge density and averaged curvature.</strong>
-      Lean checks the path density lower bound and the independence and
-      covariance of the bridge residual at a given index from independent
-      Gaussian blocks. The preprint constructs the conditional block density,
-      integrates its uniform lower bound, and proves positivity of the
-      ball-averaged Hessian.
-      <a href="../../docs/modules/UnadjustedLangevin/Convex/Harris.html#decl-convex_gaussian_bridge_density_product_lower">Path density</a> ·
-      <a href="../../docs/modules/UnadjustedLangevin/Convex/GaussianBridge.html">Bridge residual</a></li>
-    <li><strong>Tangent dissipation and contraction.</strong>
-      Lean checks the deterministic curvature inequality for bounded positive
-      self-adjoint operators. The preprint obtains random tangent contraction
-      and passes from the tangent estimate to the actual synchronous endpoints.
-      <a href="../../docs/modules/UnadjustedLangevin/Convex/Tangent.html#decl-tangent_euler_initial_curvature_le_of_positive">Tangent dissipation</a></li>
-    <li><strong>Stationary quadrature and one-block comparison.</strong>
-      Lean checks the cancellation and shifted recursion in the second-moment
-      comparison from supplied integrated identities and stochastic moments.
-      The preprint proves diffusion reversibility and the fourth-moment
-      quadrature bound used in the weighted comparison.
-      <a href="../../docs/modules/UnadjustedLangevin/Convex/StationaryQuadrature.html">Quadrature identities</a></li>
-    <li><strong>Final estimate.</strong>
-      Lean sums the supplied geometric gaps in extended Wasserstein distance
-      and uses supplied convergence and mixing to obtain the last-iterate
-      upper bound with first-order bias. The preprint proves stationarity,
-      uniqueness, and the lower bound for the invariant bias.
-      <a href="../../docs/modules/UnadjustedLangevin/Convex/FirstOrder.html#decl-convex_ula_first_order_uniform_wasserstein2Real_le">First-order last-iterate theorem</a></li>
-  </ol>
-  <pre class="commands"><code>lake build +UnadjustedLangevin</code></pre>
+RELATED = r"""
+<section class="section" id="related-work">
+  <h2><a href="preprint/convex-ula.pdf#nameddest=subsection.1.1">Related work and iteration complexity</a></h2>
+  <p>For each fixed target and point, Theorem 1 matches the power of
+  \(\varepsilon\) in the sharp strongly convex bound. Under A1 the constants
+  can grow without bound even at fixed \(d,x,\varepsilon\) as the
+  <a href="#gaussian">target scale</a> changes.</p>
+  <h3>Fixed-step ULA in absolute Euclidean \(W_2\)</h3>
+  <p>One iteration uses one gradient. Write \(W_0=W_2(\mu_0,\pi)\).
+  The cited rates hold for small errors with \(L\) and the stated regularity
+  constants fixed across dimensions. \(\widetilde O\) suppresses logarithms
+  in \(d+1\) and \(e/\varepsilon\).</p>
+  <div class="table-wrap"><table aria-label="Fixed-step ULA iteration counts for absolute Wasserstein error">
+    <thead><tr><th scope="col">Source</th><th scope="col">Setting and initialization</th>
+      <th scope="col">Gradient evaluations</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#main-results">This paper, Theorem 1</a></td>
+        <td>A1, fixed target and prescribed point, every \(n\ge N\)</td>
+        <td>\(\Theta_{U,x}(\log(e/\varepsilon)/\varepsilon)\)</td></tr>
+      <tr><td><a href="#exponential-example">This paper, Gaussian family</a></td>
+        <td>One variance \(4^d\), all others one, start at zero</td>
+        <td>\(\Theta(4^d\sqrt d\,\log(2^d/\varepsilon)/\varepsilon)\)</td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/1605.01559#page=8">Durmus and Moulines (2019)</a></td>
+        <td>Strong convexity, Lipschitz gradient, \(W_0=O(\sqrt d)\)</td>
+        <td>\(\widetilde O(d/\varepsilon^2)\)</td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/1605.01559#page=9">Durmus and Moulines (2019)</a></td>
+        <td>Same conditions with a Lipschitz Hessian</td>
+        <td>\(\widetilde O(d/\varepsilon)\)</td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/2608.02430#page=2">Pedrotti and Whalley (2026)</a></td>
+        <td>\(C^2\), strong convexity, \(W_0\) polynomial in \(d\)</td>
+        <td>\(\widetilde O(\sqrt d/\varepsilon)\)</td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/2109.03839#page=8">Li et al. (2022)</a></td>
+        <td>Gaussian lower bound, two fixed precisions, start at the all-ones vector</td>
+        <td>\(\Omega(\sqrt d\,\log(\sqrt d/\varepsilon)/\varepsilon)\)</td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/2112.12662#page=8">Chewi et al. (2025)</a></td>
+        <td>Convex, bounded Poincaré constant, prescribed Gaussian start, selected iterate</td>
+        <td>\(\widetilde O(d^2/\varepsilon^2)\)</td></tr>
+      <tr><td><a href="https://proceedings.mlr.press/v267/yang25al.html">Yang and Wang (2025)</a></td>
+        <td>Quadratic dissipativity, log-Sobolev and derivative bounds, \(\mathbb E\|X_0\|^2=O(d)\)</td>
+        <td>\(\widetilde O(\sqrt d/\varepsilon)\)</td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/2301.09471#page=20">Egéa (2024)</a></td>
+        <td>Decaying curvature, lower Hessian bound alone, \(r=1/2\)</td>
+        <td>\(O(d^{19/4}/\varepsilon^{3/2})\)</td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/2301.09471#page=24">Egéa (2024)</a></td>
+        <td>Same conditions with a matching upper Hessian bound</td>
+        <td>\(O(d^{19/8}/\varepsilon^{3/2})\)</td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>How the rates are converted to absolute \(W_2\)</summary>
+    <p><strong>Pedrotti and Whalley.</strong> Their Corollary 1.1 uses
+    \(\sqrt m W_2\) for strong convexity \(m&gt;0\). In absolute units the bias
+    is at most \(6Lh\sqrt{d/m}\). Taking \(h=\min\{1/L,\varepsilon\sqrt m/(12L\sqrt d)\}\)
+    leaves half the tolerance for the geometric transient.</p>
+    <p><strong>Chewi et al.</strong> Their Theorem 6 starts from a Gaussian centered at
+    a mode with covariance \(L^{-1}I_d\). By
+    <a href="https://arxiv.org/pdf/1902.04196#page=3">Liu’s transport inequality</a>,
+    \(W_2^2\le2C_P(e^{R_2}-1)\). It suffices to take Rényi divergence of order
+    two at most \(\log(1+\varepsilon^2/(2C_P))\).
+    The <a href="https://arxiv.org/pdf/2610.05474#page=2">log-concave Poincaré bound</a>
+    relates \(C_P\) to the covariance operator norm up to a universal factor.
+    Theorem 1 imposes no uniform bound on either quantity.</p>
+    <p><strong>Egéa.</strong> The counts follow from the single-chain estimates
+    in Propositions 4.3, 4.6 and 4.7. Use \(r=\delta=1/2\), \(U\in C^3\),
+    \(\min U=1\), \(U(x)=O(\bar\Psi)\) and \(\sup_y\|\Delta\nabla U(y)\|^2=O(L^3\bar\Psi)\).
+    The bias is \(O(h\bar\Psi^{3/2})\) and the transient is
+    \(O(\bar\Psi^{3/4}(\bar\Psi^{1/2}/(nh))^2)\).
+    Under \(\nabla^2U\succeq cU^{-1/2}I_d\), \(\bar\Psi=O(d^2)\).
+    With a matching upper bound, \(\bar\Psi=O(d)\).</p>
+  </details>
+  <details id="other-comparisons"><summary>Other metrics and algorithms</summary>
+    <p>Each count uses tolerance \(\varepsilon\) in the metric named in its row.
+    KL denotes relative entropy. The two modified algorithms use absolute \(W_2\).</p>
+    <div class="table-wrap"><table aria-label="Iteration counts for other metrics and algorithms">
+      <thead><tr><th scope="col">Source</th><th scope="col">Guarantee and assumptions</th>
+        <th scope="col">Iterations</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://arxiv.org/pdf/1507.05021#page=15">Durmus and Moulines (2017)</a></td>
+          <td>Total variation, convex, fixed linear growth parameters and start offset</td>
+          <td>\(\widetilde O(d^5/\varepsilon^2)\)</td></tr>
+        <tr><td><a href="https://arxiv.org/pdf/2108.00682#page=13">Durmus and Eberle (2024)</a></td>
+          <td>\(W_{p,\rho}\), uniform contraction, bounded second derivative of the drift, polynomial initial distance</td>
+          <td>\(\widetilde O(d/\varepsilon)\)</td></tr>
+        <tr><td><a href="https://jmlr.org/papers/volume20/18-173/18-173.pdf#page=12">Durmus et al. (2019)</a></td>
+          <td>KL of the averaged ULA law, convex, \(W_0=O(\sqrt d)\)</td>
+          <td>\(O(d^2/\varepsilon^2)\)</td></tr>
+        <tr><td><a href="https://arxiv.org/pdf/2412.17997#page=20">Altschuler and Chewi (2026)</a></td>
+          <td>KL of the last iterate, convex \(C^2\), \(W_0=O(\sqrt d)\)</td>
+          <td>\(O(d^3/\varepsilon^3)\)</td></tr>
+        <tr><td><a href="https://jmlr.org/papers/volume23/20-655/20-655.pdf#page=12">Dalalyan et al. (2022)</a></td>
+          <td>Quadratically penalized LMC, \(W_2\), start at zero, \(\int\|y\|^2\pi(dy)=O(d)\)</td>
+          <td>\(\widetilde O(d^5/\varepsilon^6)\)</td></tr>
+        <tr><td><a href="https://proceedings.mlr.press/v119/rolland20a/rolland20a.pdf#page=6">Rolland et al. (2020)</a></td>
+          <td>Double-loop ULA, \(W_2\), projected average, tail bounds on target and initial law</td>
+          <td>\(\widetilde O(d^9/\varepsilon^6)\)</td></tr>
+      </tbody>
+    </table></div>
+  </details>
 </section>
 """
-    math = HELPERS.render_mathematics([body])
-    return shell(CONVEX_ULA_PAGE, TITLE,
-                 math(body) + citation_panel(None, None, None, CONVEX_ULA_PAGE))
+
+
+FINITE = r"""
+<section class="section" id="finite-bounds">
+  <h2>Sharp bounds from finitely many cold-start laws</h2>
+  <article class="proof-step" id="grid">
+    <p>Fix \(U,x\) as in Theorem 1. Write \(N(\varepsilon)=N_{U,x}(\varepsilon)\).
+    For all sufficiently small \(\varepsilon&gt;0\), the
+    <a href="../../docs/modules/UnadjustedLangevin/Convex/FiniteGridCount.html">finite bounds under A1</a> are</p>
+    \[
+       \boxed{G(\varepsilon)\le N(\varepsilon)\le G(\varepsilon-\varepsilon^2)}.
+    \]
+    <p>To define \(G(s)\), set \(\ell=\log(1/s)\), \(M=\lceil\ell^3/s\rceil\).
+    Test each step \(h=j s^4\), \(j\) a positive integer, in
+    \([s/\ell,s\ell]\). Take the least \(k\le M\) for which one such step satisfies</p>
+    \[
+       \max_{k\le n\le M} W_2(\delta_x Q_h^n,\pi)\le s+s^2/2.
+    \]
+    <p>Both the lower and upper limits of \(\varepsilon N(\varepsilon)/\log(1/\varepsilon)\)
+    are unchanged when \(N\) is replaced by \(G\). This holds even if the two
+    limits differ. The tests use exact distances between laws. Their evaluation
+    may be expensive, and the threshold for sufficiently small tolerances depends on \(U,x\).</p>
+    <details><summary>Why the finite tests cover every later iterate</summary>
+      <p>Every <a href="../Convex/AsymptoticCountStep.lean">optimal step</a>
+      lies between two positive target-dependent multiples of \(s\) for small \(s\).
+      Rounding it up to the grid costs at most \(s^2/2\) in \(W_2\) through time \(M\),
+      by a <a href="../Convex/StepStability.lean">common-noise coupling</a>.
+      This proves the lower bound.</p>
+      <p>At any tested step the omitted part of the trajectory increases the maximum
+      by at most \(2A e^{-rMh}\). Indeed, both the last tested law and every
+      later law are within \(A e^{-rMh}\) of the same invariant law.
+      Since \(Mh\ge\ell^2\), the
+      <a href="../Convex/FiniteGrid.lean">remainder</a> is at most \(s^2/2\)
+      for small \(s\). A passing step gives error at most \(s+s^2\) forever.
+      Taking \(s=\varepsilon-\varepsilon^2\) gives the upper bound.
+      The <a href="../Convex/FiniteEquivalent.lean">change of tolerance</a>
+      preserves both normalized limits.</p>
+    </details>
+  </article>
+  <details class="proof-step" id="score"><summary>A sharper necessary step bound under A1</summary>
+    <p>For any center \(c\) put \(I=\int\|\nabla U(y)\|^2\,\pi(dy)\),
+    \(S=\int\|y-c\|^2\,\pi(dy)\), and</p>
+    \[
+      b_0=\frac{I}{\sqrt{4I+4Ld+L^2 S}+L\sqrt S}.
+    \]
+    <p>Every invariant law satisfies
+    \(W_2(\pi_h,\pi)\ge b_0\min\{h,1/L\}\). If \(\varepsilon&lt;b_0/L\),
+    <a href="../Convex/ScoreBias.lean">every successful fixed step</a>
+    satisfies \(h\le\varepsilon/b_0\), including steps outside the range of the
+    upper bound. With the center used for the radius in Theorem 1,
+    <a href="../Convex/ScoreBiasCount.lean">\(D b_0\ge1\)</a>.</p>
+    <p>For a sharper small-step result, set
+    \(g_c(y)=\langle\nabla U(y),y-c\rangle\) and
+    \(J_c^2=\int\|Dg_c(y)\|^2\,\pi(dy)\), using the almost everywhere derivative.
+    The <a href="../Convex/ScoreBiasLimit.lean">first variation bound</a> is</p>
+    \[
+       \liminf_{h\downarrow0}\frac{W_2(\pi_h,\pi)}{h}\ge\frac{I}{2J_c}.
+    \]
+    <p>For a quadratic centered at \(c\), this
+    <a href="../Convex/ScoreBiasGaussian.lean">attains the exact Gaussian slope</a>.</p>
+  </details>
+  <details class="proof-step" id="coefficient"><summary>When is there a single leading coefficient?</summary>
+    <p>The following sufficient conditions remain to be established in general.
+    The Gibbs law in these formulas is an analytical reference. The chain being
+    evaluated starts at \(x\). Define</p>
+    \[
+      F_T(h)=\frac{W_2(\pi Q_h^{\lceil T/h\rceil},\pi)}{h},\qquad
+      S_x(h,n)=W_2(\delta_x Q_h^n,\pi Q_h^n).
+    \]
+    <p>Under A1, the <a href="../Convex/FiniteResponse.lean">finite-time estimate</a>
+    makes \(F_T(h)\) arbitrarily close to \(W_2(\pi_h,\pi)/h\) for all sufficiently
+    large \(T\) and small \(h\). Even the existence of fixed-time limits of
+    \(F_T\) along arbitrarily large \(T\) implies
+    <a href="../Convex/ResponseLimit.lean">existence of a stationary slope</a>.</p>
+    <p>Suppose \(W_2(\pi_h,\pi)/h\to b&gt;0\). For \(r&gt;0\) and every
+    \(0&lt;\zeta&lt;1\), set
+    \(n_\pm=\lceil(1\pm\zeta)\log(1/h)/(rh)\rceil\).
+    If \(S_x(h,n_-)/h\to\infty\) and \(S_x(h,n_+)/h\to0\), the
+    <a href="../Convex/AsymptoticCountCrossing.lean">two-time criterion</a> gives</p>
+    \[
+      \lim_{\varepsilon\downarrow0}
+        \frac{\varepsilon N(\varepsilon)}{\log(1/\varepsilon)}=\frac br .
+    \]
+    <p>For arbitrary positive definite Gaussian precision, Lean verifies the
+    <a href="../Convex/DiagonalTransientBlock.lean">fixed-time limits</a> and a
+    <a href="../Convex/GaussianCriteria.lean">two-sided exponential estimate</a>
+    that gives the exact coefficient below.</p>
+  </details>
+</section>
+"""
+
+
+EXAMPLES = r"""
+<section class="section" id="examples">
+  <h2><a href="preprint/convex-ula.pdf#nameddest=section.2">Examples</a></h2>
+  <article class="proof-step" id="unit-gaussian">
+    <h3>Exactly 150 evaluations, including a target with linear tails</h3>
+    <p>Take \(x=0\), \(\varepsilon=0.01\) and \(t=y-1\). Each row gives the
+    least count over <em>all</em> positive fixed steps.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Target potential</th><th>Lower bound</th><th>Upper bound</th><th>Witness step</th></tr></thead>
+      <tbody>
+        <tr><td><a href="../Convex/RootGaussianCheck.lean">Gaussian</a> \(\ U(y)=t^2/2\)</td>
+          <td>150</td><td>150</td><td>0.03628</td></tr>
+        <tr><td><a href="../../docs/modules/UnadjustedLangevin/Convex/CoreCount.html">Huber</a>
+          \(\ U(y)=t^2/2\) for \(|t|\le10\), \(10|t|-50\) otherwise</td>
+          <td>150</td><td>150</td><td>0.03628</td></tr>
+      </tbody>
+    </table></div>
+    <p>The displayed step works at every \(n\ge150\). No step works at every
+    \(n\ge149\). The <a href="../Convex/HuberTarget.lean">Huber potential</a>
+    is affine on both tails and has no positive strong convexity constant.</p>
+    <details><summary>Why changing both tails preserves the exact count</summary>
+      <p>The same count holds for every one-dimensional A1 potential with
+      \(1\)-Lipschitz gradient equal to \(y-1\) on \(|y-1|\le10\).
+      For \(0&lt;h\le3/4\), an
+      <a href="../Convex/CoreMoment.lean">exponential moment bound</a> gives
+      \(\mathbb E e^{\pm5(X_n-1)}\le e^{25}\).
+      The <a href="../Convex/CoreResidual.lean">root mean square</a> of
+      \(\nabla U(X_n)-(X_n-1)\) is at most \(10^{-6}\) at every iterate.
+      The <a href="../Convex/OrbitResidual.lean">comparison of the two errors</a>
+      therefore costs at most \(2\cdot10^{-6}\).</p>
+      <p>The Gaussian succeeds from 150 at tolerance \(0.009998\), and no
+      step succeeds from 149 even at \(0.010002\). These margins cover the
+      comparison in both directions. For \(h&gt;3/4\), the fresh noise alone
+      contributes \(2h\) to the second moment about 1, ruling out accuracy.</p>
+    </details>
+    <details><summary>What the coarser Gaussian bounds give</summary>
+      <p>For the Gaussian, the <a href="../Convex/RootBenchmark.lean">radial drift bound</a>
+      at this tolerance gives 8,291,262,654,903 as a sufficient count.
+      The exact result above uses the Gaussian mean and standard deviation.
+      On the whole interval \(0&lt;\varepsilon\le0.01\), the
+      <a href="../Convex/ColdCalibration.lean">uniform bounds</a> are</p>
+      \[
+        0.25\le\frac{\varepsilon N_{U,0}(\varepsilon)}{\log(e/\varepsilon)}\le0.27.
+      \]
+    </details>
+  </article>
+  <article class="proof-step" id="gaussian-spectrum">
+    <h3>Exact leading cost for every positive definite Gaussian precision</h3>
+    <p>Let \(U(y)=\tfrac12\langle H(y-c),y-c\rangle\) with \(H\) symmetric
+    positive definite. In an orthonormal eigenbasis, let \(\alpha_i\) be
+    the eigenvalues and \(u_i\) the coordinates of \(x-c\). Define</p>
+    \[
+      b=\frac{\sqrt{\operatorname{tr}H}}4,\qquad
+      r_x=\min_i\begin{cases}\alpha_i &amp; u_i\ne0,\\2\alpha_i &amp; u_i=0.\end{cases}
+    \]
+    <p>For every fixed \(H,c,x\), the
+    <a href="../../docs/modules/UnadjustedLangevin/Convex/DiagonalPrecision.html">two limits</a> are</p>
+    \[
+      \lim_{h\downarrow0}\frac{W_2(\pi_h,\pi)}{h}=b,\qquad
+      \lim_{\varepsilon\downarrow0}\frac{\varepsilon N_{U,x}(\varepsilon)}
+        {\log(1/\varepsilon)}=\frac{b}{r_x}.
+    \]
+    <p>A nonzero mean displacement in direction \(i\) decays at rate \(\alpha_i\).
+    When it vanishes, the variance error in that direction decays at twice the rate.
+    The <a href="../Convex/DiagRateCount.lean">finite bounds</a> and
+    <a href="../Convex/DiagRateOptimal.lean">optimal step asymptotics</a>
+    are proved in eigenvector coordinates.</p>
+  </article>
+  <article class="proof-step" id="gaussian">
+    <h3>Why the target scale matters</h3>
+    <p>For \(H=\alpha I\), \(\|c\|=1\), and \(x=0\), the coefficient is
+    \(\sqrt{d/\alpha}/4\). Fixing \(\alpha=1\) recovers the
+    \(\sqrt d/4\) coefficient. Allowing \(\alpha\downarrow0\) makes the
+    <a href="../Convex/ColdBudgetSup.lean">count unbounded</a> even at fixed
+    \(d,x,\varepsilon\) and with common gradient Lipschitz bound 1.
+    Normalizing \(Z\) by an additive constant leaves ULA unchanged.</p>
+    <details id="exponential-example"><summary>A family with exponential cost in dimension</summary>
+      <p>For \(d\ge2\), take mean \(e_2\), covariance
+      \(\operatorname{diag}(4^d,1,\ldots,1)\) and \(x=0\).
+      For \(0&lt;\varepsilon\le1\), the
+      <a href="../Convex/ColdGaussianSharpUpper.lean">matching bounds</a> are</p>
+      \[
+        F_d/160\le N_{U_d,0}(\varepsilon)\le 11F_d,\qquad
+        F_d=\frac{4^d\sqrt d}{\varepsilon}\log\frac{2^d}{\varepsilon}.
+      \]
+      <p>The variance in the first direction grows as \(4^d\).
+      This example concerns a changing target scale.</p>
+    </details>
+  </article>
+  <details class="proof-step" id="inverse-problems"><summary>An inverse problem with linear tails</summary>
+    <p>For linear \(A\) and \(\lambda&gt;0\), the potential
+    \(U(y)=\tfrac12\|Ay-z\|^2+\lambda\sqrt{1+\|y\|^2}\) satisfies
+    <a href="../../docs/modules/UnadjustedLangevin/Convex/InverseProblems.html">A1</a>
+    with gradient Lipschitz bound \(\|A\|_{\rm op}^2+\lambda\).
+    It grows linearly along each nonzero null direction of \(A\).</p>
+  </details>
+</section>
+"""
+
+
+PROOF = r"""
+<section class="section" id="mathematical-proof">
+  <h2>Proof of Theorem 1</h2>
+  <article class="proof-step" id="stationary-quadrature">
+    <h3><a href="preprint/convex-ula.pdf#nameddest=section.3">Stationary bias and upper bounds</a></h3>
+    <p>Every positive level \(b\) gives an
+    <a href="../Convex/RootRadius.lean">enclosing radius</a> \(R_b\) for the sublevel
+    \(U\le\min U+b\). The slope \(b/R_b\) gives a radial drift estimate.
+    <a href="../Convex/RootSetup.lean">Taking a fractional power</a> of the exponential
+    weight reduces its second moment bound to \(e^4\).</p>
+    <p>Reversibility of the stationary diffusion gives a
+    <a href="../../docs/modules/UnadjustedLangevin/Convex/GridQuadrature.html">fourth-moment quadrature estimate</a>.
+    <a href="../Convex/RootSecant.lean">Synchronous coupling</a> propagates the
+    resulting \(O(h)\) block error. Comparing the second-moment
+    identities for ULA and the Gibbs law gives the
+    <a href="../../docs/modules/UnadjustedLangevin/Convex/LowerBias.html">stationary lower bound</a>.</p>
+    <p>For the transient we <a href="../Convex/RootOscillation.lean">contract differences
+    of expectations</a> and <a href="../Convex/RootTransport.lean">couple the residual mass</a>.
+    The resulting <a href="../Convex/RootMixing.lean">error bound</a> is
+    \(Ae^{-rnh}+Bh\). Only \(A\) depends on the prescribed start. For each
+    \(0&lt;h\le h_0\) with \(Bh&lt;\varepsilon\), the sufficient count is</p>
+    \[
+      N(h)=\left\lceil\frac{\max\{0,\log(A/(\varepsilon-Bh))\}}{rh}\right\rceil .
+    \]
+    <details><summary>Optimizing the sufficient count and computing the upper coefficient</summary>
+    <p>For \(0&lt;\varepsilon&lt;A\), the step
+    <a href="../Convex/RootOptimalStep.lean">minimizing this bound</a> is
+    \(\min\{h_0,h_*\}\), where \(0&lt;h_*&lt;\varepsilon/B\) solves
+    \(\log(A/(\varepsilon-Bh_*))=Bh_*/(\varepsilon-Bh_*)\).
+    The <a href="../Convex/RootLargeStep.lean">two remaining cases</a> cover
+    \(\varepsilon\ge A\).</p>
+    <p>For a <a href="../Convex/ColdUpper.lean">single coefficient on an interval</a>,
+    fix \(0&lt;u\le\varepsilon_0\) and allocate a fraction \(0&lt;\theta&lt;1\) of the
+    tolerance to bias. Write \(\ell(u)=1+\log(1/u)\) and \(J=\max\{u/h_0,B/\theta\}\).
+    The step \(h=\varepsilon/J\) gives, including integer rounding,</p>
+    \[
+      c_+=\frac{u}{\ell(u)}
+       +\frac{J}{r}\max\!\left\{1,
+       \frac{\log(A/((1-\theta)u))}{\ell(u)}\right\}.
+    \]
+    <p>Taking \(u=\varepsilon_0\) covers the whole interval in Theorem 1.</p>
+    </details>
+  </article>
+  <article class="proof-step" id="cold-lower">
+    <h3><a href="preprint/convex-ula.pdf#nameddest=section.4">Cold-start lower bounds</a></h3>
+    <p>Every successful step satisfies <a href="../Convex/ColdWindow.lean">\(h\le D\varepsilon\)</a>.
+    The time needed to <a href="../Convex/ColdSpread.lean">build up variance</a> gives</p>
+    \[
+      Nh\ge\frac{(\sqrt{d/L}-\varepsilon)^2}{2d}
+       \ge W:=\frac{(\sqrt{d/L}-\varepsilon_0)^2}{2d}.
+    \]
+    <details><summary>Computing the lower coefficient</summary>
+    <p>For \(h\le t/99\), a test localized at \(x\) and approximate symmetry yield
+    \(1\le P Q^j\sqrt{\varepsilon}\) for an integer \(j\) with \(2jt\le Nh\).
+    The <a href="../Convex/ColdNecessary.lean">formulas for \(t,P,Q\)</a> use
+    the <a href="../Convex/ColdStay.lean">short-time cutoff</a> and
+    <a href="../Convex/ColdBump.lean">normalized tent</a>. For \(h&gt;t/99\),
+    the step bound implies \(1/\varepsilon\le99D/t\).
+    <a href="../Convex/ColdInterpolate.lean">Combining the two cases</a> with \(Nh\ge W\) gives</p>
+    \[
+      \begin{aligned}
+       I&=1+\max\{0,2\log P,\log(99D/t)\},\\
+       c_-&=\frac{1}{D(I/W+\log(Q)/t)}.
+      \end{aligned}
+    \]
+    </details>
+  </article>
+  <details class="proof-step" id="reference"><summary>Comparing the actual gradient along a cold trajectory</summary>
+    <p>For a quadratic reference \(V(y)=\alpha\|y-c\|^2/2\) with \(\alpha&gt;0\),
+    suppose for every \(0&lt;h\le H\le1/\alpha\) and all \(n\) that</p>
+    \[
+       \left(\mathbb E\|\nabla U(X_n)-\alpha(X_n-c)\|^2\right)^{1/2}\le M .
+    \]
+    <p>Using <a href="../Convex/ColdComparison.lean">the same noise</a> in both
+    chains bounds their distance by \(M/\alpha\). Taking long times and
+    small steps gives the same bound on the distance between their targets.
+    Thus <a href="../Convex/OrbitResidual.lean">their errors differ by at most
+    \(2M/\alpha\)</a> at each iterate. This is how the Huber count is certified.</p>
+  </details>
+</section>
+<section class="section" id="verification">
+  <h2>Lean audit</h2>
+  <p>The <a href="../Convex/ColdTheorem.lean">main proof</a> combines
+  <a href="../Convex/RootData.lean">explicit stationary bounds</a>
+  and the <a href="../Convex/RootCount.lean">step and count estimates</a>
+  with the <a href="../Convex/ColdMatching.lean">optimal count over all fixed steps</a>.</p>
+  <p>The <a href="../Check.lean">axiom audit</a> includes the finite bounds,
+  the Gaussian limits, and the exact Huber count.</p>
+  <pre class="commands"><code>lake build UnadjustedLangevin
+lake env lean UnadjustedLangevin/Check.lean</code></pre>
+</section>
+"""
+
+
+def convex_ula_document(sources, parsed):
+    math = HELPERS.render_mathematics([OVERVIEW, STATEMENT, RELATED, FINITE, EXAMPLES, PROOF])
+    context = (
+        "import UnadjustedLangevin.Convex.ColdA1\n"
+        "import UnadjustedLangevin.Convex.ColdExplicit\n\n"
+        "noncomputable section\n"
+        "open MeasureTheory Set\n"
+        "open scoped ENNReal NNReal\n\n"
+        "namespace ULA.Convex\n\n"
+        "variable {d : ℕ} [NeZero d]\n"
+        'local notation "E" => EuclideanSpace ℝ (Fin d)'
+    )
+    body = (
+        math(OVERVIEW)
+        + '<section class="section" id="main-results">'
+        '<h2><a href="preprint/convex-ula.pdf#nameddest=theorem.1">Theorem 1 · Upper and lower bounds under A1</a></h2>'
+        '<div id="lean-statements">'
+        + toolbar()
+        + '<article class="proof-step" id="lean-first-order">'
+        '<div class="pair"><div class="math-pane"><div class="pane-label">Mathematical statement</div>'
+        + math(STATEMENT)
+        + '</div><div class="lean-pane"><div class="pane-label">Exact Lean statement</div>'
+        '<details class="statement-context"><summary>Imports and notation</summary>'
+        + commands(context, 'lean-first-order-context', 'Copy Lean') + '</details>'
+        '<p>Definitions · <a href="../Convex/ColdA1.lean"><code>A1</code></a> · '
+        '<a href="../Convex/ColdEnvelope.lean"><code>coldUlaTailError</code></a> · '
+        '<a href="../Convex/ColdMatching.lean"><code>coldUlaCounts</code> and <code>coldUlaOptimalCount</code></a></p>'
+        '<p><a href="../Convex/ColdTheorem.lean"><code>A1.ula_explicit</code></a> gives the '
+        'coefficients and accuracy threshold used in the count bound below.</p>'
+        + declaration_header(THEOREM_SOURCE, THEOREM_NAME, sources, parsed, CONVEX_ULA_PAGE)
+        + '</div></div></article></div></section>'
+        + math(RELATED)
+        + math(FINITE)
+        + math(EXAMPLES)
+        + math(PROOF)
+        + citation_panel(None, None, None, CONVEX_ULA_PAGE)
+    )
+    return shell(CONVEX_ULA_PAGE, TITLE, body)

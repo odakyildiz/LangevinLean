@@ -1,0 +1,106 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Counting the smoothing periods}{Counting the smoothing periods}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+With \(w=\log(P/\varepsilon)\) and \(R=P^2w\), the proof tracks the rounding of the updates per block, the blocks per period and the number of periods.
+
+
+\section{\texorpdfstring{Bound the total number of updates}{Bound the total number of updates}}
+
+
+The product of the last two counts is at most \(5457P^4w^3\). Taking \(h=\varepsilon/(P^{18}w^3)\) keeps the accumulated block error below half the tolerance.
+
+\begin{leanbox}{Lean: \texttt{period\_\allowbreak{}product\_\allowbreak{}le}, \texttt{period\_\allowbreak{}bias\_\allowbreak{}le}, \texttt{period\_\allowbreak{}count\_\allowbreak{}le}}
+\leansource{\texttt{period\_\allowbreak{}product\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}SingleExpCount.lean, lines 15–31}
+\begin{leancode}
+\leanline{0}{private\ lemma\ period\_product\_le\ \{P\ w\ :\ ℝ\}\ (hP\ :\ 1\ ≤\ P)\ (hw\ :\ 1\ ≤\ w)\ :}
+\leanline{4}{let\ R\ :=\ P\ \textasciicircum{}\ 2\ *\ w}
+\leanline{4}{let\ B\ :=\ ⌈16\ *\ R\ \textasciicircum{}\ 2⌉₊}
+\leanline{4}{let\ j\ :=\ ⌈320\ *\ w⌉₊}
+\leanline{4}{((B\ *\ j\ :\ ℕ)\ :\ ℝ)\ ≤\ 5457\ *\ P\ \textasciicircum{}\ 4\ *\ w\ \textasciicircum{}\ 3}
+\end{leancode}
+\leansource{\texttt{period\_\allowbreak{}bias\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}SingleExpCount.lean, lines 33–47}
+\begin{leancode}
+\leanline{0}{private\ lemma\ period\_bias\_le\ \{P\ w\ ε\ b\ :\ ℝ\}\ (hP\ :\ 10000\ ≤\ P)}
+\leanline{4}{(hw\ :\ 1\ ≤\ w)\ (hε\ :\ 0\ <\ ε)\ (hb\ :\ b\ ≤\ 5457\ *\ P\ \textasciicircum{}\ 4\ *\ w\ \textasciicircum{}\ 3)\ :}
+\leanline{4}{b\ *\ (P\ \textasciicircum{}\ 10\ *\ (ε\ /\ (P\ \textasciicircum{}\ 18\ *\ w\ \textasciicircum{}\ 3)))\ ≤\ ε\ /\ 2}
+\end{leancode}
+\leansource{\texttt{period\_\allowbreak{}count\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}SingleExpCount.lean, lines 49–69}
+\begin{leancode}
+\leanline{0}{private\ lemma\ period\_count\_le\ \{P\ ε\ w\ m\ b\ :\ ℝ\}\ (hP\ :\ 10000\ ≤\ P)}
+\leanline{4}{(hε\ :\ 0\ <\ ε)\ (hε₁\ :\ ε\ ≤\ 1)\ (hw\ :\ 1\ ≤\ w)\ (hw'\ :\ w\ =\ Real.log\ (P\ /\ ε))}
+\leanline{4}{(hm\ :\ m\ *\ (ε\ /\ (P\ \textasciicircum{}\ 18\ *\ w\ \textasciicircum{}\ 3))\ ≤\ 2)}
+\leanline{4}{(hb₀\ :\ 0\ ≤\ b)\ (hb\ :\ b\ ≤\ 5457\ *\ P\ \textasciicircum{}\ 4\ *\ w\ \textasciicircum{}\ 3)\ :}
+\leanline{4}{m\ *\ b\ ≤\ P\ \textasciicircum{}\ 30\ *\ (1\ +\ Real.log\ (1\ /\ ε))\ \textasciicircum{}\ 6\ /\ ε}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{Check the remaining error}{Check the remaining error}}
+
+
+The rounded period lasts at least \(16R^2\) in physical time. After \(\lceil320w\rceil\) periods, the geometric remainder and the tail contribution together cost at most the remaining half.
+
+\begin{leanbox}{Lean: \texttt{single\_\allowbreak{}exp\_\allowbreak{}count}, \texttt{single\_\allowbreak{}exp\_\allowbreak{}mixing\_\allowbreak{}error}}
+\leansource{\texttt{single\_\allowbreak{}exp\_\allowbreak{}count} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}SingleExpCount.lean, lines 74–111}
+\begin{leancode}
+\leanline{0}{theorem\ single\_exp\_count\ (P\ ε\ w\ :\ ℝ)\ (hP\ :\ 10000\ ≤\ P)\ (hε\ :\ 0\ <\ ε)}
+\leanline{4}{(hε₁\ :\ ε\ ≤\ 1)\ (hw\ :\ 1\ ≤\ w)\ (hw'\ :\ w\ =\ Real.log\ (P\ /\ ε))\ :}
+\leanline{4}{let\ R\ :=\ P\ \textasciicircum{}\ 2\ *\ w}
+\leanline{4}{let\ h\ :=\ ε\ /\ (P\ \textasciicircum{}\ 18\ *\ w\ \textasciicircum{}\ 3)}
+\leanline{4}{let\ m\ :=\ convexUlaBlockLength\ h}
+\leanline{4}{let\ B\ :=\ ⌈16\ *\ R\ \textasciicircum{}\ 2⌉₊}
+\leanline{4}{let\ j\ :=\ ⌈320\ *\ w⌉₊}
+\leanline{4}{0\ <\ h\ ∧\ h\ ≤\ 1\ /\ 2\ ∧\ h\ *\ P\ ≤\ 1\ /\ 2\ ∧\ 0\ <\ m\ *\ B\ ∧}
+\leanline{6}{16\ *\ R\ \textasciicircum{}\ 2\ ≤\ ((m\ *\ B\ :\ ℕ)\ :\ ℝ)\ *\ h\ ∧}
+\leanline{6}{((B\ *\ j\ :\ ℕ)\ :\ ℝ)\ *\ (P\ \textasciicircum{}\ 10\ *\ h)\ ≤\ ε\ /\ 2\ ∧}
+\leanline{6}{(m\ *\ B)\ *\ j\ ≤\ ⌈P\ \textasciicircum{}\ 30\ *\ (1\ +\ Real.log\ (1\ /\ ε))\ \textasciicircum{}\ 6\ /\ ε⌉₊}
+\end{leancode}
+\leansource{\texttt{single\_\allowbreak{}exp\_\allowbreak{}mixing\_\allowbreak{}error} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}SingleExpCount.lean, lines 115–158}
+\begin{leancode}
+\leanline{0}{theorem\ single\_exp\_mixing\_error\ (P\ ε\ w\ :\ ℝ)\ (hP\ :\ 10000\ ≤\ P)\ (hε\ :\ 0\ <\ ε)}
+\leanline{4}{(hε₁\ :\ ε\ ≤\ 1)\ (hw\ :\ 1\ ≤\ w)\ (hw'\ :\ w\ =\ Real.log\ (P\ /\ ε))\ :}
+\leanline{4}{let\ R\ :=\ P\ \textasciicircum{}\ 2\ *\ w}
+\leanline{4}{let\ j\ :=\ ⌈320\ *\ w⌉₊}
+\leanline{4}{let\ b\ :=\ Real.exp\ (-40\ *\ w)}
+\leanline{4}{Real.sqrt\ (4\ *\ (R\ \textasciicircum{}\ 2\ *\ ((7\ /\ 8)\ \textasciicircum{}\ j\ +\ 16\ *\ b)\ +\ b))\ ≤\ ε\ /\ 2}
+\end{leancode}
+\end{leanbox}
+
+\end{document}

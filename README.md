@@ -25,6 +25,17 @@ source-based declaration pages and exact assumption notes.
 Relative links and bundled mathematical typesetting work offline after cloning;
 no website account or documentation build is needed to read the pages.
 
+The [convex ULA theorem](UnadjustedLangevin/exposition/convex.html#main-results)
+assumes convexity, a Lipschitz gradient and a finite Gibbs partition function.
+Its [Lean proof](UnadjustedLangevin/Convex/ColdTheorem.lean) gives upper and
+lower bounds on the stationary bias, the error from any prescribed point $x$
+and the least number of gradient evaluations. For each fixed target and start,
+fixed-step ULA needs $\Theta_{U,x}(\varepsilon^{-1}\log(1/\varepsilon))$
+evaluations as $\varepsilon\downarrow0$ to reach and maintain absolute Euclidean
+$W_2$ error at most $\varepsilon$. The
+[Gaussian examples](UnadjustedLangevin/exposition/convex.html#gaussian)
+show why the constants depend on the target.
+
 ## Clone and compile
 
 Install Git and **elan**, Lean's toolchain manager, on the destination machine:
@@ -87,8 +98,10 @@ HTML includes the offline fonts, formula rendering, and source viewers.
 - **ULA under Strong Convexity:** [theorem, workflow, and proof diagram](UnadjustedLangevin/exposition/index.html),
   [library guide](UnadjustedLangevin/README.md), and
   [convergence theorem](UnadjustedLangevin/CanonicalULA.lean).
-- **ULA under Convexity:** [uniform last-iterate bound and proof](UnadjustedLangevin/exposition/convex.html)
-  and [preprint](UnadjustedLangevin/exposition/preprint/convex-ula.pdf).
+- **ULA under Convexity:** [preprint theorem and proof](UnadjustedLangevin/exposition/convex.html),
+  [exact Lean statements and assumptions](UnadjustedLangevin/exposition/convex.html#lean-statements),
+  [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf),
+  and [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex).
 - **ULA under LSI:** [detailed mathematical argument, Lean scope, and proof diagram](UnadjustedLangevin/LSI/exposition/index.html),
   with a downloadable LaTeX proof and [source-by-source archive](UnadjustedLangevin/LSI/exposition/proof.html).
 - **IPLA under Strong Convexity:** [theorem, workflow, and proof diagram](IPLA/exposition/index.html),

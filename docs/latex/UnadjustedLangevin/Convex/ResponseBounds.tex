@@ -1,0 +1,92 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Truncating the infinite cold trajectory}{Truncating the infinite cold trajectory}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+The largest error on a finite interval is a lower bound on persistent error. Mixing gives a matching upper bound with a controlled remainder.
+
+
+\section{\texorpdfstring{Compare the last observed law to each later one}{Compare the last observed law to each later one}}
+
+
+Retain the interval from \(N\) through \(\max(N,M)\). For any later index, both laws are within \(A e^{-rMh}\) of the same invariant law. The cost of truncation is at most twice this quantity.
+
+\begin{leanbox}{Lean: \texttt{coldWindowError}, \texttt{tail\_\allowbreak{}window}, \texttt{A1.\allowbreak{}ula\_\allowbreak{}window\_\allowbreak{}bounds}}
+\leansource{\texttt{coldWindowError} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ResponseBounds.lean, lines 17–19}
+\begin{leancode}
+\leanline{0}{def\ coldWindowError\ (U\ :\ E\ →\ ℝ)\ (x\ :\ E)\ (h\ :\ ℝ)\ (N\ M\ :\ ℕ)\ :\ ℝ≥0∞\ :=}
+\leanline{2}{{\leanfallback ⨆}\ n\ ∈\ Finset.Icc\ N\ (max\ N\ M),}
+\leanline{4}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)}
+\end{leancode}
+\leansource{\texttt{tail\_\allowbreak{}window} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ResponseBounds.lean, lines 21–37}
+\begin{leancode}
+\leanline{0}{private\ lemma\ tail\_window\ (μ\ :\ ℕ\ →\ Measure\ E)\ [∀\ n,\ IsProbabilityMeasure\ (μ\ n)]}
+\leanline{4}{(π\ ν\ :\ Measure\ E)\ [IsProbabilityMeasure\ π]\ [IsProbabilityMeasure\ ν]}
+\leanline{4}{\{N\ M\ :\ ℕ\}\ \{e\ :\ ℝ≥0∞\}\ (he\ :\ ∀\ n\ ≥\ M,\ wasserstein2\ (μ\ n)\ ν\ ≤\ e)\ :}
+\leanline{4}{({\leanfallback ⨆}\ n\ ≥\ N,\ wasserstein2\ (μ\ n)\ π)\ ≤}
+\leanline{6}{({\leanfallback ⨆}\ n\ ∈\ Finset.Icc\ N\ (max\ N\ M),\ wasserstein2\ (μ\ n)\ π)\ +\ (e\ +\ e)}
+\end{leancode}
+\leansource{\texttt{A1.\allowbreak{}ula\_\allowbreak{}window\_\allowbreak{}bounds} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ResponseBounds.lean, lines 41–62}
+\begin{leancode}
+\leanline{0}{theorem\ A1.ula\_window\_bounds\ [NeZero\ d]\ \{U\ :\ E\ →\ ℝ\}\ (hu\ :\ A1\ U)\ (x\ :\ E)\ :}
+\leanline{4}{∃\ A\ r\ H\ :\ ℝ,\ 0\ <\ A\ ∧\ 0\ <\ r\ ∧\ 0\ <\ H\ ∧\ ∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ h\ ≤\ H\ →\ ∀\ N\ M\ :\ ℕ,}
+\leanline{6}{coldWindowError\ U\ x\ h\ N\ M\ ≤\ coldUlaTailError\ U\ x\ h\ N\ ∧}
+\leanline{6}{coldUlaTailError\ U\ x\ h\ N\ ≤\ coldWindowError\ U\ x\ h\ N\ M\ +}
+\leanline{8}{ENNReal.ofReal\ (2\ *\ A\ *\ Real.exp\ (-(r\ *\ (M\ :\ ℝ)\ *\ h)))}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{Obtain a relative bound}{Obtain a relative bound}}
+
+
+If the persistent error is at least \(ah\), make the remainder at most \(\delta ah/2\), where \(0<\delta\le1\). The finite maximum is then at least \(ah/2\), and the infinite supremum is at most \(1+\delta\) times this maximum.
+
+\begin{leanbox}{Lean: \texttt{A1.\allowbreak{}ula\_\allowbreak{}relative\_\allowbreak{}window}}
+\leansource{\texttt{A1.\allowbreak{}ula\_\allowbreak{}relative\_\allowbreak{}window} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ResponseBounds.lean, lines 66–99}
+\begin{leancode}
+\leanline{0}{theorem\ A1.ula\_relative\_window\ [NeZero\ d]\ \{U\ :\ E\ →\ ℝ\}\ (hu\ :\ A1\ U)\ (x\ :\ E)\ :}
+\leanline{4}{∃\ C\ r\ H\ :\ ℝ,\ 0\ <\ C\ ∧\ 0\ <\ r\ ∧\ 0\ <\ H\ ∧}
+\leanline{4}{∀\ δ\ h\ :\ ℝ,\ 0\ <\ δ\ →\ δ\ ≤\ 1\ →\ 0\ <\ h\ →\ h\ ≤\ H\ →\ ∀\ N\ M\ :\ ℕ,}
+\leanline{6}{Real.log\ (C\ /\ (δ\ *\ h))\ ≤\ r\ *\ (M\ :\ ℝ)\ *\ h\ →}
+\leanline{6}{coldWindowError\ U\ x\ h\ N\ M\ ≤\ coldUlaTailError\ U\ x\ h\ N\ ∧}
+\leanline{6}{coldUlaTailError\ U\ x\ h\ N\ ≤\ ENNReal.ofReal\ (1\ +\ δ)\ *\ coldWindowError\ U\ x\ h\ N\ M}
+\end{leancode}
+\end{leanbox}
+
+\end{document}

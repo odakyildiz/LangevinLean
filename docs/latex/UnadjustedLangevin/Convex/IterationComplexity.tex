@@ -1,0 +1,169 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{From bias and transient estimates to an iteration count}{From bias and transient estimates to an iteration count}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+Suppose the stationary bias is at most \(Bh\) and the transient is at most \(A e^{-nh/T}\) for \(0 < h\le h_0\). The choice \(h=\min(h_0,\varepsilon/(2B))\) suffices at every iterate \(n\ge N\) with
+\[N=\left\lceil T\max\{h_0^{-1},2B/\varepsilon\}\log_+(2A/\varepsilon)\right\rceil.\]
+
+
+\section{\texorpdfstring{Allocate half the error to each term}{Allocate half the error to each term}}
+
+
+The reciprocal of the chosen step is \(\max(h_0^{-1},2B/\varepsilon)\). The step makes \(Bh\le\varepsilon/2\), and the count makes \(Ae^{-nh/T}\le\varepsilon/2\). If \(A\le\varepsilon/2\), the transient already meets its budget.
+
+\begin{leanbox}{Lean: \texttt{convexUlaAccuracyStep}, \texttt{convexUlaIterationCount}, \texttt{reciprocal\_\allowbreak{}accuracyStep} and 1 more}
+\leansource{\texttt{convexUlaAccuracyStep} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}IterationComplexity.lean, lines 16–16}
+\begin{leancode}
+\leanline{0}{def\ convexUlaAccuracyStep\ (h₀\ B\ ε\ :\ ℝ)\ :\ ℝ\ :=\ min\ h₀\ (ε\ /\ (2\ *\ B))}
+\end{leancode}
+\leansource{\texttt{convexUlaIterationCount} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}IterationComplexity.lean, lines 19–20}
+\begin{leancode}
+\leanline{0}{def\ convexUlaIterationCount\ (h₀\ B\ T\ A\ ε\ :\ ℝ)\ :\ ℕ\ :=}
+\leanline{2}{⌈T\ *\ max\ (1\ /\ h₀)\ (2\ *\ B\ /\ ε)\ *\ Real.posLog\ (2\ *\ A\ /\ ε)⌉₊}
+\end{leancode}
+\leansource{\texttt{reciprocal\_\allowbreak{}accuracyStep} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}IterationComplexity.lean, lines 22–32}
+\begin{leancode}
+\leanline{0}{private\ theorem\ reciprocal\_accuracyStep\ \{h₀\ B\ ε\ :\ ℝ\}\ (hh₀\ :\ 0\ <\ h₀)}
+\leanline{4}{(hB\ :\ 0\ <\ B)\ (hε\ :\ 0\ <\ ε)\ :}
+\leanline{4}{1\ /\ convexUlaAccuracyStep\ h₀\ B\ ε\ =\ max\ (1\ /\ h₀)\ (2\ *\ B\ /\ ε)}
+\end{leancode}
+\leansource{\texttt{accuracy\_\allowbreak{}error\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}IterationComplexity.lean, lines 34–66}
+\begin{leancode}
+\leanline{0}{private\ theorem\ accuracy\_error\_le\ \{h₀\ B\ T\ A\ ε\ :\ ℝ\}\ (hh₀\ :\ 0\ <\ h₀)\ (hB\ :\ 0\ <\ B)}
+\leanline{4}{(hT\ :\ 0\ <\ T)\ (hA\ :\ 0\ ≤\ A)\ (hε\ :\ 0\ <\ ε)\ \{n\ :\ ℕ\}}
+\leanline{4}{(hn\ :\ convexUlaIterationCount\ h₀\ B\ T\ A\ ε\ ≤\ n)\ :}
+\leanline{4}{let\ h\ :=\ convexUlaAccuracyStep\ h₀\ B\ ε}
+\leanline{4}{A\ *\ Real.exp\ (-((n\ :\ ℝ)\ *\ h\ /\ T))\ +\ B\ *\ h\ ≤\ ε}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Use the natural ceiling and the positive part of the logarithm, including the case \(A=0\).
+\end{leanbox}
+
+\section{\texorpdfstring{Retain the step ceiling and the initialization}{Retain the step ceiling and the initialization}}
+
+
+The explicit convex Gibbs estimate uses \(h_0=\min(1/2,1/(2L))\). The Wasserstein triangle inequality combines the estimates through the invariant law. A conditional dimension bound follows if both \(T/h_0\) and \(2TB\) are at most \(Kd(1+\log(d+1))^p\), while \(A\le a(d+1)^k\). These are additional quantitative hypotheses for this dimension comparison.
+
+\begin{leanbox}{Lean: \texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}max\_\allowbreak{}step\_\allowbreak{}eq}, \texttt{convex\_\allowbreak{}ula\_\allowbreak{}iteration\_\allowbreak{}of\_\allowbreak{}bias\_\allowbreak{}and\_\allowbreak{}transient}, \texttt{convex\_\allowbreak{}ula\_\allowbreak{}iteration\_\allowbreak{}count\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}dimension\_\allowbreak{}bounds}}
+\leansource{\texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}max\_\allowbreak{}step\_\allowbreak{}eq} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}IterationComplexity.lean, lines 72–88}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gibbs\_ula\_max\_step\_eq\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (center\ :\ E)\ :}
+\leanline{4}{convexUlaMaxStep\ L\ (convexCoercivityRate\ U\ L\ center)\ =}
+\leanline{6}{min\ (1\ /\ 2)\ (1\ /\ (2\ *\ (L\ :\ ℝ)))}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}iteration\_\allowbreak{}of\_\allowbreak{}bias\_\allowbreak{}and\_\allowbreak{}transient} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}IterationComplexity.lean, lines 92–113}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_iteration\_of\_bias\_and\_transient}
+\leanline{4}{(U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))}
+\leanline{4}{[IsProbabilityMeasure\ (gibbsMeasure\ U)]\ (μ\ :\ ProbabilityMeasure\ E)}
+\leanline{4}{\{h₀\ B\ T\ A\ ε\ :\ ℝ\}\ (hh₀\ :\ 0\ <\ h₀)\ (hB\ :\ 0\ <\ B)\ (hT\ :\ 0\ <\ T)}
+\leanline{4}{(hA\ :\ 0\ ≤\ A)\ (hε\ :\ 0\ <\ ε)}
+\leanline{4}{(hEst\ :\ ∀\ h,\ 0\ <\ h\ →\ h\ ≤\ h₀\ →\ ∃\ ν\ :\ ProbabilityMeasure\ E,}
+\leanline{6}{ulaLawStep\ U\ h\ (ν\ :\ Measure\ E)\ =\ (ν\ :\ Measure\ E)\ ∧}
+\leanline{6}{wasserstein2\ (ν\ :\ Measure\ E)\ (gibbsMeasure\ U)\ ≤\ ENNReal.ofReal\ (B\ *\ h)\ ∧}
+\leanline{6}{∀\ n\ :\ ℕ,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (μ\ :\ Measure\ E))\ (ν\ :\ Measure\ E)\ ≤}
+\leanline{8}{ENNReal.ofReal\ (A\ *\ Real.exp\ (-((n\ :\ ℝ)\ *\ h\ /\ T))))\ :}
+\leanline{4}{∀\ n\ ≥\ convexUlaIterationCount\ h₀\ B\ T\ A\ ε,}
+\leanline{6}{wasserstein2\ ((ulaLawStep\ U\ (convexUlaAccuracyStep\ h₀\ B\ ε))\textasciicircum{}[n]\ (μ\ :\ Measure\ E))}
+\leanline{8}{(gibbsMeasure\ U)\ ≤\ ENNReal.ofReal\ ε}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}iteration\_\allowbreak{}count\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}dimension\_\allowbreak{}bounds} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}IterationComplexity.lean, lines 118–151}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_iteration\_count\_le\_of\_dimension\_bounds}
+\leanline{4}{(d\ p\ k\ :\ ℕ)\ \{h₀\ B\ T\ A\ ε\ K\ a\ :\ ℝ\}}
+\leanline{4}{(hT\ :\ 0\ ≤\ T)\ (hA\ :\ 0\ ≤\ A)\ (hε\ :\ 0\ <\ ε)\ (hε₁\ :\ ε\ ≤\ 1)\ (hK\ :\ 0\ ≤\ K)}
+\leanline{4}{(hcap\ :\ T\ /\ h₀\ ≤\ K\ *\ d\ *\ (1\ +\ Real.log\ (d\ +\ 1))\ \textasciicircum{}\ p)}
+\leanline{4}{(hbias\ :\ 2\ *\ T\ *\ B\ ≤\ K\ *\ d\ *\ (1\ +\ Real.log\ (d\ +\ 1))\ \textasciicircum{}\ p)}
+\leanline{4}{(hinit\ :\ A\ ≤\ a\ *\ ((d\ :\ ℝ)\ +\ 1)\ \textasciicircum{}\ k)\ :}
+\leanline{4}{convexUlaIterationCount\ h₀\ B\ T\ A\ ε\ ≤}
+\leanline{6}{⌈(K\ *\ d\ *\ (1\ +\ Real.log\ (d\ +\ 1))\ \textasciicircum{}\ p\ /\ ε)\ *}
+\leanline{8}{(Real.posLog\ (2\ *\ a\ /\ ε)\ +\ k\ *\ Real.log\ (d\ +\ 1))⌉₊}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+For \(\varepsilon\le1\), the two time products yield a common factor \(Kd(1+\log(d+1))^p/\varepsilon\). The remaining factor is at most \(\log_+(2a/\varepsilon)+k\log(d+1)\).
+\end{leanbox}
+
+\section{\texorpdfstring{Specialize to the convex Gibbs theorem}{Specialize to the convex Gibbs theorem}}
+
+
+For a point \(x\), the prefactor is \(C e^{a\|x-x_0\|}\), with \(x_0\) a center of the target. For a probability law \(\mu\) with finite squared Lyapunov moment the prefactor is \(C\sqrt{1+\int V_a(x-x_0)^2\,\mu(dx)}\). In both cases the bias coefficient is \(C\).
+
+\begin{leanbox}{Lean: \texttt{ConvexUlaBounds.\allowbreak{}iteration}, \texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}iteration}}
+\leansource{\texttt{ConvexUlaBounds.\allowbreak{}iteration} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}IterationComplexity.lean, lines 155–183}
+\begin{leancode}
+\leanline{0}{theorem\ ConvexUlaBounds.iteration\ [Nonempty\ ι]\ \{U\ :\ E\ →\ ℝ\}\ \{x₀\ :\ E\}}
+\leanline{4}{\{a\ c\ C\ cBias\ h₀\ :\ ℝ\}\ (hBounds\ :\ ConvexUlaBounds\ U\ x₀\ a\ c\ C\ cBias\ h₀)}
+\leanline{4}{(hh₀\ :\ 0\ <\ h₀)\ (hc\ :\ 0\ <\ c)\ (hC\ :\ 0\ <\ C)\ \{ε\ :\ ℝ\}\ (hε\ :\ 0\ <\ ε)\ :}
+\leanline{6}{let\ h\ :=\ convexUlaAccuracyStep\ h₀\ C\ ε}
+\leanline{6}{(∀\ (x\ :\ E)\ (n\ :\ ℕ),\ convexUlaIterationCount\ h₀\ C\ c⁻¹\ (C\ *\ Real.exp\ (a\ *\ ‖x\ -\ x₀‖))\ ε\ ≤\ n\ →}
+\leanline{8}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≠\ ⊤\ ∧}
+\leanline{8}{wasserstein2Real\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≤\ ε)\ ∧}
+\leanline{6}{(∀\ μ\ :\ ProbabilityMeasure\ E,}
+\leanline{8}{Integrable\ (fun\ x\ ↦\ harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2)\ (μ\ :\ Measure\ E)\ →}
+\leanline{8}{∀\ n\ ≥\ convexUlaIterationCount\ h₀\ C\ c⁻¹}
+\leanline{10}{(C\ *\ Real.sqrt\ (1\ +\ ∫\ x,\ harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2\ ∂(μ\ :\ Measure\ E)))\ ε,}
+\leanline{10}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (μ\ :\ Measure\ E))\ (gibbsMeasure\ U)\ ≠\ ⊤\ ∧}
+\leanline{10}{wasserstein2Real\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (μ\ :\ Measure\ E))\ (gibbsMeasure\ U)\ ≤\ ε)}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}iteration} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}IterationComplexity.lean, lines 189–214}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gibbs\_ula\_iteration\ [Nonempty\ ι]}
+\leanline{4}{(U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(x₀\ :\ E)\ (hMin\ :\ IsMinOn\ U\ univ\ x₀)\ :}
+\leanline{4}{let\ h₀\ :=\ min\ (1\ /\ 2)\ (1\ /\ (2\ *\ (L\ :\ ℝ)))}
+\leanline{4}{∃\ a\ C\ T\ :\ ℝ,\ 0\ <\ a\ ∧\ 0\ <\ C\ ∧\ 0\ <\ T\ ∧\ ∀\ ε\ :\ ℝ,\ 0\ <\ ε\ →}
+\leanline{6}{let\ h\ :=\ convexUlaAccuracyStep\ h₀\ C\ ε}
+\leanline{6}{(∀\ (x\ :\ E)\ (n\ :\ ℕ),\ convexUlaIterationCount\ h₀\ C\ T\ (C\ *\ Real.exp\ (a\ *\ ‖x\ -\ x₀‖))\ ε\ ≤\ n\ →}
+\leanline{8}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≠\ ⊤\ ∧}
+\leanline{8}{wasserstein2Real\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≤\ ε)\ ∧}
+\leanline{6}{(∀\ μ\ :\ ProbabilityMeasure\ E,}
+\leanline{8}{Integrable\ (fun\ x\ ↦\ harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2)\ (μ\ :\ Measure\ E)\ →}
+\leanline{8}{∀\ n\ ≥\ convexUlaIterationCount\ h₀\ C\ T}
+\leanline{10}{(C\ *\ Real.sqrt\ (1\ +\ ∫\ x,\ harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2\ ∂(μ\ :\ Measure\ E)))\ ε,}
+\leanline{10}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (μ\ :\ Measure\ E))\ (gibbsMeasure\ U)\ ≠\ ⊤\ ∧}
+\leanline{10}{wasserstein2Real\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (μ\ :\ Measure\ E))\ (gibbsMeasure\ U)\ ≤\ ε)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Instantiate the count formula with the original exponential rate and the two prefactors. The result gives finite transport cost as well as the real-valued error bound.
+\end{leanbox}
+
+\end{document}

@@ -78,6 +78,25 @@ def verify_source_excerpt(block, sources, parsed, page=''):
     assert block['lines'] == expected, f'Altered source lines {page}: {source}:{start}-{end}'
 
 
+def verify_convex_ula_page(doc):
+    """Keep the preprint overview aligned with its single theorem and proof sections."""
+    assert {'main-results', 'lean-statements', 'lean-first-order', 'related-work', 'examples',
+            'inverse-problems', 'gaussian', 'mathematical-proof', 'stationary-quadrature',
+            'cold-lower', 'verification'} <= set(doc.ids), 'Missing convex ULA section'
+    pdf = 'preprint/convex-ula.pdf'
+    anchors = {'theorem.1', 'subsection.1.1', 'section.2', 'section.3', 'section.4'}
+    destinations = {href for href in doc.links if urlsplit(href).path == pdf}
+    assert destinations == {pdf} | {f'{pdf}#nameddest={a}' for a in anchors}, (
+        f'Incorrect convex ULA preprint destinations: {destinations}')
+    statements = [(block['data-source'], block['data-declaration']) for block in doc.blocks
+                  if block['data-role'] == 'statement']
+    assert statements == [('UnadjustedLangevin/Convex/ColdTheorem.lean', 'A1.ula_bounds')], (
+        f'Expected the single A1.ula_bounds statement, found {statements}')
+    assert {'../Convex/ColdA1.lean', '../Convex/ColdEnvelope.lean',
+            '../Convex/ColdMatching.lean', '../Convex/ColdTheorem.lean'} <= set(doc.links), (
+        'Missing convex ULA definitions or theorem source')
+
+
 def verify():
     workflows=ROOT/'.github/workflows'
     assert not any(workflows.glob('*.yml')) and not any(workflows.glob('*.yaml')), 'GitHub Actions workflows are prohibited; run checks locally'
@@ -117,10 +136,7 @@ def verify():
                        if path.startswith('docs/modules/') else None)
         overview = notes[source_path].get('overview') if source_path else None
         if path == CONVEX_ULA_PAGE:
-            assert {'main-results', 'mathematical-proof', 'stationary-quadrature', 'verification'} <= set(doc.ids), (
-                f'Missing convex ULA theorem, proof, or verification: {path}')
-            assert {'preprint/convex-ula.pdf', 'preprint/convex-ula.tex'} <= set(doc.links), (
-                f'Missing preprint links: {path}')
+            verify_convex_ula_page(doc)
         elif overview:
             assert relative(overview, path) in doc.links, f'Missing independent proof overview: {path}'
             assert not doc.references, f'Unexpected inherited reference notice: {path}'

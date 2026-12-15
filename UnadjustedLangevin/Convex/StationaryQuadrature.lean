@@ -161,9 +161,11 @@ theorem lp_convex_gradient_step_nonexpansive [CompleteSpace H] {Ω : Type*}
   have hStepScale := mul_le_mul_of_nonneg_right hStep (mul_nonneg hh hMono)
   nlinarith
 
-private theorem convex_quadrature_grid_error_le
-    (g : H → H) {L : ℝ≥0} (hLip : LipschitzWith L g)
-    (X Y R : ℕ → H) (k : ℕ) {h budget : ℝ} (hh : 0 ≤ h)
+/-- A uniform bound for accumulated quadrature errors controls the endpoint of
+a nonexpansive Euler recursion. The argument works in any real normed space. -/
+theorem convex_quadrature_grid_error_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (g : E → E) {L : ℝ≥0} (hLip : LipschitzWith L g)
+    (X Y R : ℕ → E) (k : ℕ) {h budget : ℝ} (hh : 0 ≤ h)
     (hNonexpansive : ∀ x y, ‖(x - h • g x) - (y - h • g y)‖ ≤ ‖x - y‖)
     (hInitial : X 0 = Y 0) (hRZero : R 0 = 0)
     (hBudget : ∀ j ≤ k, ‖R j‖ ≤ budget)

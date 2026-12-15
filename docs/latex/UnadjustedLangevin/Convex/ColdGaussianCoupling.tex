@@ -1,0 +1,162 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Synchronous coupling for an anisotropic Gaussian}{Synchronous coupling for an anisotropic Gaussian}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+A stretched copy of the target is invariant. Coupling it to the target controls the bias, and using the same Gaussian increments controls the transient from zero.
+
+
+\section{\texorpdfstring{Cost of stretching the target}{Cost of stretching the target}}
+
+
+The precision-weighted squared displacement has target expectation \(d=k+2\). A scalar estimate bounds the squared stretch cost by \(h^2\) times this energy. The smallest precision also bounds the second moment of the stretched position.
+
+\begin{leanbox}{Lean: \texttt{coldEnergy}, \texttt{coldEnergy\_\allowbreak{}integral}, \texttt{coldEnergy\_\allowbreak{}integrable} and 3 more}
+\leansource{\texttt{coldEnergy} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 21–22}
+\begin{leancode}
+\leanline{0}{private\ def\ coldEnergy\ (k\ :\ ℕ)\ (x\ :\ E\ k)\ :\ ℝ\ :=}
+\leanline{2}{∑\ i,\ coldPrecision\ k\ i\ *\ (x\ i\ -\ coldCenter\ k\ i)\ \textasciicircum{}\ 2}
+\end{leancode}
+\leansource{\texttt{coldEnergy\_\allowbreak{}integral} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 24–43}
+\begin{leancode}
+\leanline{0}{private\ theorem\ coldEnergy\_integral\ (k\ :\ ℕ)\ :}
+\leanline{4}{(∫\ x,\ coldEnergy\ k\ x\ ∂gibbsMeasure\ (coldGaussianPotential\ k))\ =\ (k\ :\ ℝ)\ +\ 2}
+\end{leancode}
+\leansource{\texttt{coldEnergy\_\allowbreak{}integrable} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 45–47}
+\begin{leancode}
+\leanline{0}{private\ theorem\ coldEnergy\_integrable\ (k\ :\ ℕ)\ :}
+\leanline{4}{Integrable\ (coldEnergy\ k)\ (gibbsMeasure\ (coldGaussianPotential\ k))}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}stretch\_\allowbreak{}scalar} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 49–75}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_stretch\_scalar\ \{h\ a\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (ha\ :\ 0\ <\ a)}
+\leanline{4}{(ha₁\ :\ a\ ≤\ 1)\ (hstep\ :\ h\ *\ a\ ≤\ 1)\ (v\ :\ ℝ)\ :}
+\leanline{4}{(v\ /\ Real.sqrt\ (1\ -\ h\ *\ a\ /\ 2)\ -\ v)\ \textasciicircum{}\ 2\ ≤\ h\ \textasciicircum{}\ 2\ *\ (a\ *\ v\ \textasciicircum{}\ 2)}
+\end{leancode}
+\leansource{\texttt{coldStretch\_\allowbreak{}cost} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 77–87}
+\begin{leancode}
+\leanline{0}{private\ theorem\ coldStretch\_cost\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)\ (x\ :\ E\ k)\ :}
+\leanline{4}{‖coldStretch\ k\ h\ x\ -\ x‖\ \textasciicircum{}\ 2\ ≤\ h\ \textasciicircum{}\ 2\ *\ coldEnergy\ k\ x}
+\end{leancode}
+\leansource{\texttt{coldStretch\_\allowbreak{}origin} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 89–121}
+\begin{leancode}
+\leanline{0}{private\ theorem\ coldStretch\_origin\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)\ (x\ :\ E\ k)\ :}
+\leanline{4}{‖coldStretch\ k\ h\ x‖\ \textasciicircum{}\ 2\ ≤\ 2\ +\ 4\ /\ coldGaussianAlpha\ k\ *\ coldEnergy\ k\ x}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{A transport plan for the bias}{A transport plan for the bias}}
+
+
+A common source and two measurable maps give a coupling. Taking the identity and the stretch yields an invariant bias at most \(h\sqrt d\).
+
+\begin{leanbox}{Lean: \texttt{coldCost}, \texttt{coldStretch\_\allowbreak{}bias}}
+\leansource{\texttt{coldCost} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 123–142}
+\begin{leancode}
+\leanline{0}{private\ theorem\ coldCost\ \{Ω\ :\ Type*\}\ [MeasurableSpace\ Ω]\ (P\ :\ Measure\ Ω)}
+\leanline{4}{\{k\ :\ ℕ\}\ (X\ Y\ :\ Ω\ →\ E\ k)\ (hX\ :\ Measurable\ X)\ (hY\ :\ Measurable\ Y)}
+\leanline{4}{(g\ :\ Ω\ →\ ℝ)\ (hg\ :\ Integrable\ g\ P)\ (hcost\ :\ ∀\ z,\ ‖X\ z\ -\ Y\ z‖\ \textasciicircum{}\ 2\ ≤\ g\ z)}
+\leanline{4}{\{R\ :\ ℝ\}\ (hR\ :\ 0\ ≤\ R)\ (hbound\ :\ (∫\ z,\ g\ z\ ∂P)\ ≤\ R\ \textasciicircum{}\ 2)\ :}
+\leanline{4}{wasserstein2\ (P.map\ X)\ (P.map\ Y)\ ≤\ ENNReal.ofReal\ R}
+\end{leancode}
+\leansource{\texttt{coldStretch\_\allowbreak{}bias} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 145–153}
+\begin{leancode}
+\leanline{0}{theorem\ coldStretch\_bias\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)\ :}
+\leanline{4}{let\ π\ :=\ gibbsMeasure\ (coldGaussianPotential\ k)}
+\leanline{4}{wasserstein2\ (π.map\ (coldStretch\ k\ h))\ π\ ≤\ ENNReal.ofReal\ (h\ *\ Real.sqrt\ ((k\ :\ ℝ)\ +\ 2))}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{Synchronous contraction}{Synchronous contraction}}
+
+
+The increments cancel when two updates share the same noise. For smallest precision \(\alpha\), the distance contracts by a factor at most \(1-h\alpha\) per step, hence by at most \(\exp(-nh\alpha)\) after \(n\) steps.
+
+\begin{leanbox}{Lean: \texttt{cold\_\allowbreak{}proposal\_\allowbreak{}contraction}, \texttt{cold\_\allowbreak{}contraction}}
+\leansource{\texttt{cold\_\allowbreak{}proposal\_\allowbreak{}contraction} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 155–173}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_proposal\_contraction\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)}
+\leanline{4}{(x\ y\ ξ\ :\ E\ k)\ :}
+\leanline{4}{‖malaProposal\ (coldGaussianPotential\ k)\ h\ x\ ξ\ -\ malaProposal\ (coldGaussianPotential\ k)\ h\ y\ ξ‖\ ≤}
+\leanline{6}{(1\ -\ h\ *\ coldGaussianAlpha\ k)\ *\ ‖x\ -\ y‖}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}contraction} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 175–193}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_contraction\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)}
+\leanline{4}{(x\ y\ :\ E\ k)\ (w\ :\ ℕ\ →\ E\ k)\ (n\ :\ ℕ)\ :}
+\leanline{4}{let\ U\ :=\ coldGaussianPotential\ k}
+\leanline{4}{‖synchronousPosition\ U\ h\ x\ w\ n\ -\ synchronousPosition\ U\ h\ y\ w\ n‖\ ≤}
+\leanline{6}{Real.exp\ (-(n\ :\ ℝ)\ *\ (h\ *\ coldGaussianAlpha\ k))\ *\ ‖x\ -\ y‖}
+\end{leancode}
+\end{leanbox}
+
+\section{\texorpdfstring{Marginals and transient bound}{Marginals and transient bound}}
+
+
+Use a target draw independent of the noise sequence. Start one chain at zero and the other at the stretched draw. Invariance keeps the second marginal fixed, giving a transient bound of \((4d/\alpha)e^{-nh\alpha}\).
+
+\begin{leanbox}{Lean: \texttt{prod\_\allowbreak{}map\_\allowbreak{}fst}, \texttt{cold\_\allowbreak{}pair\_\allowbreak{}marginal}, \texttt{coldStretch\_\allowbreak{}transient}}
+\leansource{\texttt{prod\_\allowbreak{}map\_\allowbreak{}fst} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 195–199}
+\begin{leancode}
+\leanline{0}{private\ theorem\ prod\_map\_fst\ \{X\ Y\ :\ Type*\}\ [MeasurableSpace\ X]\ [MeasurableSpace\ Y]}
+\leanline{4}{(π\ :\ Measure\ X)\ [IsProbabilityMeasure\ π]\ (ρ\ :\ Measure\ Y)\ [IsProbabilityMeasure\ ρ]}
+\leanline{4}{\{F\ :\ X\ →\ X\}\ (hF\ :\ Measurable\ F)\ :}
+\leanline{4}{(π.map\ F).prod\ ρ\ =\ (π.prod\ ρ).map\ (Prod.map\ F\ id)}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}pair\_\allowbreak{}marginal} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 201–216}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_pair\_marginal\ (k\ :\ ℕ)\ (h\ :\ ℝ)\ (n\ :\ ℕ)}
+\leanline{4}{(F\ :\ E\ k\ →\ E\ k)\ (hF\ :\ Measurable\ F)\ :}
+\leanline{4}{let\ π\ :=\ gibbsMeasure\ (coldGaussianPotential\ k)}
+\leanline{4}{(π.prod\ synchronousGaussian).map}
+\leanline{6}{(fun\ p\ ↦\ synchronousPosition\ (coldGaussianPotential\ k)\ h\ (F\ p.1)\ p.2\ n)\ =}
+\leanline{6}{(ulaLawStep\ (coldGaussianPotential\ k)\ h)\textasciicircum{}[n]\ (π.map\ F)}
+\end{leancode}
+\leansource{\texttt{coldStretch\_\allowbreak{}transient} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdGaussianCoupling.lean, lines 220–272}
+\begin{leancode}
+\leanline{0}{theorem\ coldStretch\_transient\ (k\ :\ ℕ)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (h₁\ :\ h\ ≤\ 1)\ (n\ :\ ℕ)\ :}
+\leanline{4}{let\ U\ :=\ coldGaussianPotential\ k}
+\leanline{4}{let\ ν\ :=\ (gibbsMeasure\ U).map\ (coldStretch\ k\ h)}
+\leanline{4}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))\ ν\ ≤\ ENNReal.ofReal}
+\leanline{6}{(Real.exp\ (-(n\ :\ ℝ)\ *\ (h\ *\ coldGaussianAlpha\ k))\ *\ (4\ *\ ((k\ :\ ℝ)\ +\ 2)\ /}
+\leanline{8}{coldGaussianAlpha\ k))}
+\end{leancode}
+\end{leanbox}
+
+\end{document}
