@@ -1,6 +1,6 @@
 # Langevin Monte Carlo with average smoothness
 
-The reference is *Improved Guarantees for Langevin Monte Carlo with Average Smoothness*, by Arnak S. Dalalyan and Avetik Karagulyan, supplied as `papers/Average_LMC/Arxiv_version_May_26.tex`. The [proof overview](exposition/index.html) uses the repository's paired mathematics and exact Lean template. Every module has a complete proof page and downloadable LaTeX exposition.
+The reference is *Improved Guarantees for Langevin Monte Carlo with Average Smoothness*, by Arnak S. Dalalyan and Avetik Karagulyan, supplied as `papers/Average_LMC/Arxiv_version_May_26.tex`. The [proof overview](exposition/index.html) uses the repository's paired mathematics and exact Lean template. Each module page pairs the mathematical proof with the complete Lean declarations.
 
 The review scope is the three main sampling theorems, the decreasing-step proposition and the supporting SGLD proposition. The [source audit](exposition/reference_audit.json) preserves all 12 numbered results and all 78 labels, including broader auxiliary statements whose full standalone generality is outside this scope.
 

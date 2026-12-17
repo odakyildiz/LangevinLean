@@ -2,8 +2,8 @@
 
 Open [index.html](index.html) for the common ULA overview: standalone statements
 beside Lean, verification commands, a clickable proof diagram, and a searchable
-directory of every module and subfile. Each module has a parallel mathematical
-proof and complete Lean source, plus a downloadable LaTeX exposition.
+directory of every module and subfile. Each module page pairs the mathematical
+proof with the complete Lean source.
 Regenerate this complete proof site with `python3 docs/build_site.py` and verify
 it with `python3 docs/verify_site.py` from the repository root. Its authored
 proofs live in `module_notes.json`; see [the common documentation guide](../../docs/README.md).

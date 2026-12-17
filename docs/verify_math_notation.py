@@ -18,7 +18,6 @@ ARCHIVES = [
     "UnadjustedLangevin/exposition/beginner_guide.html",
     "UnadjustedLangevin/LSI/exposition/proof.html",
     "IPLA/exposition/proof.html",
-    "IPLA/LSI/exposition/proof.html",
     "ProximalLangevin/exposition/proof.html",
 ]
 

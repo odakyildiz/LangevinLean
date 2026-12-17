@@ -1,15 +1,5 @@
 # Interacting particle Langevin algorithm
 
-The library has a strongly convex transport theorem and a separate
-[LSI entropy extension](LSI/exposition/index.html). The latter states a general
-bound using the joint particle target's LSI constant and derives the
-per-particle specialization. Its assumptions are differentiability, a Lipschitz
-gradient, an LSI for that target, the stated step restriction, and finite initial
-joint KL. The shared ULA theorem proves the interpolation properties used in
-the argument. Its [module guide](LSI/README.md) records the assumptions.
-
-## Strongly convex theorem
-
 The strongly convex result is `IPLA.theorem1` in [Theorem.lean](Theorem.lean). It proves
 the general-dimension extension of equation (34) of
 [arXiv:2409.07101v2](https://arxiv.org/html/2409.07101v2), using its Appendix B
@@ -43,9 +33,9 @@ radius $\sqrt{2d_\theta/(Nm)}$ and discretization term
 $\frac{33}{20}\frac Lm\sqrt{d_x+d_\theta/N}\sqrt\gamma$. Neither coefficient replaces one
 dimension by the other.
 
-The final proof directly applies
-`ULA.Hilbert.dalalyan_of_gaussian_innovations` from
-[GaussianULA.lean](../UnadjustedLangevin/GaussianULA.lean) to the lifted chain.
+The final proof applies the shared ULA theorem
+[`ULA.Hilbert.dalalyan_of_gaussian_innovations`](../docs/modules/UnadjustedLangevin/GaussianULA.html#decl-dalalyan_of_gaussian_innovations)
+to the lifted chain.
 That shared ULA module also derives finite initial transport from the
 initialization and Gibbs moments. Contraction, local error, Brownian reference
 construction, and Gibbs stationarity all stay in `UnadjustedLangevin`.

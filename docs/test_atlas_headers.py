@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep exact mathematical contracts intact in the HTML and LaTeX exports."""
+"""Keep exact mathematical contracts intact in HTML and local typesetting checks."""
 import unittest
 
 from build_site import ROOT, declaration_header, declarations

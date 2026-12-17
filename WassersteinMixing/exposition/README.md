@@ -1,6 +1,6 @@
 # Wasserstein mixing proofs and source correspondence
 
-The [standard proof overview](index.html) pairs mathematical statements with exact Lean headers. Supporting pages give every local declaration with its mathematical proof and a separate account of the formal proof. The complete report uses the shared three-chapter format and report identity LL-11; the homepage contribution number is 10.
+The [standard proof overview](index.html) pairs mathematical statements with exact Lean headers. Supporting pages give every local declaration with its mathematical proof and a separate account of the formal proof. The citation identifier is LL-11. This is Project 10 on the homepage.
 
 The supplied manuscript is `papers/Wasserstein_mixing/main.tex`. Its title and authors correspond to [arXiv:2608.02430v1](https://arxiv.org/abs/2608.02430v1). The [reference audit](reference_audit.json) records exact local source hashes, every label and all four numbered statements.
 

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Check that paper-facing exposition contains mathematics, not source metadata.
+"""Check that website proofs separate the mathematics from source commentary.
 
 The source/declaration/dependency checks remain in verify_site.py. This check
-guards the separate reader-facing contract of the mathematical documents.
+covers the mathematical prose and formulas authored for the website.
 """
 from __future__ import annotations
 
 from html.parser import HTMLParser
 import re
 
-from build_site import HELPERS, ROOT, load
+from build_site import HELPERS, load
 from full_proofs import mathematical_prose
 from site_content import CONFIG
 
@@ -76,20 +76,6 @@ def reader_issues(value):
     return issues
 
 
-def mathematical_tex(content):
-    """A report without its Lean boxes, code blocks and front matter on the formalization.
-
-    The Lean statements and the explanations of the formal proofs belong in the
-    marked boxes; the mathematics outside them must not depend on source names.
-    """
-    content = re.sub(r'\\begin\{leanbox\}.*?\\end\{leanbox\}', '', content, flags=re.S)
-    content = re.sub(r'\\begin\{leancode\}.*?\\end\{leancode\}', '', content, flags=re.S)
-    content = re.sub(r'\\chapter\*\{About this document\}.*?(?=\\section\*\{Literature and scope\})', '',
-                     content, flags=re.S)
-    preamble_end = content.find(r'\begin{document}')
-    return content[preamble_end:] if preamble_end >= 0 else content
-
-
 def verify():
     _, _, notes = load()
     issues = []
@@ -113,15 +99,11 @@ def verify():
                 issues.append(f'{library}, argument {part["title"]}: missing Lean correspondence')
             issues.extend(f'{library}, argument {part["title"]}: {issue}'
                           for issue in reader_issues(part['body']))
-    for path in (ROOT/'docs/latex').rglob('*.tex'):
-        if re.search(r'\\texttt\{|Lean declarations:|Source module:|\bMathlib\b|\bLean\b',
-                     mathematical_tex(path.read_text())):
-            issues.append(f'{path.relative_to(ROOT)}: source metadata outside the marked Lean boxes')
     if issues:
         raise SystemExit('Mathematical exposition checks failed:\n' + '\n'.join(issues))
-    print(f'Checked paper-facing exposition for {len(notes)} modules, {boxes} proof boxes, '
-          f'{len(CONFIG)} theorem overviews, and all LaTeX exports: no source code, '
-          'declaration names or implementation commentary outside the marked Lean boxes.')
+    print(f'Checked the mathematical exposition for {len(notes)} modules, {boxes} proof steps '
+          f'and {len(CONFIG)} theorem overviews. No source identifiers or implementation '
+          'commentary found in the mathematical prose.')
 
 
 if __name__ == '__main__':

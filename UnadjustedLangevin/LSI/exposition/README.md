@@ -1,8 +1,8 @@
 # ULA-LSI proof pages
 
 [index.html](index.html) states the convergence theorem for the Gaussian ULA distributions, gives its
-mathematical proof and Lean statement, provides the proof diagram, and offers a
-LaTeX download. [proof.html](proof.html) is the detailed source-by-source archive,
+mathematical proof and Lean statement, and provides the proof diagram.
+[proof.html](proof.html) is the detailed source-by-source archive,
 including every LSI declaration and its full proof. Mathematical typesetting,
 fonts, source search and embedded sources work offline.
 
@@ -45,7 +45,7 @@ resource dependencies.
 Compile the Lean development and inspect the kernel dependency audit:
 
 ```sh
-lake build UnadjustedLangevin IPLA +UnadjustedLangevin.LSI.Check
+lake build UnadjustedLangevin +UnadjustedLangevin.LSI.Check
 lake env lean UnadjustedLangevin/LSI/Check.lean
 ```
 

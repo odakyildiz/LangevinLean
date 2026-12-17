@@ -1,6 +1,6 @@
 # Wasserstein mixing time of the unadjusted Langevin algorithm
 
-Project 10 studies *Wasserstein mixing time of the unadjusted Langevin algorithm*, by Francesco Pedrotti and Peter A. Whalley. The supplied source is `papers/Wasserstein_mixing/main.tex`; the bibliographic reference is [arXiv:2608.02430v1](https://arxiv.org/abs/2608.02430v1), submitted 3 August 2026. The [proof overview](exposition/index.html) follows the shared mathematics-and-Lean template, with a complete report and a declaration directory.
+Project 10 studies *Wasserstein mixing time of the unadjusted Langevin algorithm*, by Francesco Pedrotti and Peter A. Whalley. The supplied source is `papers/Wasserstein_mixing/main.tex`; the bibliographic reference is [arXiv:2608.02430v1](https://arxiv.org/abs/2608.02430v1), submitted 3 August 2026. The [proof overview](exposition/index.html) pairs the mathematical argument with Lean and links to the full declaration directory.
 
 The checked endpoints prove Theorem 1 and Corollary 1.1 from the paper's original Assumption 1.1: $V\in C^2(\mathbb R^d)$ and $\alpha I\preceq\nabla^2V\preceq\beta I$, with $0<\alpha\le\beta$ and $0<h\le1/\beta$. The [source audit](exposition/reference_audit.json) records the exact source correspondence and checks.
 
@@ -25,7 +25,7 @@ python3 docs/build_site.py --check
 python3 docs/verify_site.py
 ```
 
-The public endpoints are `WassersteinMixing.bias_bound`, `WassersteinMixing.convergence_bound` and `WassersteinMixing.accuracy_bound`. The native declaration notes explain every proof module, with exact source statements read directly from Lean during report generation.
+The public endpoints are `WassersteinMixing.bias_bound`, `WassersteinMixing.convergence_bound` and `WassersteinMixing.accuracy_bound`. The native declaration notes explain every proof module, with exact source statements read directly from Lean when the site is built.
 
 Development and verification run locally. Reviewed snapshots are published from
 `main` to `gh-pages` using the repository's publication workflow; reference

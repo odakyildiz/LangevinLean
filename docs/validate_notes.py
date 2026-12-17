@@ -13,7 +13,7 @@ NOTES.json has the form
         "declaration": ..., "title": ..., "detail": ..., "parents": [...]}]}}
 "modules" may also be the file's top-level mapping (the module_notes.json format).
 
-Checks: declaration coverage (complete for the eight annotated libraries; a
+Checks: declaration coverage (complete for the annotated libraries; a
 subset of existing declarations for PBGSO and LatentDiffusion), pure
 mathematical prose in titles, summaries and bodies, balanced HTML, existing
 citation targets, KaTeX rendering of every formula and, with --latex, a XeLaTeX

@@ -3,8 +3,8 @@
 Open [index.html](index.html) for the common proximal overview: standalone MYIPLA,
 PIPGLA and MYPGD statements beside Lean, verification commands, a clickable proof
 diagram, and every supporting module. Each module page has a mathematical proof
-beside complete Lean declarations and a downloadable LaTeX exposition. The authored
-proofs are in `module_notes.json`; [the shared guide](../../docs/README.md) explains
+beside the complete Lean declarations. The authored proofs are in
+`module_notes.json`. [The shared guide](../../docs/README.md) explains
 coverage and regeneration.
 
 The extended reference audit is at [proof.html](proof.html). Formula typesetting, fonts and the
