@@ -114,27 +114,6 @@ PAPER_SOURCES = {
                 status="corrected", note=r"Equation (34) is recovered when \(d_\theta=d_x=n_u\), using \(L\) for the joint posterior potential as in Appendix B. The displayed independent-dimension and general-potential formulation is an unpublished extension; the Poisson-specific Hessian calculation is not the theorem proved by this declaration.", extras=[]),
         },
     },
-    "IPLA/LSI": {
-        "paper": "statfem-ipla",
-        "assumptions": [
-            assumption("Equations (24)–(25) and Appendix B", "Particle algorithm and scaled target",
-                r'''<p>Use the Gaussian IPLA recursion and \(V_N(z)=\sum_{i=1}^N U(\theta,\sqrt N z_i)\), with \(N\ge1\) and \(z=(\theta,x^1/\sqrt N,\ldots,x^N/\sqrt N)\). Its scaled laws are ULA laws with step \(\gamma/N\).</p>''',
-                "Section 3.1, equations (24)–(25); Appendix B, equation (49)", SF, "statfem-ipla"),
-            assumption("Smoothness condition in Theorem 2", "ULA smoothness applied to the particle potential",
-                r'''<p>Assume \(U\) is differentiable and \(\|\nabla U(z)-\nabla U(z')\|\le L\|z-z'\|\), with \(L>0\). The proved lifted gradient constant is \(NL\). This transfers the smoothness premise of the cited ULA theorem; strong convexity is not required for this entropy extension.</p>''',
-                "Vempala–Wibisono, Section 3.1, Theorem 2, p. 6", VW, "vempala-wibisono"),
-        ],
-        "extras": [
-            dict(label="Extra A1", body=r'''<p>For the actual joint probability target \(\Pi_N(dz)=Z_N^{-1}e^{-V_N(z)}dz\), assume \(\beta_N>0\) and \(2\beta_N\operatorname{KL}(r\Pi_N\Vert\Pi_N)\le\int\|\nabla\log r\|^2r\,d\Pi_N\) for every strictly positive \(C^1\) probability density \(r\) relative to \(\Pi_N\). An inequality for one parameter–latent pair alone does not imply this premise.</p>'''),
-            dict(label="Extra A2", body=r'''<p>The initial joint probability law satisfies \(\operatorname{KL}(\mu_0\Vert\Pi_N)&lt;\infty\). For the general bound assume \(0&lt;\gamma\le\beta_N/(4NL^2)\). Finite parameter-marginal entropy alone does not supply the initial joint entropy.</p>'''),
-            dict(label="Extra A3", body=r'''<p>For the linear specialization, assume \(\alpha>0\), that the actual joint target \(\Pi_N\) satisfies the inequality in Extra A1 with \(\beta_N=N\alpha\), and that \(0&lt;\gamma\le\alpha/(4L^2)\). This is an assumption on the shared-parameter particle target, not a proved tensorization statement.</p>'''),
-        ],
-        "scope": "This page is an unpublished entropy extension. It applies Vempala–Wibisono's Theorem 2 to the scaled IPLA algorithm. Neither cited paper states these IPLA entropy conclusions as a numbered theorem.",
-        "results": {
-            "particle_kl_bound_linear_lsi_of_finite_kl": dict(label="New result — IPLA joint entropy and linear-LSI specialization", location="Unpublished extension of Vempala–Wibisono, Theorem 2, to the StatFEM IPLA lift", url=VW,
-                status="new", note=r"The full and per-particle joint entropy bounds, the specialization \(\beta_N=N\alpha\), and the parameter data-processing consequence are new results in this project. No entropy theorem from the StatFEM paper is claimed to be formalized. Parameter entropy is bounded by full joint entropy, without division by \(N\).", extras=["Extra A1", "Extra A2", "Extra A3"]),
-        },
-    },
     "ProximalLangevin": {
         "paper": "proximal-ipla",
         "assumptions": _PROXIMAL_ASSUMPTIONS,

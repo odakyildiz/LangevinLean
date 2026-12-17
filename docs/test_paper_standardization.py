@@ -2,7 +2,7 @@
 """One regression contract for paper labels, citations, and extra assumptions.
 
 Run normally for metadata and deliberately broken HTML fixtures.  ``--site``
-additionally reads the eleven generated main pages without generating anything.
+additionally reads the ten generated paper comparison pages without generating anything.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ if SITE:
     sys.argv.remove('--site')
 EXTRA = re.compile(r'Extra A[1-9]\d*\Z')
 PRINTED_RESULT = re.compile(r'(?:Theorem|Proposition|Lemma|Corollary) (?:[A-Z]\.)?\d+(?:\.\d+)*(?:\([a-z]\))?\Z')
-SHARED = {'UnadjustedLangevin', 'UnadjustedLangevin/LSI', 'IPLA', 'IPLA/LSI',
+SHARED = {'UnadjustedLangevin', 'UnadjustedLangevin/LSI', 'IPLA',
           'ProximalLangevin', 'KineticLangevin', 'KIPLMC', 'AverageLMC', 'WassersteinMixing'}
 # These expectations are independent of metadata and distinguish TeX identifiers
 # from printed theorem counters.  Both kinetic wrappers have the same paper label.

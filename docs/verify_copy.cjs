@@ -22,7 +22,7 @@ let modernBlockCount = 0;
 function checkModernCoverage() {
   const pages = ['index.html', 'UnadjustedLangevin/exposition/index.html',
     'UnadjustedLangevin/LSI/exposition/index.html', 'IPLA/exposition/index.html',
-    'IPLA/LSI/exposition/index.html', 'ProximalLangevin/exposition/index.html',
+    'UnadjustedLangevin/exposition/convex.html', 'ProximalLangevin/exposition/index.html',
     'KineticLangevin/exposition/index.html', 'KIPLMC/exposition/index.html',
     'PBGSO/exposition/index.html', 'PBGSO/exposition/technical.html'];
   function visit(directory) {
@@ -275,7 +275,6 @@ async function iplaArchive(page, url, offline = false) {
     await commands(page, base + 'IPLA/exposition/index.html');
     await ulaArchive(page, base + 'UnadjustedLangevin/exposition/dist/index.html');
     await sharedArchive(page, base + 'UnadjustedLangevin/LSI/exposition/proof.html', true);
-    await sharedArchive(page, base + 'IPLA/LSI/exposition/proof.html');
     await sharedArchive(page, base + 'ProximalLangevin/exposition/proof.html');
     await iplaArchive(page, base + 'IPLA/exposition/proof.html');
     await modern(page, pathToFileURL(path.join(REPO, modulePath)).href);

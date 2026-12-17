@@ -13,7 +13,6 @@ for audit in \
   IPLA/Check.lean \
   ProximalLangevin/Check.lean \
   UnadjustedLangevin/LSI/Check.lean \
-  IPLA/LSI/Check.lean \
   KineticLangevin/Check.lean \
   KIPLMC/Check.lean \
   PBGSO/Check.lean \
@@ -37,7 +36,6 @@ python3 -B scripts/check-pbgso-standalone.py --check
 for verifier in \
   UnadjustedLangevin/exposition/verify_document.py \
   UnadjustedLangevin/LSI/exposition/verify_document.py \
-  IPLA/LSI/exposition/verify_document.py \
   ProximalLangevin/exposition/verify_document.py
 do
   printf '\nChecking %s\n' "$verifier"

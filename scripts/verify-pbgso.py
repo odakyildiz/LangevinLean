@@ -411,7 +411,7 @@ def verify(require_complete=False):
                 continue
             destination = (target.parent/unquote(link.path)).resolve() if link.path else target
             assert destination.is_relative_to(ROOT) and destination.is_file(), f'Broken link: {path}: {href}'
-            assert destination.suffix.lower() != '.pdf', f'Unexpected local proof PDF: {path}: {href}'
+            assert destination.suffix.lower() not in ('.pdf', '.tex'), f'Unexpected local proof download: {path}: {href}'
             assert destination.relative_to(ROOT).parts[0] != 'papers', f'Main-only source link: {path}: {href}'
             if link.fragment and destination.suffix == '.html':
                 assert unquote(link.fragment) in parse(destination).ids, f'Broken anchor: {path}: {href}'

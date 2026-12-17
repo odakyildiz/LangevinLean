@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 
 from average_content import LAPLACIAN
-from entropy_content import IPLA_STATEMENT, ULA_STATEMENT
+from entropy_content import ULA_STATEMENT
 from kinetic_overviews import KINETIC_CONFIG
 from site_content import CONFIG, project_document
 
@@ -59,13 +59,6 @@ class ExtraAssumptionTests(unittest.TestCase):
         # The corrected max-condition-number theorem itself needs no such comparison.
         self.assertNotIn(r'R=\max', marked)
 
-    def test_new_particle_entropy_extension_identifies_its_functional_hypotheses(self):
-        marked = AssumptionText(IPLA_STATEMENT).text
-        self.assertIn('lifted target satisfies the logarithmic Sobolev inequality', marked)
-        self.assertIn(r'\(H_{\Pi_N}(\mu_0)<\infty\)', marked)
-        self.assertIn(r'\(\beta_N=N\alpha\)', marked)
-        self.assertNotIn('gradient', marked)
-
     def test_paper_hypotheses_are_not_misclassified_as_extra(self):
         # VW19 already assumes its LSI and finite initial KL. The AverageLMC
         # source's Laplacian theorem already assumes C3 and its Laplacian bound.
@@ -86,20 +79,19 @@ class ExtraAssumptionTests(unittest.TestCase):
         marked = AssumptionText(notes['KineticLangevin/ConditionNumber.lean']['steps'][5]['body']).text
         self.assertIn(r'\(\kappa\le\rho\)', marked)
 
-    def test_archived_particle_entropy_states_the_same_extra_assumptions(self):
-        archive = json.loads((ROOT/'IPLA/LSI/exposition/chapters.json').read_text())
-        marked = AssumptionText(archive['sections'][0]['steps'][0]['body']).text
-        self.assertIn('logarithmic Sobolev inequality', marked)
-        self.assertIn(r'\(H_0=H_{\Pi_N}(\mu_0)<\infty\)', marked)
-        linear = AssumptionText(archive['sections'][0]['steps'][2]['body']).text
-        self.assertIn(r'\(\beta=N\alpha\)', linear)
+    def test_ipla_card_describes_the_independent_dimensions_extension(self):
+        cards = project_document({}).split('<article class="landing-card">')
+        ipla, = [card.split('</article>')[0] for card in cards
+                 if 'href="IPLA/exposition/index.html"' in card]
+        self.assertIn('unequal parameter and latent dimensions', ipla)
+        self.assertEqual(AssumptionText(ipla).text, '')
+        self.assertNotIn('entropy', ipla.lower())
 
     def test_homepage_extra_assumptions_have_the_shared_marker(self):
         body = project_document({})
         marked = AssumptionText(body).text
         self.assertIn('Extra A1–Extra A7', marked)
         self.assertIn('Extra A1–Extra A3', marked)
-        self.assertIn('Entropy extension', marked)
         self.assertIn('simplified KLMC2', marked)
         self.assertNotIn('added regularity', body.lower())
 

@@ -8,8 +8,8 @@ conditional, corrected and unverified manuscript claims.
 
 The main page starts with a source correspondence table. The main-text results
 are **Proposition 2.1**, **Theorem 3.1** and **Theorem 3.2**; the 16 appendix
-results retain their printed numbers. Each result cites a verbatim source
-statement and its Lean endpoint. **All 19 corrected versions are proved; none
+results retain their printed numbers. Each result links its Lean endpoint to the corresponding lines of the
+[main text](exposition/paper/main_aistats.html) or [supplement](exposition/paper/supp_aistats.html). **All 19 corrected versions are proved; none
 is certified as printed.** Paper assumptions retain **A1–A4**. The added
 hypotheses are **Extra A1–Extra A7**, shown in orange. Supporting definitions
 and the separate additional results, with **Extra A8–Extra A14**, are collapsed

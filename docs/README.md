@@ -1,13 +1,12 @@
 # Parallel proof documentation
 
-The project homepage links to the theorem overviews below; the particle LSI
-analogue is also linked as a footnote from IPLA:
+The [homepage](../index.html) links to eleven projects. Each proof page pairs
+the mathematical argument with the Lean declarations that establish it.
 
 - [ULA under Strong Convexity](../UnadjustedLangevin/exposition/index.html)
 - [ULA under LSI](../UnadjustedLangevin/LSI/exposition/index.html)
 - [IPLA under Strong Convexity](../IPLA/exposition/index.html)
 - [Proximal algorithms](../ProximalLangevin/exposition/index.html)
-- [IPLA under LSI](../IPLA/LSI/exposition/index.html)
 - [Kinetic Langevin](../KineticLangevin/exposition/index.html)
 - [KIPLMC](../KIPLMC/exposition/index.html)
 - [PBGSO: paper theorems and new discretisation bounds](../PBGSO/exposition/index.html)
@@ -64,8 +63,9 @@ Natural independent reference clouds and the complete physical pair are
 constructed. Source A4/A5 derive stationary-target comparison work without
 that universal finite-work convention. Exact assumptions accompany every Lean header. The source audit
 also distinguishes the verified HOL Gaussian covariance from its incorrect
-exact-linear-flow claim and records the improper full-space TV prior. PBGSO
-has a complete proof report with its explicit assumptions and scope interpretations; the report itself is an unpublished draft.
+exact-linear-flow claim and records the improper full-space TV prior. The PBGSO
+proof pages state these assumptions and interpretations explicitly. The
+exposition is an unpublished draft.
 
 The two kinetic developments prove convergence bounds for the continuous
 kinetic equations and the discrete Gaussian samplers. Kinetic Langevin includes Gibbs stationarity, the KLMC and
@@ -100,8 +100,8 @@ and the supporting results required by that proof.
 All theorem overviews state their results with all assumptions beside the exact Lean
 headers, provide verification commands, and have logical proof diagrams whose
 boxes open HTML proof pages. Each searchable directory includes every Lean
-subfile, import module, and kernel audit in that development. The LSI extensions
-have their own directories and detailed mathematical arguments. PBGSO's main
+subfile, import module, and kernel audit in that development. The ULA entropy
+theorem has its own directory and detailed mathematical argument. PBGSO's main
 page states four main paper theorems and the two final numerical bounds as
 Theorem New A and Theorem New B. Each mathematical row sits beside its exact
 Lean statement, with expandable shared context. The paper’s state/gradient
@@ -118,36 +118,34 @@ proof appendix. Verification instructions precede a linked proof roadmap at
 the end. The separate
 [technical page](../PBGSO/exposition/technical.html) retains intermediate results,
 the eight-result correspondence ledger, assumption inventory and declaration
-directory. The LSI convergence theorems derive the Gaussian interpolation identities and
-moment bounds from smoothness, the target LSI, and finite initial KL. Output
-finiteness is included in the convergence conclusions.
+directory. The ULA entropy proof derives the Gaussian interpolation identities
+and moment bounds from smoothness, the target LSI, and finite initial KL.
+It proves finite KL at every iterate.
 
 Mathematical labels in the proof diagrams are written in LaTeX and typeset with
 the same vendored KaTeX used by the statements. Typesetting is generated locally,
 so diagram formulas and proof links work offline without browser-side rendering.
 The downloadable IPLA SVG also embeds its mathematical fonts.
 
-Each established-report overview, supporting module page, and archived proof document identifies
-its paper references and publication status near the top. Full citations include
+Each paper overview, supporting module page and archived proof document
+identifies its sources and publication status near the top. Full citations include
 all authors, the title, publication venue, year, volume and pages, and paper links.
-The IPLA LSI proof and corrected proximal proofs are explicitly unpublished;
-the IPLA overview also identifies its unpublished independent-dimension extension.
+The IPLA overview identifies the unpublished extension to unequal parameter
+and latent dimensions. The proximal overview identifies the corrected proofs
+as unpublished.
 Background papers are distinguished from sources of the displayed result.
 The kinetic pages identify their published sources and the corrected proofs
 checked here. The shared metadata and notice styles are authored in `references.py`.
 
-For the established reports, `modules/` mirrors the Lean source paths. Each module page contains an authored
-mathematical statement and proof beside the full corresponding Lean declarations,
-links to imported proofs and users, the complete module context, and a downloadable
-LaTeX exposition under `latex/`. The generated IPLA standalone bundle links to the
-proof of each included source module in HTML; its LaTeX export gathers all those
-mathematical statements and proofs into one document in dependency order.
+For the eight projects using the shared module layout, `modules/` mirrors the
+Lean source paths. Each page gives the statement and proof, complete Lean
+declarations, module context and links to related proofs. The
+[IPLA standalone page](modules/IPLA/Standalone.html) links to the proof of
+each included module.
 
-Each homepage card links to the mathematical argument. The proof roadmap
-opens the supporting modules, where each step pairs the mathematics with the
-corresponding Lean declarations. Cross-project references land on the relevant
-module (`#proof`) or step (`#step-N`). The visible section numbers agree with
-the LaTeX sources. For example, the
+Each homepage card links to the mathematical argument. Use its proof roadmap
+to open supporting modules. Cross-project references go directly to the
+relevant module (`#proof`) or step (`#step-N`). For example, the
 [IPLA theorem](modules/IPLA/Theorem.html#proof) links to the ULA results it uses.
 
 The citation controls provide BibTeX for each project overview. Each entry
@@ -155,27 +153,26 @@ records its webpage and content revision. The individual entries and
 [combined bibliography](bib/all-reports.bib) live in `bib/`. To cite a specific
 step, copy its § permalink. The same links work offline within a checkout.
 
-The complete LaTeX sources remain in `latex/<library>/FullProof.tex`.
-IPLA has separate exports for strong convexity and LSI. The only PDF
-published with the site is the [Project 11 preprint](../UnadjustedLangevin/exposition/preprint/convex-ula.pdf).
-LaTeX exports use `fontspec` and can be compiled with XeLaTeX or LuaLaTeX.
+The site publishes the proofs in HTML. Only Project 11 also provides a
+[preprint PDF](../UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
+and its [LaTeX source](../UnadjustedLangevin/exposition/preprint/convex-ula.tex).
 
 Each Lean statement, proof excerpt, and full-module block has a **Copy Lean**
 button. It copies the displayed source as plain text, preserving indentation and
 Unicode while excluding line numbers. Copy controls also work when reading local
 files, with a selection-based fallback if the browser denies Clipboard API access.
 
-The original long teaching documents and paper audits remain available from
-“Further reading”: ULA at `UnadjustedLangevin/exposition/dist/index.html`, IPLA at
-`IPLA/exposition/proof.html`, and proximal algorithms at
-`ProximalLangevin/exposition/proof.html`. Their existing deep links remain useful.
-The LSI source-by-source archives are now `LSI/exposition/proof.html` within ULA
-and IPLA. Old section anchors are redirected from their overview automatically.
+“Further reading” links to the archived teaching documents and audits for
+[ULA](../UnadjustedLangevin/exposition/dist/index.html),
+[ULA under LSI](../UnadjustedLangevin/LSI/exposition/proof.html),
+[IPLA](../IPLA/exposition/proof.html) and
+[proximal algorithms](../ProximalLangevin/exposition/proof.html).
+The overviews redirect old section links to these archives.
 
 ## Edit and regenerate
 
-Every project main page follows the same order: paper correspondence, assumptions
-from the paper, extra assumptions, and paper results. Restated assumptions retain
+The ten paper overviews present the paper correspondence, source assumptions,
+extra assumptions and paper results in that order. Restated assumptions retain
 the source's labels and cite that source beside each statement. If the paper has
 no numbered assumptions, cite its equation, theorem or section without inventing
 an assumption label. Added hypotheses are numbered `Extra A1`, `Extra A2`, and so
@@ -195,14 +192,15 @@ The authored module statements and proofs live in each library's
 Lean code is read from the source at generation time. `site_content.py` contains
 the standalone theorem statements and logical diagrams; `classical_proofs.py`
 contains the detailed strongly convex ULA, IPLA and proximal overview arguments.
-`entropy_content.py`
-contains the detailed entropy arguments and their formal scope. `kinetic_content.py`
+`entropy_content.py` contains the ULA entropy argument and its formal scope. `kinetic_content.py`
 and `kinetic_overviews.py` contain the two kinetic paper arguments, exact theorem
 statements, and diagrams; their source correspondence is recorded in each
 development's `exposition/reference_audit.json`. `assets/site.css` and
 `assets/site.js` provide the common layout and reading controls.
 
-`separate_reports.py` builds the PBGSO and latent-diffusion reports from their `exposition/module_notes.json` and `exposition/argument.json`. It requires a mathematical proof and Lean correspondence for every roadmap target. `lean_latex.py` typesets exact source statements and the corresponding explanation in all eleven reports.
+`separate_reports.py` reads the PBGSO and latent-diffusion proof notes and
+arguments from `exposition/module_notes.json` and `exposition/argument.json`.
+It computes the content revision used in each project's citation.
 
 `pbgso_overview.py` authors PBGSO's theorem overview, sequential argument and roadmap;
 `assets/pbgso.css` supplies its assumption colours and responsive roadmap layout.
@@ -211,7 +209,9 @@ pages under `PBGSO/exposition/`, using the shared layout and mathematical
 typesetting. It reads every Lean file, shared context, theorem header and full
 structure/definition contract directly into `assumption_inventory.json`.
 `scripts/verify-pbgso.py` checks those exact excerpts and assumptions, source
-audit coverage, local links and regeneration. PBGSO has a separate complete proof report (LL10), with a bibliography entry generated by the shared citation system.
+audit coverage, local links and regeneration. The
+[source audit](../PBGSO/exposition/source_audit.md) gives manuscript file and
+line numbers. The shared citation system supplies PBGSO's entry (LL-10).
 `python3 scripts/verify-pbgso.py --require-complete` is the separate strict
 coverage check for all eight source results, both actual method bounds and
 required bridges. Its completed ledger uses the explicit SDE meaning of A2 and
@@ -230,10 +230,13 @@ results against their imported Lean proof types.
 `python3 scripts/verify-latent-diffusion.py` additionally checks the source audit
 and unresolved coverage statuses, and runs
 `python3 docs/test_latent_diffusion_landing.py` to check all 19 source cards,
-exact citations, original TeX, and separation/order of the two parts.
+exact citations, verbatim text and the order of the two parts. Citations open
+the line-numbered [main text](../LatentDiffusion/exposition/paper/main_aistats.html)
+or [supplement](../LatentDiffusion/exposition/paper/supp_aistats.html).
 `python3 scripts/verify-latent-diffusion.py --lean --require-source-complete`
 certifies all 19 corrected statements with their extra assumptions. These checks
-do not certify the literal printed statements. Its complete proof report (LL08) includes those corrections and extra assumptions explicitly.
+do not certify the literal printed statements. The proof pages (LL-08)
+identify the corrections and extra assumptions explicitly.
 
 `AverageLMC` is contribution 09 after latent diffusion. Its paired overview,
 module atlas and source audit are authored in
@@ -255,9 +258,8 @@ same shared mathematical and exact-Lean template as AverageLMC.
 
 Write mathematical expressions, variables, norms, regularity classes and bounds
 inside LaTeX math delimiters, including headings, diagram labels, tables and
-explanatory source notes. Web output uses bundled KaTeX. The source downloads preserve
-the same authored LaTeX. Literal Lean source and commands retain their exact
-syntax. Run `python3 docs/test_math_notation.py` and
+explanatory source notes. The web renderer uses bundled KaTeX. Literal Lean source
+and commands retain their exact syntax. Run `python3 docs/test_math_notation.py` and
 `python3 docs/verify_math_notation.py` to check the renderers and visible notation
 across generated pages, archived expositions and Markdown documentation.
 
@@ -267,8 +269,11 @@ and explain each inference. Include the inequalities, integrability conditions,
 and limiting arguments needed to justify the conclusion. Avoid metaphors,
 invented terminology, and descriptions of what a proof accomplishes in place
 of the proof itself. Use the same notation throughout an argument.
-Put proof correspondence in each step's `lean` field, separate from its mathematical `body`. It appears in the Lean pane on the web and in a marked box after the mathematical proof in the LaTeX export. Auxiliary implementation notes can use explicitly marked `<p class="formal-note">...</p>` elements; these are omitted from mathematical reading mode and the mathematical prose of LaTeX exports.
-The mathematical-prose exporter removes marked auxiliary notes and preserves the remaining mathematical sentences. Equations are protected before HTML parsing, including
+Put proof correspondence in each step's `lean` field, separate from its
+mathematical `body`. The reader displays this correspondence in the Lean pane.
+Use `<p class="formal-note">...</p>` for auxiliary implementation notes.
+Mathematical reading mode hides these notes.
+The renderer protects equations before HTML parsing, including
 strict inequalities containing a literal less-than sign. The reader checks
 reject source identifiers and implementation commentary in the mathematical
 prose. Changing a declaration's name is never a substitute for explaining its
@@ -301,7 +306,7 @@ rejects unknown references and fails on malformed LaTeX formulas. KaTeX and web
 fonts are bundled so the build works offline.
 
 The site verifier checks source hashes, displayed Lean lines, paired mathematical
-and Lean proofs, links, anchors, diagrams, LaTeX exports and the preprint.
+and Lean proofs, links, anchors, diagrams and both Project 11 preprint files.
 The inventory in `full_proofs.json` records each proof's project, section,
 webpage, anchor, dependencies and content revision. `report_links.py` resolves
 cross-project citations. `verify_report_citations.py` checks each citation
@@ -315,7 +320,6 @@ lake env lean UnadjustedLangevin/Check.lean
 lake env lean IPLA/Check.lean
 lake env lean ProximalLangevin/Check.lean
 lake env lean UnadjustedLangevin/LSI/Check.lean
-lake env lean IPLA/LSI/Check.lean
 lake env lean KineticLangevin/Check.lean
 lake env lean KIPLMC/Check.lean
 lake env lean PBGSO/Check.lean
@@ -354,8 +358,8 @@ node docs/verify_theme.cjs
 ```
 
 It checks the established overviews and representative module proofs at desktop,
-375 px, and 320 px widths, reading modes, search, diagram navigation, LaTeX
-downloads, old section links, and offline `file://` reading. Screenshots and a
+375 px, and 320 px widths, reading modes, search, diagram navigation,
+BibTeX and preprint source downloads, old section links and offline `file://` reading. Screenshots and a
 JSON report are written to a temporary directory. Set `NODE_PATH` if Playwright
 is installed outside Node's usual module search path.
 The separate copy check compares clipboard payloads against the Lean sources and

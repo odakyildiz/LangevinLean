@@ -549,7 +549,7 @@ def paper_document(path):
             '<header class="hero"><h1>' + E(title) + '</h1><p>Verbatim source of arXiv:2505.12412v3, the camera-ready '
             'version of the AISTATS 2026 paper, with stable line anchors. '
             'Line references on the statement page resolve here. This view contains no corrections to the paper.</p>'
-            '<p><a href="' + relative(path, page) + '">Original TeX file</a> · SHA-256: <code>'
+            '<p><a href="#L1">View the line-numbered source</a> · SHA-256 <code>'
             + hashlib.sha256(source.encode()).hexdigest() + '</code></p></header><pre class="paper-source"><code>')
     body += '\n'.join(f'<span class="paper-source-line" id="L{number}"><a href="#L{number}" aria-label="Line {number}">{number:4}</a> '
                       + E(line) + '</span>' for number, line in enumerate(source.splitlines(), 1))
@@ -603,8 +603,6 @@ def overview(sources, parsed, math):
             '<a href="paper/supp_aistats.html">Supplement with line numbers</a> · '
             '<a href="source_audit.md">Source audit and coverage</a> · '
             '<a href="source_inventory.json">Exact source inventory</a></p></header>'
-            '<p class="proof-download"><a href="' + relative('docs/latex/LatentDiffusion/FullProof.tex', PAGE)
-            + '" download>Download full proof (LaTeX)</a></p>'
             '<nav class="jump-nav" aria-label="Report contents"><a href="#paper-correspondence">Paper correspondence</a><a href="#assumptions">Paper assumptions</a>'
             '<a href="#source-regularity">Extra assumptions</a><a href="#source-results">Paper results</a><a href="#source-corrections">Corrections</a>'
             '<a href="#source-contracts">Supporting definitions</a><a href="#new-theory">Additional results</a>'
@@ -925,11 +923,10 @@ def verify_outputs(result, sources, parsed):
             destination = (ROOT / path).parent / unquote(parts.path) if parts.path else ROOT / path
             destination = destination.resolve()
             target = destination.relative_to(ROOT).as_posix()
-            if destination.suffix.lower() == ".pdf":
-                raise ValueError(f"Unexpected local proof PDF: {path}: {href}")
-            # The shared site builder writes these downloads after the overview.
-            download = target in ("docs/latex/LatentDiffusion/FullProof.tex", "docs/bib/LatentDiffusion.bib")
-            if target not in result and not destination.is_file() and not download:
+            if destination.suffix.lower() in (".pdf", ".tex"):
+                raise ValueError(f"Unexpected local proof download: {path}: {href}")
+            # The shared site builder writes the bibliography after the overview.
+            if target not in result and not destination.is_file() and target != "docs/bib/LatentDiffusion.bib":
                 raise ValueError(f"Broken local link: {path}: {href}")
             if parts.fragment and destination.suffix == ".html":
                 linked = html_pages.get(target)

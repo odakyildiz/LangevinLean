@@ -103,9 +103,9 @@ CONFIG = {
                  node('law',2,2,'UnadjustedLangevin/ChainLaw.lean','Distributions of the Gaussian recursion','Independence determines each transition',('brownian',)),
                  node('final',3,1,'UnadjustedLangevin/CanonicalULA.lean','The ULA convergence theorem','Both stable step-size regimes',('recurrence','coupling','law'),True)]),
     'IPLA':dict(label='Particle convergence',title='Interacting Particle Langevin under Strong Convexity',subtitle='A root mean square parameter estimate for the particle recursion.',
-        status='The bound follows from strong convexity and gradient Lipschitzness of the joint potential. Parameter and latent dimensions need not agree. Normalization, moments and concentration of the Gibbs measure are proved under these assumptions. The separate entropy result assumes LSI for the joint particle target and finite initial joint relative entropy.',
+        status='The bound follows from strong convexity and gradient Lipschitzness of the joint potential. Parameter and latent dimensions need not agree. Normalization, moments and concentration of the Gibbs measure are proved under these assumptions.',
         archive='IPLA/exposition/proof.html',archive_label='Extended statement correspondence and assumption audit',
-        extra=[('IPLA/LSI/exposition/index.html','Particle entropy under a lifted-target LSI · full proof'),('docs/modules/IPLA/Standalone.html','Standalone Mathlib-only theorem · full dependency proofs')],
+        extra=[('docs/modules/IPLA/Standalone.html','Standalone Mathlib-only theorem · full dependency proofs')],
         results=[dict(title='Parameter error for IPLA',file='IPLA/Theorem.lean',name='theorem1',body=IPLA_STATEMENT)],
         diagram=[node('geometry',0,0,'IPLA/Geometry.lean','The scaled particle coordinates',r'Dimension \(d_\theta+Nd_x\); curvature \(Nm\)'),
                  node('gibbs',0,1,'IPLA/Foundations.lean','Normalization of the particle target','Positive normalizing constant and finite moments'),
@@ -157,15 +157,12 @@ def home_document(lib, config, notes, sources, parsed, math, catalog=None):
         math = lambda value: catalog.resolve_html(typeset(value), page)
     parent_library=lib.split('/')[0]
     entropy='/LSI' in lib
-    footref='<sup><a id="entropy-note-ref" href="#entropy-note" aria-label="Entropy analogue">1</a></sup>' if lib=='IPLA' else ''
     body=(f'<div id="legacy-destination" hidden data-url="{relative(config["archive"],page)}"></div>'
           f'<header class="hero"><div class="eyebrow">{config["label"]}</div>'
-          f'<h1>{config["title"]}</h1><p class="subtitle">{config["subtitle"]}{footref}</p>'
+          f'<h1>{config["title"]}</h1><p class="subtitle">{config["subtitle"]}</p>'
           + reference_notice(lib)
           + (f'<p class="status">{config["top_notice"]}</p>' if config.get('top_notice') else '')
           + f'<p class="status">{config["status"]}</p></header>')
-    body+=('<p class="proof-download"><a href="'+relative('docs/latex/'+lib+'/FullProof.tex',page)
-           +'" download>Download full proof (LaTeX)</a></p>')
     body+=('<nav class="jump-nav" aria-label="On this page"><a href="#paper-correspondence">Paper correspondence</a>'
            '<a href="#paper-assumptions">Paper assumptions</a><a href="#extra-assumptions">Extra assumptions</a>'
            '<a href="#main-results">Paper results</a>')
@@ -252,8 +249,6 @@ def home_document(lib, config, notes, sources, parsed, math, catalog=None):
                    f'<code>{E(path)}</code></article>')
         body+='</div></div>'
     body+='</div></section>'
-    if lib=='IPLA':
-        body+='<aside class="footnote" id="entropy-note"><p><sup>1</sup> The entropy analogue is developed separately in <a href="'+relative('IPLA/LSI/exposition/index.html',page)+'">Interacting Particle Langevin under LSI</a>. It uses an LSI for the actual lifted target, tracks per-particle normalization, and proves the parameter-marginal consequence. <a href="#entropy-note-ref" aria-label="Back to reference">↩</a></p></aside>'
     body+='<section class="section" id="further-reading"><h2>References and further reading</h2><div class="dependencies">'
     body+=f'<a href="{relative(config["archive"],page)}">{config["archive_label"]}</a>'
     body+=''.join(f'<a href="{relative(p,page)}">{E(label)}</a>' for p,label in config['extra'])+'</div></section>'
@@ -279,7 +274,7 @@ def verification_section(lib, page, extra='', note=''):
             f'<code>lake env lean {lib}/Check.lean</code> prints the axioms on which the main theorems depend; only '
             '<code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code> appear. '
             + note + 'The local check script also verifies that every displayed Lean excerpt matches the source and '
-            'that the webpages and LaTeX files regenerate exactly. Regeneration requires Python 3 and Node.js.</p>'
+            'that the webpages regenerate exactly. Regeneration requires Python 3 and Node.js.</p>'
             f'<p><a href="{relative("README.md",page)}">Complete installation and update instructions</a> · '
             f'<a href="{relative("docs/README.md",page)}">Regenerate the exposition</a></p></div></div></section>')
 
@@ -305,7 +300,7 @@ def project_document(notes, catalog=None):
             'Vempala and Wibisono (2019)'),
            ('IPLA','Interacting particles',
             'Finite-time parameter error from lifted ULA convergence and marginal concentration.',
-            'The extension to unequal parameter and latent dimensions and the entropy analogue are unpublished.',
+            'The extension to unequal parameter and latent dimensions is unpublished.',
             'Glyn-Davies et al. (2025)'),
            ('ProximalLangevin','Nonsmooth models',
             'Corrected MYIPLA, PIPGLA and MYPGD bounds, with proximal-map calculus and mean-field limits.',
@@ -336,7 +331,6 @@ def project_document(notes, catalog=None):
             'The source results are proved under the original Hessian assumptions.',
             'Pedrotti and Whalley (2026)')]
     extra_assumptions = {
-        'IPLA': 'Entropy extension: lifted-target LSI and finite initial joint entropy; the specialization assumes linear scaling of the LSI constant.',
         'KineticLangevin': 'A dimension restriction for the simplified KLMC2 bound, and a curvature condition for the printed tail-free iteration bound.',
         'PBGSO': 'Extra A1–Extra A3 for the stated theorem branches; Extra A4–Extra A5 for the additional numerical bounds.',
         'LatentDiffusion': 'Extra A1–Extra A7, as specified for each corrected paper result.',

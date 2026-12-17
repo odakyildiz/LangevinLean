@@ -16,8 +16,9 @@ KIPLMC, PBGSO, latent diffusion, average-smoothness LMC, Wasserstein mixing,
 or convex ULA. The contribution overviews pair mathematical results with Lean,
 verification commands, and proof diagrams linking to detailed HTML proof pages.
 Cross-project citations open the relevant proof step with its mathematics and
-Lean code side by side. Each project offers LaTeX sources. Project 11 also has
-a [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf).
+Lean code side by side. The proofs are published as HTML. Project 11 also provides
+the [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
+and its [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex).
 PBGSO's main page
 pairs its four main paper theorems and final discretisation bounds New A and
 New B with exact Lean statements. A1–A5, Extra A1–Extra A5 and the numerical initialization conditions are
@@ -63,7 +64,6 @@ lake env lean UnadjustedLangevin/Check.lean
 lake env lean IPLA/Check.lean
 lake env lean ProximalLangevin/Check.lean
 lake env lean UnadjustedLangevin/LSI/Check.lean
-lake env lean IPLA/LSI/Check.lean
 lake env lean KineticLangevin/Check.lean
 lake env lean KIPLMC/Check.lean
 lake env lean PBGSO/Check.lean
@@ -106,13 +106,11 @@ HTML includes the offline fonts, formula rendering, and source viewers.
   [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf),
   and [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex).
 - **ULA under LSI:** [detailed mathematical argument, Lean scope, and proof diagram](UnadjustedLangevin/LSI/exposition/index.html),
-  with a downloadable LaTeX proof and [source-by-source archive](UnadjustedLangevin/LSI/exposition/proof.html).
+  with a [source-by-source archive](UnadjustedLangevin/LSI/exposition/proof.html).
 - **IPLA under Strong Convexity:** [theorem, workflow, and proof diagram](IPLA/exposition/index.html),
   [statement and assumption correspondence](IPLA/exposition/README.md),
   [final theorem](IPLA/Theorem.lean), and
   [standalone Lean file](IPLA/Standalone.lean).
-  Its [LSI analogue](IPLA/LSI/exposition/index.html) has a separate full page,
-  linked as a footnote from the IPLA theorem page.
 - **Proximal algorithms:** [three main bounds, workflow, and proof diagram](ProximalLangevin/exposition/index.html),
   [detailed proofs and v3 paper audit](ProximalLangevin/exposition/proof.html),
   and [scope and module guide](ProximalLangevin/README.md). Corrected MYIPLA,
@@ -237,15 +235,8 @@ second moment by the initial entropy, constructs the density at positive
 times, and proves its weak equation and entropy derivative. A bound on
 entropy at small positive times gives the initial value for integration. The
 gradient estimate follows from an exponential moment and the entropy
-variational inequality. The offline pages and downloadable
-LaTeX explain these arguments beside their exact Lean declarations.
-
-The [IPLA entropy extension](IPLA/LSI/exposition/index.html) derives a general
-particle bound from the actual lifted Gibbs target's LSI constant $\beta_N$.
-When that target has the admissible constant $N\alpha$, the per-particle KL
-bias is $(8\gamma L^2/\alpha)(d_x+d_\theta/N)$ and the contraction factor is
-$e^{-\alpha\gamma k}$. The theorem for finite initial KL derives the required interpolation estimates. A pair-target LSI is not substituted for the lifted-target
-hypothesis, and parameter KL is controlled by the full joint entropy.
+variational inequality. The HTML proof pages explain these arguments beside
+the exact Lean declarations.
 
 | Location | Purpose |
 | --- | --- |
@@ -253,7 +244,6 @@ hypothesis, and parameter KL is controlled by the full joint entropy.
 | [`UnadjustedLangevin/Analysis/`](UnadjustedLangevin/Analysis/) | Shared smoothness estimates; convexity support is in [`StrongConvexity.lean`](UnadjustedLangevin/StrongConvexity.lean). |
 | [`UnadjustedLangevin/LSI/`](UnadjustedLangevin/LSI/README.md) | KL/Fisher calculus, Gaussian interpolation laws, and the full ULA entropy theorem under LSI. |
 | [`IPLA/`](IPLA/exposition/README.md) | Lifted particle geometry, identification of IPLA with ULA, the parameter marginal and its log-concavity and concentration, and the final IPLA theorem. |
-| [`IPLA/LSI/`](IPLA/LSI/README.md) | Particle entropy bounds from finite initial KL, exact normalization and parameter KL projection under a lifted-target LSI. |
 | [`ProximalLangevin/`](ProximalLangevin/README.md) | Proximal minimizers, corrected MYIPLA/PIPGLA/MYPGD convergence, constructed mean-field limits, and a version-specific audit of arXiv:2406.14292v3. |
 | [`KineticLangevin/`](KineticLangevin/exposition/README.md) | Kinetic convergence and Gibbs stationarity, Cholesky Gaussian sampling, KLMC/KLMC2 Wasserstein bounds, iteration counts for a specified accuracy, and comparison with the source paper. |
 | [`KIPLMC/`](KIPLMC/exposition/README.md) | KIPLD convergence, KIPLMC1/KIPLMC2 parameter root-mean-square error bounds, changes of variables for the diffusion and algorithms, target concentration, and the analytic logistic example. |
@@ -264,7 +254,7 @@ hypothesis, and parameter KL is controlled by the full joint entropy.
 | `papers/` | Reference manuscripts retained on `main`; excluded from all publication exports and from `gh-pages`. |
 | [`IPLA/Standalone.lean`](IPLA/Standalone.lean) | Generated single-file version of the IPLA theorem and its dependencies, importing only Mathlib. |
 | [`UnadjustedLangevin/exposition/`](UnadjustedLangevin/exposition/index.html), [`IPLA/exposition/`](IPLA/exposition/index.html), [`ProximalLangevin/exposition/`](ProximalLangevin/exposition/index.html) | Standard overviews, theorem statements, verification commands, and linked proof diagrams. |
-| [`docs/`](docs/README.md) | Module statements and proofs, mathematical LaTeX exports, shared renderer, and documentation integrity checks. |
+| [`docs/`](docs/README.md) | HTML proof pages, cross-project citations, shared renderer, and documentation integrity checks. |
 
 The dependency runs from IPLA to `UnadjustedLangevin`; the ULA library has no
 IPLA imports. IPLA applies the existing ULA estimate to its lifted potential,
@@ -313,8 +303,10 @@ prepared in a new directory outside the checkout:
 python3 scripts/prepare-publication.py /tmp/langevin-publication-review
 ```
 
-The export omits `papers/` and links manuscript sources to the corresponding
-GitHub commit. It leaves both branches untouched. Publication retains the documented initialization, dimension,
+The export omits `papers/` and leaves both branches untouched. PBGSO cites its
+[source audit](PBGSO/exposition/source_audit.md). Latent diffusion cites the
+line-numbered [main text](LatentDiffusion/exposition/paper/main_aistats.html)
+and [supplement](LatentDiffusion/exposition/paper/supp_aistats.html). Publication retains the documented initialization, dimension,
 continuous-model, and full-paper coverage qualifications.
 
 ## Regenerate and verify documentation
@@ -331,7 +323,7 @@ The hand-authored `exposition/module_notes.json` files explain every native
 declaration and probability instance. The common builder rejects missing
 modules, missing explanations, and malformed formulas. The verifier compares
 all excerpts against Lean, checks source/input/output hashes, validates local
-HTML links and diagram destinations, and checks every LaTeX export. See the
+HTML links and diagram destinations, and checks the Project 11 preprint. See the
 [documentation guide](docs/README.md) for the file structure and reading controls.
 
 To regenerate the extended teaching documents, reference audits, and standalone
@@ -346,8 +338,6 @@ python3 ProximalLangevin/exposition/build_document.py
 python3 ProximalLangevin/exposition/verify_document.py
 python3 UnadjustedLangevin/LSI/exposition/build_document.py
 python3 UnadjustedLangevin/LSI/exposition/verify_document.py
-python3 IPLA/LSI/exposition/build_document.py
-python3 IPLA/LSI/exposition/verify_document.py
 python3 docs/build_site.py
 python3 docs/verify_site.py
 ```

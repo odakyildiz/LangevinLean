@@ -1,7 +1,7 @@
 """Resolve authored result citations against the reports' actual section plan.
 
 No section numbers are authored by hand. A declaration identifies its proof
-subsection; the same inventory drives LaTeX headings, HTML links and validation.
+subsection. The same inventory drives headings, HTML links and validation.
 """
 from __future__ import annotations
 
@@ -28,10 +28,6 @@ def citation_target(match):
     if not attrs.get('data-report-ref'):
         raise ValueError('A report citation needs a target proof')
     return attrs['data-report-ref'], attrs.get('data-report-declaration')
-
-
-def step_label(path, index):
-    return 'report-step-' + re.sub(r'[^A-Za-z0-9-]', '-', path) + '-' + str(index)
 
 
 class ReportCatalog:
@@ -144,31 +140,8 @@ class ReportCatalog:
                 + html.escape(location['title'], quote=True) + '">'
                 + html.escape(text) + '</a>')
 
-    def tex_citation(self, path, declaration=None, current=None):
-        location = self.location(path, declaration)
-        if current == location['library']:
-            label = (step_label(path, location['index']) if declaration
-                     else 'proof-module-' + re.sub(r'[^A-Za-z0-9-]', '-', path))
-            return r'Section~\ref{' + label + '}'
-        url = self.url(location).replace('#', r'\#')
-        return (r'\cite{' + REPORTS[location['library']]['key'] + r'}, \href{'
-                + url + '}{Section~' + location['section'] + '}')
-
     def resolve_html(self, value, page):
         return CITE.sub(lambda match: self.html_citation(*citation_target(match), page=page), value)
-
-    def latex_prose(self, value, current=None):
-        from full_proofs import mathematical_prose
-        from build_site import latex_prose
-        references = []
-
-        def protect(match):
-            references.append(self.tex_citation(*citation_target(match), current=current))
-            return f'REPORTREFERENCEPLACEHOLDER{len(references)-1}END'
-
-        result = latex_prose(mathematical_prose(CITE.sub(protect, value)))
-        return re.sub(r'REPORTREFERENCEPLACEHOLDER(\d+)END',
-                      lambda match: references[int(match[1])], result)
 
     def html_dependencies(self, path, index=None, page=None):
         refs = ([(dependency, None) for dependency in self.section_uses.get(path, ())]
@@ -179,15 +152,6 @@ class ReportCatalog:
         return ('<p class="report-prerequisites">Earlier results used here: '
                 + '; '.join(self.html_citation(*pair, page=page) for pair in references) + '.</p>')
 
-    def tex_dependencies(self, path, index=None, current=None):
-        refs = ([(dependency, None) for dependency in self.section_uses.get(path, ())]
-                if index is None else self.step_uses.get((path, index), ()))
-        if not refs:
-            return ''
-        references = self._unique_locations(refs)
-        return ('\n\nEarlier results used here: '
-                + '; '.join(self.tex_citation(*pair, current=current) for pair in references) + '.\n')
-
     def _unique_locations(self, refs):
         result, seen = [], set()
         for pair in refs:
@@ -197,23 +161,3 @@ class ReportCatalog:
                 seen.add(key)
                 result.append(pair)
         return result
-
-    def bibliography(self, document):
-        """Self-contained TeX bibliography, matching the downloadable .bib keys."""
-        from build_site import tex_escape
-        keys = {key.strip() for group in re.findall(r'\\cite(?:\[[^]]*\])?\{([^}]+)\}', document)
-                for key in group.split(',')}
-        if not keys:
-            return ''
-        parts = ['\n' + r'\begin{thebibliography}{ULA-LSI}' + '\n']
-        for library, plan in self.plans.items():
-            report = REPORTS[library]
-            if report['key'] not in keys:
-                continue
-            parts.append(r'\bibitem[' + report['short'] + ']{' + report['key'] + '}\n'
-                         + r'LangevinLean Project. \emph{' + tex_escape(plan['title']) + '}. '
-                         + report['number'] + ', 2026. Draft report, content revision '
-                         + plan['revision'] + '. '
-                         + r'\url{' + PROJECT_URL + plan['page'] + '}.\n')
-        parts.append(r'\end{thebibliography}' + '\n')
-        return ''.join(parts)

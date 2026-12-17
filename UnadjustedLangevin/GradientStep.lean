@@ -5,7 +5,7 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.Positivity
 
 /-! Squared and square-root bounds for a strongly monotone Lipschitz Euler step.
-See `GradientStep.tex` for the corresponding mathematical proof. -/
+See the [mathematical proof](https://odakyildiz.com/LangevinLean/docs/modules/UnadjustedLangevin/GradientStep.html). -/
 
 open scoped NNReal
 

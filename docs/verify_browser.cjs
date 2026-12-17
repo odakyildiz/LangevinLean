@@ -9,7 +9,7 @@
  * The script starts a loopback-only static server, blocks every external page
  * request, checks desktop and 375/320px mobile layouts, and repeats a local-file
  * smoke test in a browser context with network access disabled. Screenshots,
- * downloaded TeX/BibTeX examples, and a JSON report are saved outside the repository.
+ * the preprint source, BibTeX examples, and a JSON report are saved outside the repository.
  *
  * Optional environment variables:
  *   PLAYWRIGHT_EXECUTABLE_PATH  Explicit Chromium/Chrome executable.
@@ -25,6 +25,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(process.env.BROWSER_QA_ROOT || path.join(__dirname, '..'));
+const PREPRINT_TEX = 'UnadjustedLangevin/exposition/preprint/convex-ula.tex';
 const LIBRARIES = [
   { key: 'UnadjustedLangevin', label: 'ula', search: 'CanonicalULA.lean',
     legacy: 'UnadjustedLangevin/exposition/dist/index.html',
@@ -35,9 +36,6 @@ const LIBRARIES = [
   { key: 'UnadjustedLangevin/LSI', label: 'ula-lsi', search: 'UnconditionalTheorem.lean',
     legacy: 'UnadjustedLangevin/LSI/exposition/proof.html',
     modules: ['GaussianEntropyIdentity', 'UnconditionalTheorem'] },
-  { key: 'IPLA/LSI', label: 'ipla-lsi', search: 'UnconditionalTheorem.lean',
-    legacy: 'IPLA/LSI/exposition/proof.html',
-    modules: ['UnconditionalTheorem', 'Scaling'] },
   { key: 'ProximalLangevin', label: 'proximal', search: 'Moreau.lean',
     legacy: 'ProximalLangevin/exposition/proof.html',
     modules: ['Moreau', 'SplittingEndpoint'] },
@@ -322,35 +320,27 @@ async function diagramNavigation(page, item) {
   await goto(page, origin + '/' + item.file);
 }
 
-async function latexDownload(page, item, viewport, link, suffix) {
-  const href = await link.getAttribute('href');
-  check(href && href.endsWith('.tex'), 'The page offers a LaTeX source download');
-  expectedDownloadURLs.add(new URL(href, page.url()).href);
-  const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
-  check(download.suggestedFilename().endsWith('.tex'), 'LaTeX download has a TeX filename');
-  const destination = path.join(outputDir, 'downloads', viewport.label + '-' + item.label + suffix + '.tex');
-  await download.saveAs(destination);
-  check(await download.failure() === null, 'LaTeX download succeeds');
-  const source = await fsp.readFile(destination, 'utf8');
-  check(source.includes('\\documentclass') && source.includes('\\begin{document}') && source.includes('\\end{document}'),
-    'Downloaded LaTeX is a complete source document');
-  check(source.includes('\\[') || source.includes('\\('), 'Downloaded proof includes mathematical statements');
-  downloads.push(destination);
+async function checkProofLinks(page) {
+  const retired = await page.locator('a[href]').evaluateAll((links, preprint) => links
+    .map(link => new URL(link.getAttribute('href'), document.baseURI))
+    .filter(url => url.href !== preprint && /(?:\.tex|\/FullProof\.pdf)$/i.test(url.pathname))
+    .map(url => url.href), origin + '/' + PREPRINT_TEX);
+  check(retired.length === 0, 'No links to retired proof downloads', retired);
 }
 
-async function proofDownloads(page, item, viewport) {
-  const links = page.locator('a[download][href$=".tex"]');
-  const count = await links.count();
-  check(await page.locator('a[href*="FullProof.pdf"]').count() === 0,
-    'Proof links point to webpages or LaTeX source');
-  if (item.kind === 'home') check(await page.locator('a[download][href$="/FullProof.tex"]').count() === 1,
-    'The overview offers a full LaTeX proof');
-  if (item.kind === 'module') check(count > 0, 'The module offers a LaTeX proof export');
-  for (let index = 0; index < count; index++) {
-    const link = links.nth(index);
-    const suffix = count > 1 ? '-' + (index + 1) : '';
-    await latexDownload(page, item, viewport, link, suffix);
-  }
+async function preprintSource(page, viewport) {
+  const link = page.locator('.hero a[download][href="preprint/convex-ula.tex"]');
+  if (!check(await link.count() === 1, 'Project 11 offers one preprint source download')) return;
+  expectedDownloadURLs.add(origin + '/' + PREPRINT_TEX);
+  const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+  check(download.suggestedFilename() === 'convex-ula.tex', 'Preprint source has the correct filename');
+  const destination = path.join(outputDir, 'downloads', viewport.label + '-convex-ula.tex');
+  await download.saveAs(destination);
+  check(await download.failure() === null, 'Preprint source download succeeds');
+  const source = await fsp.readFile(destination);
+  check(source.equals(await fsp.readFile(path.join(ROOT, PREPRINT_TEX))),
+    'Downloaded preprint source matches the repository bytes exactly');
+  downloads.push(destination);
 }
 
 function checkBibtex(value, expectedTitle, description) {
@@ -462,6 +452,7 @@ async function legacyRedirect(page, library) {
 
 async function projectLinks(page, viewport) {
   await goto(page, origin + '/index.html');
+  await checkProofLinks(page);
   await bibliographyCitation(page, { kind: 'project', label: 'project-home' }, viewport);
   const destination = path.join(outputDir, 'project-home-' + page.viewportSize().width + '.png');
   await page.screenshot({ path: destination, fullPage: true, animations: 'disabled' });
@@ -515,6 +506,8 @@ async function projectLinks(page, viewport) {
     await page.locator('#mathematical-proof').count() === 1 &&
     await page.locator('.katex-display').count() > 0,
     'Convex ULA opens the theorem and the mathematical proof with offline formulas');
+  await checkProofLinks(page);
+  await preprintSource(page, viewport);
   const convexTheorem = page.locator('#lean-first-order');
   check(await page.locator('a[href="preprint/convex-ula.pdf"]').count() === 1,
     'Project 11 retains its preprint PDF');
@@ -524,7 +517,7 @@ async function projectLinks(page, viewport) {
   await noPageOverflow(page);
   await page.locator('.breadcrumb a').first().click();
   await page.waitForURL(url => url.pathname === '/index.html');
-  for (const library of LIBRARIES.filter(library => library.key !== 'IPLA/LSI')) {
+  for (const library of LIBRARIES) {
     const relative = library.key + '/exposition/index.html';
     await page.locator('.landing-card a[href="' + relative + '"]').click();
     await page.waitForURL(url => url.pathname === '/' + relative);
@@ -566,7 +559,7 @@ async function projectLinks(page, viewport) {
     await goto(page, origin + '/' + key + '/exposition/index.html');
     check(await page.locator('#mathematical-proof .proof-step .lean-logic').count() > 0, key + ' has a sequential argument with Lean correspondence');
     check(await page.locator('#verification .commands').count() > 0, key + ' offers runnable verification');
-    await proofDownloads(page, {kind: 'home', label: key}, viewport);
+    await checkProofLinks(page);
     const targets = await page.locator('#proof-roadmap a.box').evaluateAll(nodes => [...new Set(nodes.map(node => node.href))]);
     check(targets.length > 0, key + ' has navigable roadmap boxes');
     for (const target of targets) {
@@ -584,7 +577,7 @@ async function projectLinks(page, viewport) {
 }
 
 async function main() {
-  const required = ['index.html', 'docs/assets/site.css', 'docs/assets/site.js', 'docs/full_proofs.json',
+  const required = [PREPRINT_TEX, 'index.html', 'docs/assets/site.css', 'docs/assets/site.js', 'docs/full_proofs.json',
     'docs/bib/project.bib', ...LIBRARIES.map(library => 'docs/bib/' + library.key + '.bib'),
     ...CASES.map(item => item.file), ...LIBRARIES.map(library => library.legacy).filter(Boolean)];
   for (const file of required) {
@@ -618,7 +611,7 @@ async function main() {
         }
         await bibliographyCitation(page, item, viewport);
         await screenshot(page, item, viewport);
-        await proofDownloads(page, item, viewport);
+        await checkProofLinks(page);
       });
     }
     for (const library of LIBRARIES.filter(library => library.legacy)) {
@@ -670,7 +663,7 @@ async function main() {
       console.log('Screenshots and detailed report: ' + outputDir);
     }
     console.log(JSON.stringify({ result: report.browserQA, checkedCases: checked.length,
-      screenshots: screenshots.length, latexDownloads: downloads.filter(file => file.endsWith('.tex')).length,
+      screenshots: screenshots.length, preprintDownloads: downloads.filter(file => file.endsWith('.tex')).length,
       bibtexDownloads: downloads.filter(file => file.endsWith('.bib')).length, failures: failures.length }, null, 2));
     process.exitCode = failures.length ? 1 : 0;
   }

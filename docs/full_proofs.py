@@ -1,8 +1,7 @@
-"""Consolidated mathematical proof volumes for the homepage developments.
+"""Assign each proof to a web report and number its sections.
 
-The theorem statements and proof prose remain authored inputs. Each supporting proof belongs to one report. Later reports cite its precise
-section instead of reproducing earlier reports. The source dependency closure
-is retained in the inventory for reproducibility.
+Cross-project citations point to the exact proof step. The inventory records
+the source dependencies and content hashes of each report.
 """
 from __future__ import annotations
 
@@ -139,7 +138,6 @@ def _volume_plans(configurations, notes, sources):
         plans[library] = {
             "title": config["title"], "revision": revision,
             "report_number": REPORTS[library]["number"],
-            "latex": f"docs/latex/{library}/FullProof.tex",
             "page": overview_page(library),
             "configurations": [library], "roots": roots[library],
             "modules": owned, "module_details": details, "results": results,
@@ -154,7 +152,8 @@ def full_proof_inventory(configurations, notes, sources):
     return _volume_plans(configurations, notes, sources)
 
 
-def _preamble(title, heading, report=None):
+def _preamble(title, heading):
+    """Preamble for the optional local formula check in validate_notes."""
     from lean_latex import PREAMBLE as LEAN_PREAMBLE
     return "\n".join([
         r"\documentclass[11pt,a4paper]{report}",
@@ -178,16 +177,11 @@ def _preamble(title, heading, report=None):
         r"\raggedbottom",
         r"\title{" + heading(title) + r"\\[0.6em]\large Mathematical proofs}",
         r"\author{LangevinLean Project}",
-        (r"\date{Draft report " + report['report_number'] + r"\\[0.4em]\small Content revision "
-         + report['revision'] + "}" if report else r"\date{}"),
+        r"\date{}",
         r"\begin{document}",
         r"\pagenumbering{roman}",
         r"\maketitle",
     ]) + "\n"
-
-
-def _module_label(path):
-    return "proof-module-" + re.sub(r"[^A-Za-z0-9-]", "-", path)
 
 
 class _MathematicalProse(HTMLParser):
@@ -255,195 +249,3 @@ def mathematical_prose(value):
 def paper_prose(value):
     from build_site import latex_prose
     return latex_prose(mathematical_prose(value))
-
-
-def paper_references(library):
-    """Bibliographic information, without the website's implementation audit."""
-    from build_site import tex_escape
-    from references import DEVELOPMENTS, PAPERS
-    parts = [r'\section*{Literature and scope}' + '\n']
-    if library in ('IPLA', 'IPLA/LSI', 'ProximalLangevin', 'KineticLangevin'):
-        scope = {
-            'IPLA': 'The result allows different parameter and latent dimensions. '
-                    'That extension is unpublished. The entropy extension is presented in a separate report.',
-            'IPLA/LSI': 'The particle entropy argument presented here is unpublished; '
-                        'the cited works provide its sampling and functional-inequality background.',
-            'ProximalLangevin': 'The algorithms are from the cited paper. The corrected bounds '
-                               'and proofs here are unpublished. They establish the results stated '
-                               'below; some rates and constants printed in the paper are not proved here.',
-            'KineticLangevin': 'The exposition follows the cited kinetic-sampling paper, with '
-                              'corrections to the continuous prefactor and the second-order comparison. '
-                              'The exact fourth Gaussian moment is retained. Continuous solutions '
-                              'are continuous in mean square on finite time intervals.',
-        }[library]
-        parts.append(tex_escape(scope) + '\n\n')
-    parts.append(r'\begin{enumerate}' + '\n')
-    for identifier in DEVELOPMENTS[library]['papers']:
-        paper = PAPERS[identifier]
-        parts.append(r'\item ' + tex_escape(paper['authors']) + ' (' + paper['year'] + '). '
-                     + r'\emph{' + tex_escape(paper['title']) + '}. '
-                     + tex_escape(paper['venue']) + '. '
-                     + r'\url{' + paper['url'] + '}.\n')
-    parts.append(r'\end{enumerate}' + '\n')
-    return ''.join(parts)
-
-
-def check_commands(library):
-    """The commands that check a report's Lean proofs, typeset as code."""
-    from lean_latex import code_block
-    return code_block(['lake exe cache get', 'lake build ' + library.split('/')[0],
-                       'lake env lean ' + library + '/Check.lean'])
-
-
-def about_document(library, has_argument):
-    """How to read a report and how to check its formal proofs."""
-    argument = ('Chapter 2 proves them, following the argument from the hypotheses to the '
-                'conclusion in order. ' if has_argument else
-                'Chapter 2 describes how the supporting results combine. ')
-    return (r"\chapter*{About this document}" + "\n"
-            + r"\addcontentsline{toc}{chapter}{About this document}" + "\n"
-            + "Chapter 1 states the assumptions and the main results. " + argument
-            + "Chapter 3 proves the supporting lemmas, each before its first use. "
-            "The proofs are written for readers with an undergraduate background in "
-            "analysis, linear algebra and probability; definitions are recalled where "
-            "they are first used, and each inequality is justified.\n\n"
-            + r"\section*{Mathematics and its Lean formalization}" + "\n"
-            "Every result is followed by a grey box headed \\emph{Lean}. The box reproduces "
-            "the exact statement of the corresponding Lean declaration, read from the "
-            "source file and line range named in the box, and then explains how the Lean "
-            "proof follows the mathematical argument: which hypothesis encodes which "
-            "assumption, and which formal step carries out which step of the proof. The "
-            "mathematics can be read without the boxes; the boxes connect each claim to "
-            "the statement that Lean has checked.\n\n"
-            + r"\section*{Checking the proofs}" + "\n"
-            "The results are verified by Lean 4 with the Mathlib library, at the versions "
-            "pinned in the repository \\url{https://github.com/odakyildiz/LangevinLean}. "
-            "After installing the Lean toolchain manager elan and cloning the repository, "
-            "run from its root:\n" + check_commands(library)
-            + "The second command checks every proof in the library. The third prints the "
-            "axioms on which the main theorems depend; they are only the standard axioms "
-            "of propositional extensionality, choice and quotient soundness.\n\n"
-            "Prepared by the LangevinLean Project with AI assistance, these notes form "
-            "part of an ongoing effort to formalize Langevin algorithms comprehensively. "
-            "This is draft work and may contain mistakes.\n\n")
-
-
-def full_proof_documents(configurations, notes, sources, catalog=None, parsed=None):
-    """Build one mathematical proof document for each homepage entry."""
-    from build_site import latex_heading, tex_escape, latex_prose, E, latex_step_box
-
-    from report_links import ReportCatalog, step_label
-    from paper_sources import result_metadata, source_metadata, source_citation, proof_status
-    if parsed is None:
-        from build_site import declarations
-        parsed = {path: declarations(text) for path, text in sources.items()
-                  if path != 'IPLA/Standalone.lean'}
-    if catalog is None:
-        catalog = ReportCatalog(_volume_plans(configurations, notes, sources), notes, sources, parsed)
-    outputs = {}
-    for library, plan in catalog.plans.items():
-        prose = lambda value: catalog.latex_prose(value, current=library)
-        config = configurations[library]
-        document = [_preamble(plan["title"], latex_heading, plan)]
-        document.append(about_document(library, bool(config.get('proof'))))
-        if config.get('include_report_assumptions'):
-            document.append(r"\section*{Scope of the checked statements}" + "\n")
-            document.append(prose('<p><strong>' + E(config['top_notice']) + '</strong></p>'))
-            document.append(prose('<p>' + source_metadata()[library]['scope'] + '</p>'))
-        document += [
-            paper_references(library),
-            _earlier_report_notice(plan, catalog),
-            r"\tableofcontents" + "\n" + r"\clearpage" + "\n",
-            r"\pagenumbering{arabic}" + "\n",
-        ]
-        for key in plan["configurations"]:
-            config = configurations[key]
-            extension = key != library
-            if extension:
-                document.append(r"\chapter{Unpublished entropy extension}" + "\n")
-                document.append(paper_references(key))
-            else:
-                document.append(r"\chapter{Assumptions and main results}" + "\n")
-            if config.get('include_report_assumptions'):
-                metadata = source_metadata()[key]
-                document.append(r"\section*{Assumptions and notation from the source}" + "\n")
-                for assumption in metadata['assumptions']:
-                    heading = assumption['label'] + ' — ' + assumption.get('title', '')
-                    document.append(r"\subsection*{" + latex_heading(heading) + "}\n")
-                    document.append(prose(source_citation(
-                        assumption.get('paper', metadata['paper']),
-                        assumption.get('location', assumption['label']), assumption.get('url'))))
-                    document.append(prose(assumption['body']))
-                if metadata.get('extras'):
-                    document.append(r"\section*{Extra assumptions retained in the checked statements}" + "\n")
-                    document.append(prose('<p>The following additional hypotheses are retained '
-                        'in these statements.</p>'))
-                    for assumption in metadata['extras']:
-                        heading = assumption['label'] + ' — ' + assumption.get('title', '')
-                        document.append(r"\subsection*{" + latex_heading(heading) + "}\n")
-                        document.append(prose(assumption['body']))
-            for result in config["results"]:
-                correspondence = result_metadata(key, result['name'])
-                label = (correspondence['label'] if correspondence['status'] in {'proved', 'corrected', 'conditional'}
-                         else proof_status(correspondence))
-                document.append(r"\section{" + latex_heading(label + ' — ' + result["title"]) + "}\n")
-                if correspondence['status'] in {'proved', 'corrected', 'conditional'}:
-                    document.append(prose(source_citation(correspondence.get('paper', source_metadata()[key]['paper']),
-                                                         correspondence.get('location', label), correspondence.get('url'))))
-                document.append(prose('<p><strong>' + proof_status(correspondence) + '.</strong></p>'))
-                document.append(prose(result["body"]))
-                document.append(latex_step_box(result["file"], {
-                    "references": [(result["file"], result["name"])],
-                    "lean": result.get("lean", "")}, sources, parsed))
-                document.append("\n" + r"{\small\color{gray}Supporting proof: "
-                                + r"Section~\ref{" + _module_label(result["file"]) + r"}.\par}" + "\n")
-            if config.get("proof"):
-                document.append((r"\section{Mathematical argument}" if extension
-                                 else r"\chapter{Mathematical argument}") + "\n")
-                for part in config["proof"]:
-                    level = "subsection" if extension else "section"
-                    document.append("\\" + level + "{" + latex_heading(part["title"]) + "}\n")
-                    document.append(prose(part["body"]))
-                    document.append(latex_step_box(library, {
-                        "references": [(reference["file"], reference["name"])
-                                       for reference in part.get("references", [])],
-                        "lean": part.get("lean") or part.get("note", "")}, sources, parsed))
-            elif config.get("diagram"):
-                document.append((r"\section{Proof organization}" if extension
-                                 else r"\chapter{Proof organization}") + "\n")
-                document.append("The supporting proofs below establish the following steps.\n"
-                                + r"\begin{enumerate}" + "\n")
-                for node in sorted(config["diagram"], key=lambda node: (node["row"], node["col"])):
-                    document.append(r"\item \textbf{" + latex_prose(E(node["title"])).strip() + "}. "
-                                    + prose(node["detail"]) + r" See Section~\ref{"
-                                    + _module_label(node["file"]) + "}.\n")
-                document.append(r"\end{enumerate}" + "\n")
-        document += [r"\chapter{Supporting proofs}" + "\n",
-                     "The following sections give the definitions and prove the lemmas "
-                     "used in the convergence arguments.\n\n"]
-        for path in plan["modules"]:
-            note = notes[path]
-            document.append(r"\section{" + latex_heading(note["title"]) + "}\n")
-            document.append(r"\label{" + _module_label(path) + "}\n")
-            document.append(prose(note["summary"]))
-            document.append(catalog.tex_dependencies(path, current=library))
-            for index, step in enumerate(note["steps"], 1):
-                document.append(r"\subsection{" + latex_heading(step["title"]) + "}\n")
-                document.append(r"\label{" + step_label(path, index) + "}\n")
-                document.append(prose(step["body"]))
-                document.append(latex_step_box(path, step, sources, parsed))
-                document.append(catalog.tex_dependencies(path, index=index, current=library))
-        document.append(catalog.bibliography(''.join(document)))
-        document.append("\n" + r"\end{document}" + "\n")
-        outputs[plan["latex"]] = "".join(document)
-    return outputs
-
-
-def _earlier_report_notice(plan, catalog):
-    """Name the earlier reports once; use-site citations carry exact sections."""
-    if not plan['earlier_reports']:
-        return ''
-    keys = ','.join(REPORTS[library]['key'] for library in plan['earlier_reports'])
-    return ('Results from the earlier reports '
-            + r'\cite{' + keys + '} '
-            + 'are used below. Each application cites the section containing the required result.\n\n')

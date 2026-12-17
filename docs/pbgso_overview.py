@@ -10,8 +10,8 @@ from math_notation import render_prose_math
 E = html.escape
 
 
-def overview_document(sources, parsed, math, record=None):
-    """Render the PBGSO landing page and collect its statements for the LaTeX export."""
+def overview_document(sources, parsed, math):
+    """Render the PBGSO landing page."""
     from build_site import anchor, relative, shell, code, commands, proof_diagram, lean_logic
     from build_pbgso import OVERVIEW, CATALOG, proof_page, exact_header, context_text, load_notes, step_anchor, statement_code
     from references import reference_notice
@@ -115,10 +115,6 @@ def overview_document(sources, parsed, math, record=None):
             title = source_label + (' — ' + item['title'] if item.get('title') else '')
             citation = source_citation('pbgso', source_label)
         content = citation + content
-        if record is not None:
-            record.append(dict(id=identifier, title=title, content=content,
-                               refs=[(ref[0], ref[1]) for ref in refs],
-                               kind='assumption' if assumption else 'theorem' if (source or new) else 'setting'))
         attrs = (f' data-source-result="{source}"' if source else '')
         attrs += (f' data-new-theory="{new}"' if new else '')
         attrs += (f' data-assumption-id="{assumption}"' if assumption else '')
@@ -153,8 +149,6 @@ def overview_document(sources, parsed, math, record=None):
             '<p class="subtitle">The paper’s notation and assumptions, four main proved theorems, '
             'and two new time-uniform discretisation bounds, each beside its Lean formalization.</p>'
             + reference_notice('PBGSO') + '</header>'
-            '<p class="proof-download"><a href="' + relative('docs/latex/PBGSO/FullProof.tex', page)
-            + '" download>Download full proof (LaTeX)</a></p>'
             '<nav class="jump-nav" aria-label="PBGSO contents"><a href="#paper-correspondence">Paper correspondence</a>'
             '<a href="#assumptions">Paper assumptions</a><a href="#extra-assumptions">Extra assumptions</a>'
             '<a href="#paper-theorems">Paper theorems</a><a href="#new-theory">New bounds</a>'

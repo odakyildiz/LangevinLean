@@ -14,13 +14,13 @@ const {pathToFileURL} = require('node:url');
 const {chromium, webkit} = require('playwright');
 const ROOT = path.resolve(process.env.THEME_QA_ROOT || path.join(__dirname, '..'));
 const VIEWPORTS = [320, 375, 768, 1024, 1440];
-const HOMES = ['UnadjustedLangevin', 'IPLA', 'UnadjustedLangevin/LSI', 'IPLA/LSI',
+const HOMES = ['UnadjustedLangevin', 'IPLA', 'UnadjustedLangevin/LSI',
   'ProximalLangevin', 'KineticLangevin', 'KIPLMC', 'PBGSO', 'LatentDiffusion', 'AverageLMC', 'WassersteinMixing'].map(key => key + '/exposition/index.html');
 const ARCHIVES = ['UnadjustedLangevin/exposition/dist/index.html', 'IPLA/exposition/proof.html',
-  'UnadjustedLangevin/LSI/exposition/proof.html', 'IPLA/LSI/exposition/proof.html',
+  'UnadjustedLangevin/LSI/exposition/proof.html',
   'ProximalLangevin/exposition/proof.html'];
 const MODULES = ['UnadjustedLangevin/CanonicalULA', 'IPLA/StrongLogConcavity',
-  'UnadjustedLangevin/LSI/UnconditionalTheorem', 'IPLA/LSI/UnconditionalTheorem',
+  'UnadjustedLangevin/LSI/UnconditionalTheorem', 'UnadjustedLangevin/Convex/ColdTheorem',
   'ProximalLangevin/SplittingEndpoint', 'KineticLangevin/PotentialContraction',
   'KIPLMC/Exponential'].map(name => 'docs/modules/' + name + '.html');
 const THEME = '[data-theme-control]';

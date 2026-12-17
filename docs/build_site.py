@@ -19,7 +19,7 @@ from html.parser import HTMLParser
 from references import REFERENCE_CSS, reference_notice
 from theme import asset_href, theme_head, theme_control
 from math_notation import authored_strings, plain_math_text, render_prose_math
-from lean_latex import (FALLBACK as LEAN_FALLBACK, PREAMBLE as LEAN_PREAMBLE,
+from lean_latex import (FALLBACK as LEAN_FALLBACK,
                         refine_declaration_headers, header_lines as source_header_lines)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,10 +42,6 @@ def relative(target, page):
 
 def module_page(path):
     return "docs/modules/" + path.removesuffix(".lean") + ".html"
-
-
-def latex_path(path):
-    return "docs/latex/" + path.removesuffix(".lean") + ".tex"
 
 
 def anchor(name):
@@ -198,8 +194,6 @@ def resolve_prose(text, path, page):
         if href.startswith("#"):
             if path.startswith("UnadjustedLangevin/LSI/"):
                 legacy = "UnadjustedLangevin/LSI/exposition/proof.html"
-            elif path.startswith("IPLA/LSI/"):
-                legacy = "IPLA/LSI/exposition/proof.html"
             elif path.startswith("ProximalLangevin/"):
                 legacy = "ProximalLangevin/exposition/proof.html"
             else:
@@ -296,7 +290,6 @@ def module_document(path, note, sources, parsed, math, catalog=None):
             '<div class="eyebrow">Module proof · Mathematics alongside Lean</div>'
             f'<h1>{E(note["title"])}</h1>' + notice + summary +
             f'<p class="small"><a href="{relative(path,page)}">Open Lean source</a> · '
-            f'<a href="{relative(latex_path(path),page)}" download>Download LaTeX proof</a> · '
             '<a href="#verification">Verify this module</a></p></header>')
     body += '<nav class="jump-nav" aria-label="Module contents"><a href="#proof">Mathematical proof + Lean</a><a href="#dependencies">Proof dependencies</a><a href="#complete-source">Complete source</a></nav>'
     if catalog:
@@ -482,10 +475,6 @@ def tex_escape(text, *, breakable=False):
     return ''.join(result)
 
 
-def latex_code(text):
-    return r'\texttt{' + tex_escape(text, breakable=True) + '}'
-
-
 def latex_heading(text):
     # Headings use the same authored math as prose; bookmarks use readable text.
     plain = {'\\':r'\textbackslash{}','_':r'\_','%':r'\%','&':r'\&',
@@ -518,62 +507,6 @@ def latex_prose(value):
     return re.sub(r'[ \t]+(?=\n)', '', result)
 
 
-def latex_declarations(names):
-    return ('\n\n' + r'{\raggedright\noindent Lean declarations: '
-            + ', '.join(latex_code(name) for name in names) + r'.\par}' + '\n')
-
-
-def latex_step_box(path, step, sources, parsed):
-    """Exact Lean statements of a step and how the Lean proof follows it."""
-    from lean_latex import step_box
-    references = step.get('references') or [(path, name) for name in step.get('declarations', [])]
-    return step_box(references, step.get('lean', ''), sources, parsed, latex_prose)
-
-
-def latex_document(path, note, notes, catalog=None, sources=None, parsed=None):
-    from full_proofs import paper_prose
-    if catalog:
-        paper_prose = catalog.latex_prose
-    if sources is None or parsed is None:
-        sources, parsed, _ = load()
-    result = (r'\documentclass[11pt,a4paper]{article}' + '\n'
-              + r'\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}' + '\n'
-              + r'\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]' + '\n'
-              + r'\usepackage{xcolor}' + '\n' + LEAN_PREAMBLE
-              + r'\usepackage[margin=25mm]{geometry}' + '\n'
-              + r'\usepackage[unicode,hidelinks]{hyperref}' + '\n'
-              + r'\hypersetup{pdfauthor={LangevinLean Project}}' + '\n'
-              + r'\setlength{\emergencystretch}{3em}' + '\n'
-              + r'\setlength{\parskip}{0.4em}' + '\n'
-              + r'\setlength{\parindent}{0pt}' + '\n'
-              + r'\allowdisplaybreaks[2]' + '\n' + r'\raggedbottom' + '\n'
-              + r'\title{' + latex_heading(note['title']) + '}\n'
-              + r'\author{LangevinLean Project}' + '\n'
-              + r'\date{}' + '\n' + r'\begin{document}\maketitle' + '\n'
-              + 'Draft mathematical exposition; these notes may contain mistakes.\n'
-              + paper_prose(note['summary']))
-    if catalog:
-        result += catalog.tex_dependencies(path)
-    for index, step in enumerate(note['steps'], 1):
-        result += '\n\\section{' + latex_heading(step['title']) + '}\n' + paper_prose(step['body'])
-        result += latex_step_box(path, step, sources, parsed)
-        if catalog:
-            result += catalog.tex_dependencies(path, index=index)
-    if path == 'IPLA/Standalone.lean':
-        included = re.findall(r'## Included source: ([\w/.]+\.lean)', (ROOT/path).read_text())
-        result += '\n\\section*{Complete supporting proofs}\nThe following sections supply the supporting mathematical statements and proofs in dependency order.\n'
-        for dependency in included:
-            section = notes[dependency]
-            result += '\n\\section{' + latex_heading(section['title']) + '}\n'
-            result += paper_prose(section['summary'])
-            for step in section['steps']:
-                result += '\n\\subsection{' + latex_heading(step['title']) + '}\n' + paper_prose(step['body'])
-                result += latex_step_box(dependency, step, sources, parsed)
-    if catalog:
-        result += catalog.bibliography(result)
-    return result + '\n\\end{document}\n'
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check',action='store_true',help='Fail if any generated file is stale; do not write')
@@ -599,31 +532,16 @@ def main():
     for path,note in notes.items():
         page, text = module_document(path,note,sources,parsed,math,catalog)
         outputs[page] = text
-        outputs[latex_path(path)] = latex_document(path,note,notes,catalog,sources,parsed)
     for lib,config in CONFIG.items():
         page = lib + '/exposition/index.html'
         outputs[page] = home_document(lib,config,notes,sources,parsed,math,catalog)
-        if config.get('proof'):
-            overview = {'title':config['title'], 'summary':config['status'],
-                        'steps':[{'title':part['title'], 'body':part['body'],
-                                  'lean':part.get('lean', ''),
-                                  'declarations':[reference['name'] for reference in part.get('references',[])],
-                                  'references':[(reference['file'], reference['name']) for reference in part.get('references',[])]}
-                                 for part in config['proof']]}
-            first = config['results'][0]
-            overview['steps'].insert(0,{'title':'Theorem', 'body':first['body'], 'declarations':[first['name']],
-                                        'references':[(first['file'], first['name'])]})
-            outputs['docs/latex/'+lib+'/Overview.tex'] = latex_document(lib+'/Overview.lean',overview,notes,catalog,sources,parsed)
     outputs['index.html'] = project_document(notes,catalog)
     outputs[CONVEX_ULA_PAGE] = convex_ula_document(sources, parsed)
     from build_pbgso import outputs as pbgso_outputs, authoring_inputs as pbgso_inputs
     outputs.update(pbgso_outputs())
     from build_latent_diffusion import outputs as latent_outputs, authoring_inputs as latent_inputs
     outputs.update(latent_outputs())
-    from full_proofs import full_proof_documents, full_proof_inventory
-    outputs.update(full_proof_documents(CONFIG, notes, sources, catalog, parsed))
     import separate_reports
-    outputs.update(separate_reports.outputs())
     outputs.update(bib_outputs({**catalog.plans, **separate_reports.plans()}))
     outputs['docs/full_proofs.json'] = json.dumps(
         catalog.plans, indent=2, ensure_ascii=False) + '\n'
@@ -647,7 +565,7 @@ def main():
     manifest = {'format':1,'modules':{},'inputs':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in inputs}}
     for path,note in notes.items():
         manifest['modules'][path] = {'source_sha256':hashlib.sha256(sources[path].encode()).hexdigest(),
-            'page':module_page(path),'latex':latex_path(path),'declarations':list(parsed.get(path,{})),
+            'page':module_page(path),'declarations':list(parsed.get(path,{})),
             'proof_steps':len(note['steps']),'generated_bundle':path=='IPLA/Standalone.lean'}
     manifest['outputs'] = {p:hashlib.sha256(text.encode()).hexdigest() for p,text in outputs.items()}
     outputs['docs/coverage.json'] = json.dumps(manifest,indent=2,ensure_ascii=False)+'\n'
@@ -659,7 +577,7 @@ def main():
         else:
             target.parent.mkdir(parents=True,exist_ok=True); target.write_text(text)
     if stale: raise SystemExit('Stale generated pages:\n'+'\n'.join(stale))
-    print(f'{"Checked" if args.check else "Built"} {len(notes)} module proof pages and LaTeX files, '
+    print(f'{"Checked" if args.check else "Built"} {len(notes)} module proof pages, '
           f'{sum(len(d) for d in parsed.values())} declarations, and {len(CONFIG)} method overviews.')
 
 

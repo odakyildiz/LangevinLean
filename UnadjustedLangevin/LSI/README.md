@@ -3,8 +3,7 @@
 The [theorem overview](exposition/index.html) presents the standalone result,
 its proof diagram, mathematical proof and Lean statement. The
 [source-by-source proof](exposition/proof.html) pairs every LSI declaration with
-detailed mathematics and exact Lean. Both pages work offline; the overview also
-provides a LaTeX download.
+detailed mathematics and exact Lean. Both pages work offline.
 
 The final theorem is `ULA.LSI.ula_kl_bound` in
 [UnconditionalTheorem.lean](UnconditionalTheorem.lean). For a normalized Gibbs
@@ -98,11 +97,11 @@ From the repository root:
 
 ```sh
 lake exe cache get
-lake build UnadjustedLangevin IPLA +UnadjustedLangevin.LSI.Check
+lake build UnadjustedLangevin +UnadjustedLangevin.LSI.Check
 lake env lean UnadjustedLangevin/LSI/Check.lean
 ./scripts/check-local.sh
 ```
 
-The [exposition build guide](exposition/README.md) describes the offline HTML,
-LaTeX and exact-source checks. GitHub workflows are not used. Publishing is a
+The [exposition build guide](exposition/README.md) describes the offline HTML
+and exact-source checks. GitHub workflows are not used. Publishing is a
 separate manual step.

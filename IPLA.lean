@@ -20,7 +20,3 @@ import IPLA.PrekopaTensorization
 import IPLA.StrongLogConcavity
 import IPLA.Concentration
 import IPLA.Degenerate
-import IPLA.LSI.Theorem
-import IPLA.LSI.Marginal
-import IPLA.LSI.Corollaries
-import IPLA.LSI.UnconditionalTheorem

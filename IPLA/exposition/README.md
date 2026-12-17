@@ -9,10 +9,9 @@ assumptions.
 
 The [main exposition page](index.html) has the standalone mathematical and Lean
 statements, verification commands, a clickable proof diagram, and a searchable
-directory of every module, including the LSI subfiles. Each box opens an HTML
-page with the mathematical proof beside complete Lean declarations and a
-downloadable LaTeX exposition. The authored proofs are in `module_notes.json`;
-regenerate with `python3 docs/build_site.py` and check with
+directory of IPLA modules. Each box opens an HTML page with the mathematical
+proof beside the complete Lean declarations. The authored proofs are in
+`module_notes.json`. Regenerate with `python3 docs/build_site.py` and check with
 `python3 docs/verify_site.py` from the repository root.
 The [extended correspondence and assumption audit](proof.html) retains the
 offline Lean source viewer and the source library for the final theorem.

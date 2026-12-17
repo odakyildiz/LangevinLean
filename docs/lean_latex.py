@@ -1,9 +1,7 @@
-"""Typeset exact Lean statements and Lean-correspondence boxes in the LaTeX exports.
+"""Extract Lean statements for the website and typeset local validation samples.
 
-The mathematical prose of a report stays ordinary mathematics. Each proof step
-is followed by a clearly separated box containing the exact Lean statement(s)
-of that step, read from the source at build time, and the authored account of
-how the formal proof follows the mathematical argument.
+The HTML generator uses exact source headers. The optional XeLaTeX check in
+validate_notes.py pairs each statement with the authored explanation.
 
 DejaVu Sans Mono covers almost every character used in the Lean sources. The
 few it lacks are set in STIX Two Math, so no glyph is silently dropped.

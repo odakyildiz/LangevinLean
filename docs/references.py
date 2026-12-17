@@ -129,11 +129,6 @@ DEVELOPMENTS = {
         papers=["statfem-ipla", "dalalyan-karagulyan"],
         scope="Source: Theorem 1, equation (34), and Appendix B of arXiv:2409.07101v2 (27 May 2025), using the ULA estimate of Dalalyan and Karagulyan. The independent parameter- and latent-dimension extension and its proof presented here are unpublished; equal dimensions recover the paper’s displayed bound. The assumption audit explains the joint-potential smoothness condition.",
         card="Source: Theorem 1, equation (34), and Appendix B of arXiv:2409.07101v2. The independent-dimension extension and its proof presented here are unpublished."),
-    "IPLA/LSI": dict(
-        label="Unpublished proof", status="unpublished",
-        papers=["vempala-wibisono", "statfem-ipla"],
-        scope="The IPLA LSI proof presented here is unpublished. It applies the ULA entropy theorem to the joint particle Gibbs measure, proves the joint entropy estimate and its normalization by particle number, and bounds the parameter-marginal entropy by data processing. The papers below provide the ULA and IPLA results used in the argument.",
-        card="The IPLA LSI proof presented here is unpublished. The cited papers provide the ULA entropy theorem and IPLA background."),
     "ProximalLangevin": dict(
         label="Published source; unpublished corrected proofs", status="corrected",
         papers=["proximal-ipla"],

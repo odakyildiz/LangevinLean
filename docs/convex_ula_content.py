@@ -25,6 +25,7 @@ OVERVIEW = r"""
   For a Gaussian and a Huber target with linear tails, the <a href="#unit-gaussian">exact count</a>
   at \(\varepsilon=0.01\) from zero is 150.</p>
   <p class="small">Preprint by Omer Deniz Akyildiz · <a href="preprint/convex-ula.pdf">PDF</a>
+  · <a href="preprint/convex-ula.tex" download>LaTeX source</a>
   · <a href="preprint/convex-ula.pdf#nameddest=subsection.1.1">Main result (§1.1)</a></p>
 </header>
 <nav class="jump-nav" aria-label="On this page">
