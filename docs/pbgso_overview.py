@@ -11,7 +11,7 @@ E = html.escape
 
 
 def overview_document(sources, parsed, math, record=None):
-    """The PBGSO landing page; ``record`` collects each statement for the PDF report."""
+    """Render the PBGSO landing page and collect its statements for the LaTeX export."""
     from build_site import anchor, relative, shell, code, commands, proof_diagram, lean_logic
     from build_pbgso import OVERVIEW, CATALOG, proof_page, exact_header, context_text, load_notes, step_anchor, statement_code
     from references import reference_notice
@@ -153,8 +153,8 @@ def overview_document(sources, parsed, math, record=None):
             '<p class="subtitle">The paper’s notation and assumptions, four main proved theorems, '
             'and two new time-uniform discretisation bounds, each beside its Lean formalization.</p>'
             + reference_notice('PBGSO') + '</header>'
-            '<p class="proof-download"><a href="' + relative('docs/pdf/PBGSO/FullProof.pdf', page) + '" download>Download full proof (PDF)</a> · '
-            '<a href="' + relative('docs/latex/PBGSO/FullProof.tex', page) + '" download>Download full proof (LaTeX)</a></p>'
+            '<p class="proof-download"><a href="' + relative('docs/latex/PBGSO/FullProof.tex', page)
+            + '" download>Download full proof (LaTeX)</a></p>'
             '<nav class="jump-nav" aria-label="PBGSO contents"><a href="#paper-correspondence">Paper correspondence</a>'
             '<a href="#assumptions">Paper assumptions</a><a href="#extra-assumptions">Extra assumptions</a>'
             '<a href="#paper-theorems">Paper theorems</a><a href="#new-theory">New bounds</a>'

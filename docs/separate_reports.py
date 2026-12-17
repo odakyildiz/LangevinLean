@@ -172,8 +172,9 @@ def outputs():
 
 def plans():
     """Report identities for the bibliography files."""
+    from report_citations import overview_page
     return {library: {'title': title, 'revision': report_revision(library),
-                      'latex': f'docs/latex/{library}/FullProof.tex', 'pdf': f'docs/pdf/{library}/FullProof.pdf'}
+                      'latex': f'docs/latex/{library}/FullProof.tex', 'page': overview_page(library)}
             for library, title in TITLES.items()}
 
 

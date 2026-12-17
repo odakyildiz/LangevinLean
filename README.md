@@ -15,7 +15,10 @@ ULA under LSI, strongly convex IPLA, proximal algorithms, kinetic Langevin,
 KIPLMC, PBGSO, latent diffusion, average-smoothness LMC, Wasserstein mixing,
 or convex ULA. The contribution overviews pair mathematical results with Lean,
 verification commands, and proof diagrams linking to detailed HTML proof pages.
-They have module pages and downloadable LaTeX expositions. PBGSO's main page
+Cross-project citations open the relevant proof step with its mathematics and
+Lean code side by side. Each project offers LaTeX sources. Project 11 also has
+a [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf).
+PBGSO's main page
 pairs its four main paper theorems and final discretisation bounds New A and
 New B with exact Lean statements. A1–A5, Extra A1–Extra A5 and the numerical initialization conditions are
 stated separately using the paper’s notation. The page expands all numerical
@@ -310,8 +313,8 @@ prepared in a new directory outside the checkout:
 python3 scripts/prepare-publication.py /tmp/langevin-publication-review
 ```
 
-This exports committed files with `papers/` excluded. It never changes a branch
-or publishes a site. Publication retains the documented initialization, dimension,
+The export omits `papers/` and links manuscript sources to the corresponding
+GitHub commit. It leaves both branches untouched. Publication retains the documented initialization, dimension,
 continuous-model, and full-paper coverage qualifications.
 
 ## Regenerate and verify documentation

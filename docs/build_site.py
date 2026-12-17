@@ -301,7 +301,9 @@ def module_document(path, note, sources, parsed, math, catalog=None):
     body += '<nav class="jump-nav" aria-label="Module contents"><a href="#proof">Mathematical proof + Lean</a><a href="#dependencies">Proof dependencies</a><a href="#complete-source">Complete source</a></nav>'
     if catalog:
         body += catalog.html_dependencies(path, page=page)
-    body += toolbar() + '<section id="proof" class="section"><h2>Statement and proof</h2>'
+    location = catalog.locations.get(path) if catalog else None
+    number = f'<span class="step-number">{location["section"]}</span>' if location else ''
+    body += toolbar() + f'<section id="proof" class="section"><h2>{number}Statement and proof</h2>'
     if not note['steps']:
         body += '<p>This module assembles or audits the proved declarations in the linked dependency pages below.</p>'
     if path == "IPLA/Standalone.lean":
@@ -313,7 +315,8 @@ def module_document(path, note, sources, parsed, math, catalog=None):
                              name=n, identifier=anchor(n)) for n in step['declarations'])
         if not step['declarations'] and path != 'IPLA/Standalone.lean':
             cards = code(path,1,len(sources[path].splitlines()),sources,page,'context',identifier=f'context-step-{i}')
-        body += (f'<article class="proof-step" id="step-{i}"><h3><span class="step-number">{i:02}</span>'
+        step_number = location['steps'][i - 1]['section'] if location else f'{i:02}'
+        body += (f'<article class="proof-step" id="step-{i}"><h3><span class="step-number">{step_number}</span>'
                  f'{E(step["title"])} <a class="permalink" href="#step-{i}" aria-label="Link to proof step {i}">§</a></h3>'
                  '<div class="pair"><div class="math-pane"><div class="pane-label">Mathematical statement and proof</div>'
                  + math(proof_source_links(resolve_prose(step['body'], path, page),path,step['declarations'],sources,parsed))
@@ -339,7 +342,6 @@ def module_document(path, note, sources, parsed, math, catalog=None):
         from report_citations import citation_panel, report_owner
         library = report_owner(path)
         plan = catalog.plans[library]
-        location = catalog.locations.get(path)
         body += (citation_panel(library, plan['title'], plan['revision'], page, section=location)
                  if location else citation_panel(None, None, None, page))
     return page, shell(page, note['title'], render_prose_math(body, math))

@@ -385,8 +385,6 @@ def verify(require_complete=False):
         assert len(doc.ids) == len(set(doc.ids)), f'Duplicate HTML IDs: {path}'
         assert 'katex-error' not in text, f'Invalid math: {path}'
         verify_prose_math(text, path)
-        assert all(urlsplit(href).path.endswith('docs/pdf/PBGSO/FullProof.pdf') for href in doc.links
-                   if urlsplit(href).path.endswith('.pdf')), f'PDF link other than the PBGSO report: {path}'
         represented = set()
         for block in doc.blocks:
             excerpts += 1
@@ -413,6 +411,7 @@ def verify(require_complete=False):
                 continue
             destination = (target.parent/unquote(link.path)).resolve() if link.path else target
             assert destination.is_relative_to(ROOT) and destination.is_file(), f'Broken link: {path}: {href}'
+            assert destination.suffix.lower() != '.pdf', f'Unexpected local proof PDF: {path}: {href}'
             assert destination.relative_to(ROOT).parts[0] != 'papers', f'Main-only source link: {path}: {href}'
             if link.fragment and destination.suffix == '.html':
                 assert unquote(link.fragment) in parse(destination).ids, f'Broken anchor: {path}: {href}'

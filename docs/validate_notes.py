@@ -90,7 +90,7 @@ def html_problems(value):
     for formula in HELPERS.TEX.finditer(value):
         text = formula[0]
         if re.search(r'\\(?:label|ref|eqref)\b', text):
-            problems.append('\\label/\\ref/\\eqref do not resolve across web and PDF: ' + text[:60])
+            problems.append('\\label/\\ref/\\eqref do not resolve across HTML and LaTeX: ' + text[:60])
         if re.search(r'\\(?:begin|end)\{(?:equation|align|eqnarray)\*?\}', text):
             problems.append('use aligned/gathered inside \\[ \\] instead of numbered environments: ' + text[:60])
         if '<' in text and '&lt;' not in text and re.search(r'<\w', text):

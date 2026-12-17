@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"PBGSO's source-based exposition, outside the published-report/PDF catalog.\n\nAll displayed Lean statements, complete declarations, shared contexts and the\nassumption inventory are read from the current source. The source comparison is\nexplicit about source interpretations, integrability domains and actual process assumptions.\n"
+"""Source-based exposition for PBGSO.
+
+All displayed Lean statements, complete declarations, shared contexts and the
+assumption inventory are read from the current source. The source comparison is
+explicit about source interpretations, integrability domains and actual process assumptions.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -2852,8 +2857,7 @@ def technical_document(sources, parsed, math):
             '<p class="subtitle">General optimiser responses and augmented sampler diffusions, with explicit analytic assumptions, '
             'proved comparison arguments and new bounds for the two implementation maps.</p>'
             '<p class="reference-notice"><strong>Source:</strong> Jiechen Jackie Zhang and O. Deniz Akyildiz, '
-            '<em>Particle-based Generalised Stochastic Optimisation</em>, local manuscript. '
-            'This page does not assign a publication venue or claim a published proof PDF.</p></header>'
+            '<em>Particle-based Generalised Stochastic Optimisation</em>, local manuscript.</p></header>'
             '<aside class="correspondence-note"><strong>Formal scope.</strong> The general model, actual Brownian/Itô integration, '
             'original stationary product laws, both source law-contraction branches, sharp original particle/parameter bounds, four appendix results and both actual particle-method bounds are proved. '
             'A2 means a stationary weak frozen SDE realization, not generator-only stationarity. A1 supplies full-system strong existence and same-driver uniqueness; '
@@ -3363,7 +3367,7 @@ def technical_document(sources, parsed, math):
         body += f'<article class="module-card"><a href="{relative(proof_page(path),page)}">{E(title)}</a><code>{E(path)}</code><p>{E(summary)}</p><p><strong>Assumptions and limits.</strong> {E(scope)}</p></article>'
     body += '</div></section><section class="section" id="verification"><h2>Compile and verify</h2>'
     body += '<pre class="commands"><code>lake build PBGSO\nlake env lean PBGSO/Check.lean\npython3 -B docs/build_site.py\npython3 -B scripts/verify-pbgso.py\npython3 -B scripts/verify-pbgso.py --require-complete</code></pre>'
-    body += '<p>Lean checks the formal proofs. The default PBGSO verifier checks source hashes, every displayed declaration, exact assumption inventory, source-result coverage, local links and regeneration. Its successful run certifies documentation fidelity, not completion of all paper theorems. The strict <code>--require-complete</code> command rejects any open source-result, actual method-bound or required bridge obligation. Its source correspondence uses the documented SDE meaning of A2 and ordinary finite signed-work convention for the constant-diffusion source2 branch; an extended-negative-work theorem is not claimed. The audit file exposes logical axioms separately from analytic theorem premises. This source-based development has no proof PDF export.</p></section>'
+    body += '<p>Lean checks the formal proofs. The default PBGSO verifier checks source hashes, every displayed declaration, exact assumption inventory, source-result coverage, local links and regeneration. Its successful run certifies documentation fidelity, not completion of all paper theorems. The strict <code>--require-complete</code> command rejects any open source-result, actual method-bound or required bridge obligation. Its source correspondence uses the documented SDE meaning of A2 and ordinary finite signed-work convention for the constant-diffusion source2 branch; an extended-negative-work theorem is not claimed. The audit file exposes logical axioms separately from analytic theorem premises.</p></section>'
     from report_citations import citation_panel
     from separate_reports import report_revision
     body += citation_panel('PBGSO', 'Particle-based Generalised Stochastic Optimisation', report_revision('PBGSO'), page)

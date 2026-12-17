@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep exact mathematical contracts intact in ordinary atlas HTML and PDFs."""
+"""Keep exact mathematical contracts intact in the HTML and LaTeX exports."""
 import unittest
 
 from build_site import ROOT, declaration_header, declarations
@@ -90,10 +90,10 @@ class AtlasHeaderTests(unittest.TestCase):
         rows = statement_lines(source, declaration)
         self.assertEqual(len(rows), 92)
         self.assertEqual(rows[-1], '    : 0 ≤ (0 : ℝ)')
-        pdf = statement_block('Fixture.lean', 'complete', source, declaration)
-        self.assertIn('h89', pdf)
-        self.assertIn(escape_code('0 ≤ (0 : ℝ)'), pdf)
-        self.assertNotIn('further lines', pdf)
+        tex = statement_block('Fixture.lean', 'complete', source, declaration)
+        self.assertIn('h89', tex)
+        self.assertIn(escape_code('0 ≤ (0 : ℝ)'), tex)
+        self.assertNotIn('further lines', tex)
 
     def test_actual_variable_step_and_absolute_remainder_conclusions_survive(self):
         checks = [

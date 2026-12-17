@@ -4,12 +4,16 @@ from __future__ import annotations
 import hashlib
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
 from build_site import ROOT, LIBRARIES, load, module_page, latex_path, relative
 from references import DEVELOPMENTS, PAPERS
 from lean_latex import header_lines
+
+
+PREPRINT = 'UnadjustedLangevin/exposition/preprint/convex-ula.pdf'
 
 
 class Page(HTMLParser):
@@ -23,8 +27,16 @@ class Page(HTMLParser):
         self.boxes = []
         self.robots = []
         self.references = []
+        self.proof_panels = {}
+        self.proof_step = None
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag == 'article' and 'proof-step' in attrs.get('class', '').split():
+            self.proof_step = attrs['id']
+            self.proof_panels[self.proof_step] = set()
+        if tag == 'div' and self.proof_step:
+            self.proof_panels[self.proof_step].update(
+                {'math-pane', 'lean-pane'}.intersection(attrs.get('class', '').split()))
         if 'data-reference' in attrs:
             self.references.append((attrs['data-reference'], attrs.get('data-publication-status')))
         if tag=='meta' and attrs.get('name','').lower()=='robots':
@@ -44,6 +56,7 @@ class Page(HTMLParser):
             if attrs.get('class')=='line-text': self.line=''; self.line_depth=1
             elif self.line is not None: self.line_depth+=1
     def handle_endtag(self,tag):
+        if tag == 'article': self.proof_step = None
         if tag=='style': self.styles-=1
         if tag=='script': self.scripts-=1
         if tag=='annotation': self.annotations-=1
@@ -84,7 +97,7 @@ def verify_convex_ula_page(doc):
             'inverse-problems', 'gaussian', 'mathematical-proof', 'stationary-quadrature',
             'cold-lower', 'verification'} <= set(doc.ids), 'Missing convex ULA section'
     pdf = 'preprint/convex-ula.pdf'
-    anchors = {'theorem.1', 'subsection.1.1', 'section.2', 'section.3', 'section.4'}
+    anchors = {'theorem.1', 'subsection.1.1', 'subsection.1.2', 'section.2', 'section.3', 'section.4'}
     destinations = {href for href in doc.links if urlsplit(href).path == pdf}
     assert destinations == {pdf} | {f'{pdf}#nameddest={a}' for a in anchors}, (
         f'Incorrect convex ULA preprint destinations: {destinations}')
@@ -95,6 +108,25 @@ def verify_convex_ula_page(doc):
     assert {'../Convex/ColdA1.lean', '../Convex/ColdEnvelope.lean',
             '../Convex/ColdMatching.lean', '../Convex/ColdTheorem.lean'} <= set(doc.links), (
         'Missing convex ULA definitions or theorem source')
+
+
+def verify_published_pdfs():
+    """Project 11's preprint is the sole PDF in the published tree."""
+    preprint = ROOT / PREPRINT
+    pdfs = set()
+    for parent, directories, files in os.walk(ROOT):
+        directories[:] = [d for d in directories if not d.startswith('.')
+                          and d != 'node_modules' and not (Path(parent) == ROOT and d == 'papers')]
+        pdfs.update(Path(parent) / name for name in files if name.lower().endswith('.pdf'))
+    assert pdfs == {preprint}, f'Unexpected or missing site PDFs: {pdfs ^ {preprint}}'
+    data = preprint.read_bytes()
+    assert data.startswith(b'%PDF-') and data.rstrip().endswith(b'%%EOF'), 'Incomplete convex ULA preprint'
+
+
+def verify_proof_panels(doc, expected, page):
+    assert set(doc.proof_panels) == expected, f'Incorrect proof steps on {page}'
+    for identifier, panes in doc.proof_panels.items():
+        assert panes == {'math-pane', 'lean-pane'}, f'Missing mathematics or Lean on {page}#{identifier}'
 
 
 def verify():
@@ -108,6 +140,7 @@ def verify():
     supplement_pages = {**AVERAGE_PAGES, **IPLA_APPLICATION_PAGES}
     manifest=json.loads((ROOT/'docs/coverage.json').read_text())
     from full_proofs import full_proof_inventory
+    from report_citations import ALL_REPORTS, overview_page
     volumes=full_proof_inventory(CONFIG,notes,sources)
     assert json.loads((ROOT/'docs/full_proofs.json').read_text())==volumes,'Stale complete-proof dependency inventory'
     assert set(manifest['modules'])==set(sources),'Missing module page in coverage manifest'
@@ -135,12 +168,18 @@ def verify():
         source_path = (path.removeprefix('docs/modules/').removesuffix('.html') + '.lean'
                        if path.startswith('docs/modules/') else None)
         overview = notes[source_path].get('overview') if source_path else None
-        if path == CONVEX_ULA_PAGE:
+        if path == 'index.html':
+            # The IPLA entropy extension is reached through the IPLA overview.
+            projects = {overview_page(lib) for lib in ALL_REPORTS if lib != 'IPLA/LSI'} | {CONVEX_ULA_PAGE}
+            proofs = {p + '#mathematical-proof' for p in projects}
+            assert proofs <= set(doc.links), f'Missing homepage proof links: {proofs - set(doc.links)}'
+            assert PREPRINT in doc.links, 'Missing Project 11 preprint on homepage'
+        elif path == CONVEX_ULA_PAGE:
             verify_convex_ula_page(doc)
         elif overview:
             assert relative(overview, path) in doc.links, f'Missing independent proof overview: {path}'
             assert not doc.references, f'Unexpected inherited reference notice: {path}'
-        elif path != 'index.html':
+        else:
             if source_path:
                 library=next(lib for lib in LIBRARIES if source_path.startswith(lib))
                 if '/LSI/' in source_path: library+='/LSI'
@@ -171,12 +210,6 @@ def verify():
                 assert unquote(link.fragment) in parse(destination).ids,f'Broken anchor {path}: {href}'
         for href in doc.boxes:
             assert urlsplit(href).path.endswith('.html'),f'Diagram box must open HTML: {path}: {href}'
-        destinations={(target.parent/unquote(urlsplit(href).path)).resolve()
-                      for href in doc.links if not urlsplit(href).scheme and urlsplit(href).path}
-        for destination in destinations:
-            if destination.name=='FullProof.tex' and destination.is_relative_to(ROOT/'docs/latex'):
-                companion=ROOT/'docs/pdf'/destination.relative_to(ROOT/'docs/latex').with_suffix('.pdf')
-                assert companion.resolve() in destinations,f'Missing PDF companion link: {path}: {destination}'
         represented=set()
         for block in doc.blocks:
             blocks+=1
@@ -188,27 +221,24 @@ def verify():
                 assert name not in represented,f'Repeated declaration {path}: {name}'
                 represented.add(name)
         if source_path:
-            # Numbered report references and the citation panel link to the
-            # consolidated PDFs; individual proof boxes still have no PDF export.
-            assert not re.search(r'<a[^>]*\bdownload[^>]*href="[^"]*\.pdf', text), 'Individual module pages must not offer separate PDF downloads'
             source=source_path
+            assert 'proof' in doc.ids, f'Missing module proof destination: {path}'
+            verify_proof_panels(doc, {f'step-{i}' for i, _ in enumerate(notes[source]['steps'], 1)}, path)
             assert represented==set(parsed.get(source,{})),f'Missing complete Lean declaration: {source}'
             assert any(b['data-role']=='module' and b['data-source']==source for b in doc.blocks),f'Missing full module: {source}'
             assert (ROOT/latex_path(source)).read_text().endswith('\\end{document}\n'),f'Incomplete LaTeX: {source}'
             assert manifest['modules'][source]['source_sha256']==digest(source),f'Stale source: {source}'
-    for lib in CONFIG:
-        doc=parse(ROOT/lib/'exposition/index.html')
-        volume=lib
-        target=ROOT/lib/'exposition/index.html'
+    for lib, config in CONFIG.items():
+        target=ROOT/volumes[lib]['page']
+        doc=parse(target)
         destinations={(target.parent/unquote(urlsplit(href).path)).resolve()
                       for href in doc.links if not urlsplit(href).scheme and urlsplit(href).path}
-        assert (ROOT/'docs/pdf'/volume/'FullProof.pdf').resolve() in destinations,f'Missing complete PDF proof: {lib}'
-        assert (ROOT/'docs/latex'/volume/'FullProof.tex').resolve() in destinations,f'Missing complete LaTeX proof: {lib}'
+        assert (ROOT/volumes[lib]['latex']).resolve() in destinations,f'Missing complete LaTeX proof: {lib}'
         assert len(doc.boxes)>=8,f'Missing logical proof map: {lib}'
-        assert {'main-results','verification','proof-map','modules'}<=set(doc.ids),f'Missing standard section: {lib}'
+        assert {'main-results','verification','proof-map','modules','mathematical-proof'}<=set(doc.ids),f'Missing standard section: {lib}'
+        verify_proof_panels(doc, {'argument-' + part['id'] for part in config['proof']}, target)
         assert any(b['data-role']=='statement' for b in doc.blocks),f'Missing exact main theorem: {lib}'
         if '/LSI' in lib:
-            assert 'mathematical-proof' in doc.ids,f'Missing full entropy argument: {lib}'
             assert (ROOT/'docs/latex'/lib/'Overview.tex').is_file(),f'Missing entropy LaTeX proof: {lib}'
     for path in ['UnadjustedLangevin/exposition/main_theorem.html',
                  'UnadjustedLangevin/exposition/beginner_guide.html',
@@ -217,9 +247,8 @@ def verify():
                  'IPLA/LSI/exposition/proof.html','IPLA/exposition/proof.html',
                  'ProximalLangevin/exposition/proof.html']:
         assert parse(ROOT/path).robots==['index, follow'],f'Missing legacy search indexing metadata: {path}'
-    from build_pdfs import verify as verify_pdfs
-    verify_pdfs()
-    print(f'Verified {len(sources)} module pages, LaTeX exports and complete PDF proofs; '
+    verify_published_pdfs()
+    print(f'Verified {len(sources)} module pages, LaTeX exports and the convex ULA preprint; '
           f'{sum(len(d) for d in parsed.values())} explained declarations; '
           f'{blocks} exact source excerpts; {links} links/resources; {len(CONFIG)} standard overviews.')
 

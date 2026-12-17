@@ -13,13 +13,19 @@ THEOREM_NAME = "A1.ula_bounds"
 OVERVIEW = r"""
 <header class="hero">
   <h1>Unadjusted Langevin under Convexity</h1>
+  <p>How many gradient evaluations does the unadjusted Langevin algorithm (ULA)
+  need to reach a prescribed accuracy and maintain it at every later iterate?
+  A large step can leave too much stationary bias, while a small step can slow
+  the decay of the initial error. We quantify this trade-off without assuming
+  strong convexity.</p>
   <p class="subtitle">For fixed dimension \(d\), potential \(U\) satisfying A1 and starting point \(x\), ULA needs
   \(\Theta_{d,U,x}(\varepsilon^{-1}\log(1/\varepsilon))\) gradient evaluations to reach
   and maintain absolute Euclidean \(W_2\) error at most \(\varepsilon\).</p>
   <p>The <a href="#finite-bounds">finite bounds</a> preserve both sharp asymptotic constants.
   For a Gaussian and a Huber target with linear tails, the <a href="#unit-gaussian">exact count</a>
   at \(\varepsilon=0.01\) from zero is 150.</p>
-  <p class="small">Main theorem and proof · Preprint by Omer Deniz Akyildiz · <a href="preprint/convex-ula.pdf">PDF</a></p>
+  <p class="small">Preprint by Omer Deniz Akyildiz · <a href="preprint/convex-ula.pdf">PDF</a>
+  · <a href="preprint/convex-ula.pdf#nameddest=subsection.1.1">Main result (§1.1)</a></p>
 </header>
 <nav class="jump-nav" aria-label="On this page">
   <a href="#main-results">Main theorem</a>
@@ -83,7 +89,7 @@ in the proof below give</p>
 
 RELATED = r"""
 <section class="section" id="related-work">
-  <h2><a href="preprint/convex-ula.pdf#nameddest=subsection.1.1">Related work and iteration complexity</a></h2>
+  <h2><a href="preprint/convex-ula.pdf#nameddest=subsection.1.2">Related work and iteration complexity</a></h2>
   <p><strong>Dimension dependence.</strong> Only \(\varepsilon\) varies in the first row.
   Theorem 1 matches the power of \(\varepsilon\) in the sharp strongly convex bound.
   The constants \(c_-,c_+\) and the threshold \(\varepsilon_0\) may depend on \(d\).
