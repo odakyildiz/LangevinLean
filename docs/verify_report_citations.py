@@ -1,33 +1,28 @@
 #!/usr/bin/env python3
-"""Validate modular reports, precise citations, and corporate bibliographies.
+"""Check that every proof citation points to the correct page and proof step.
 
-The default check uses only the standard library and the repository's builders.
-Run after docs/build_site.py. Add --pdf with a Python containing pypdf to inspect
-actual PDF bookmarks and named destinations; no PDF package is needed by the
-normal documentation checks. --self-test exercises the real report catalog with
-intentionally broken ownership, citations, HTML links, and bibliography entries.
-This command never writes generated files.
+Run after docs/build_site.py. The --self-test option exercises the actual
+catalog with broken ownership, destinations, citations and bibliography entries.
+This command only reads generated files.
 """
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import copy
-import hashlib
 from html import unescape
 from html.parser import HTMLParser
 import json
-from pathlib import Path
 import re
 import sys
 import unicodedata
 import unittest
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import unquote, urlsplit
 
-from build_site import HELPERS, ROOT, imports, load, module_page
+from build_site import ROOT, imports, load, module_page
 from math_notation import plain_math_text
 from full_proofs import full_proof_inventory
-from report_citations import PROJECT_URL, REPORT_ORDER, REPORTS, SEPARATE_REPORTS, report_owner
+from report_citations import ALL_REPORTS, PROJECT_URL, REPORT_ORDER, REPORTS, SEPARATE_REPORTS, report_owner
 from report_links import CITE, ReportCatalog, citation_target
 from site_content import CONFIG
 
@@ -56,10 +51,10 @@ def sections(plans):
                 require(number not in own, f'{library}: duplicate section {number}')
                 own[number] = location
         for item in plan['results']:
-            own[item['section']] = dict(item, anchor='section.' + item['section'])
+            own[item['section']] = item
         for index, part in enumerate(CONFIG[library].get('proof', ()), 1):
             own[f'2.{index}'] = dict(title=part['title'], section=f'2.{index}',
-                                    anchor=f'section.2.{index}')
+                                    page=plan['page'], anchor='argument-' + part['id'])
         result[library] = own
     return result
 
@@ -71,6 +66,12 @@ def validate_plans(plans, notes, sources, parsed):
     rank = {library: index for index, library in enumerate(plans)}
     owners = {}
     for library, plan in plans.items():
+        require(plan['page'] == f'{library}/exposition/index.html',
+                f'{library}: incorrect overview page')
+        for i, result in enumerate(plan['results'], 1):
+            require(result['section'] == f'1.{i}' and result['page'] == plan['page']
+                    and result['anchor'] == f'result-{i}',
+                    f'{library}: incorrect main result destination {i}')
         require(len(plan['modules']) == len(set(plan['modules'])),
                 f'{library}: a supporting module is repeated')
         require(set(plan['modules']) == set(plan['module_details']),
@@ -82,7 +83,7 @@ def validate_plans(plans, notes, sources, parsed):
             require(path in sources and path in notes, f'{path}: missing source or exposition')
             detail = plan['module_details'][path]
             require(detail['section'] == f'3.{index}', f'{path}: unexpected section order')
-            require(detail['anchor'] == 'section.' + detail['section'],
+            require(detail['page'] == module_page(path) and detail['anchor'] == 'proof',
                     f'{path}: incorrect section destination')
             require(detail['title'] == notes[path]['title'], f'{path}: stale section title')
             require(detail['proof_steps'] == len(notes[path]['steps']) == len(detail['steps']),
@@ -93,7 +94,8 @@ def validate_plans(plans, notes, sources, parsed):
             require(detail['declarations'] == explained, f'{path}: stale declaration inventory')
             for number, (step, authored) in enumerate(zip(detail['steps'], notes[path]['steps']), 1):
                 section = f'{detail["section"]}.{number}'
-                require(step['section'] == section and step['anchor'] == 'subsection.' + section,
+                require(step['section'] == section and step['page'] == detail['page']
+                        and step['anchor'] == f'step-{number}',
                         f'{path}: incorrect subsection {number}')
                 require(step['title'] == authored['title'] and
                         step['declarations'] == authored['declarations'],
@@ -110,7 +112,7 @@ def validate_plans(plans, notes, sources, parsed):
         require(expected_roots <= set(plan['roots']), f'{library}: omitted configured proof root')
         roots.update(plan['roots'])
     roots.update(path for path, note in notes.items()
-                 if any(step['declarations'] for step in note['steps']))
+                 if not note.get('overview') and any(step['declarations'] for step in note['steps']))
     roots.discard('IPLA/Standalone.lean')
     required = set()
 
@@ -171,9 +173,16 @@ def validate_markers(passages, catalog):
             if origin in rank:
                 require(rank[location['library']] <= rank[origin],
                         f'{label}: authored reference to a later report {location["library"]}')
-            require(location['section'] and location['anchor'], f'{label}: unresolved citation location')
+            require(location['section'] and location['page'] and location['anchor'],
+                    f'{label}: unresolved citation location')
             count += 1
     return count
+
+
+BIB_PAGES = {metadata['key']: library + '/exposition/index.html'
+             for library, metadata in ALL_REPORTS.items()}
+BIB_URLS = {key: PROJECT_URL + page for key, page in BIB_PAGES.items()}
+BIB_URLS['LangevinLeanProject2026'] = PROJECT_URL
 
 
 def bib_entries(value, label):
@@ -185,6 +194,8 @@ def bib_entries(value, label):
         entry = value[match.start():starts[index + 1].start() if index + 1 < len(starts) else len(value)]
         require(re.search(r'\bauthor\s*=\s*\{\{LangevinLean Project\}\}', entry),
                 f'{label}: {key} does not use the protected corporate author')
+        require(key in BIB_URLS and 'url = {' + BIB_URLS[key] + '}' in entry,
+                f'{label}: {key} does not cite the expected project webpage')
         result[key] = entry
     require(result, f'{label}: no bibliography entries')
     return result
@@ -205,13 +216,16 @@ def validate_bibliographies(plans, root=ROOT, separate=None):
         require(entry.strip() == combined[key].strip(), f'{path}: combined/individual citations differ')
         require(plan['revision'] in entry and registry[library]['number'] in entry,
                 f'{path}: stale content revision or report number')
-        require(PROJECT_URL + plan['pdf'] in entry, f'{path}: incorrect report URL')
+        require(plan['page'] == f'{library}/exposition/index.html' and (root / plan['page']).is_file(),
+                f'{path}: missing or incorrect overview page')
     project = bib_entries((root / 'docs/bib/project.bib').read_text(), 'project.bib')
     require(set(project) == {'LangevinLeanProject2026'}, 'Incorrect project-level citation')
     return len(expected) + 1
 
 
 TEX_CITE = re.compile(r'\\cite(?:\[([^\]]*)\])?\{([^}]+)\}')
+TEX_LINK = re.compile(r',\s*\\href')
+TEX_SECTION = re.compile(r',\s*\\href\{([^{}]+)\}\{Section~([0-9]+(?:\.[0-9]+)+)\}')
 RAW_MARKER = re.compile(r'\bdata-report-(?:ref|declaration)\s*=|REPORTREFERENCEPLACEHOLDER')
 
 
@@ -228,13 +242,16 @@ def validate_tex_content(value, label, registry):
         for key in keys:
             require(key in provided, f'{label}: missing bibliography item {key}')
             require(key in key_to_library, f'{label}: unknown report citation {key}')
-        if note and re.search(r'\bSection\b', note):
-            found = re.findall(r'\bSection(?:~|\s)+([0-9]+(?:\.[0-9]+)+)', note)
-            require(found, f'{label}: malformed precise section citation {note!r}')
-            for number in found:
-                for key in keys:
-                    require(number in registry[key_to_library[key]],
-                            f'{label}: {key} has no Section {number}')
+        require(not note or not re.search(r'\bSection\b', note),
+                f'{label}: section citation lacks a webpage link')
+        if TEX_LINK.match(value, match.end()):
+            link = TEX_SECTION.match(value, match.end())
+            require(link and len(keys) == 1, f'{label}: malformed precise section citation')
+            href, number = link.groups()
+            location = registry[key_to_library[keys[0]]].get(number)
+            require(location, f'{label}: {keys[0]} has no Section {number}')
+            target = PROJECT_URL + location['page'] + r'\#' + location['anchor']
+            require(href == target, f'{label}: {keys[0]} Section {number} points to {href}, expected {target}')
         count += len(keys)
     labels = set(re.findall(r'\\label\{([^}]+)\}', value))
     for reference in re.findall(r'\\ref\{((?:report-step-|proof-module-)[^}]+)\}', value):
@@ -244,6 +261,8 @@ def validate_tex_content(value, label, registry):
         entry = re.search(r'\\bibitem(?:\[[^\]]*\])?\{' + re.escape(key) + r'\}([\s\S]*?)(?=\\bibitem|\\end\{thebibliography\})', value)
         require(entry and 'LangevinLean Project.' in entry[1],
                 f'{label}: bibliography item {key} lacks the corporate author')
+        require(BIB_URLS[key] in entry[1],
+                f'{label}: bibliography item {key} lacks the project overview URL')
     return count
 
 
@@ -251,14 +270,17 @@ class ReportHTML(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.links = []
+        self.ids = Counter()
         self.panels = []
         self._panel = None
         self._depth = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if 'id' in attrs:
+            self.ids[attrs['id']] += 1
         if tag == 'a':
-            self.links.append(attrs)
+            self.links.append((attrs, self._panel is not None))
         if self._panel is not None:
             if tag not in ('br', 'hr', 'img', 'input', 'meta', 'link'):
                 self._depth += 1
@@ -277,34 +299,35 @@ class ReportHTML(HTMLParser):
             self._panel.append(value)
 
 
-def report_href(href, page, plans, root=ROOT):
-    url = urlsplit(unescape(href))
+def report_href(href, page, root=ROOT):
+    """Resolve a link in the same page, another module, or the published site."""
+    url = urlsplit(href)
     if url.scheme or url.netloc:
         require(href.startswith(PROJECT_URL), f'{page}: report link points outside the project: {href}')
         target = root / unquote(urlsplit(href.removeprefix(PROJECT_URL)).path)
-    else:
+    elif url.path:
         target = (root / page).parent / unquote(url.path)
+    else:
+        target = root / page
+    require(not url.query, f'{page}: unexpected query in project citation: {href}')
     target = target.resolve()
-    targets = {(root / plan['pdf']).resolve(): library for library, plan in plans.items()}
-    require(target in targets, f'{page}: report link has an unknown PDF target: {href}')
-    anchor = parse_qs(url.fragment).get('nameddest', [None])[0]
-    require(anchor, f'{page}: precise report link lacks a named destination: {href}')
-    return targets[target], anchor
+    require(target.is_relative_to(root.resolve()), f'{page}: link leaves the project: {href}')
+    return target.relative_to(root.resolve()).as_posix(), unquote(url.fragment)
 
 
-def validate_html_content(value, page, plans, registry, expected_key=None, root=ROOT):
+def validate_html_content(value, page, registry, expected_key=None, root=ROOT, required_ids=()):
     require(not RAW_MARKER.search(value), f'{page}: unresolved authored citation marker')
     parser = ReportHTML()
     parser.feed(value)
+    for anchor in required_ids:
+        require(parser.ids[anchor] == 1, f'{page}: missing or repeated proof destination #{anchor}')
     require(parser.panels, f'{page}: missing corporate citation panel')
     for panel in parser.panels:
         entries = bib_entries(panel, str(page) + ' citation panel')
         if expected_key:
             require(expected_key in entries, f'{page}: panel cites the wrong report/project')
-    anchors = {library: {item['anchor'] for item in locations.values()}
-               for library, locations in registry.items()}
-    linked = []
-    for attrs in parser.links:
+    linked, panel_links = [], []
+    for attrs, in_citation_panel in parser.links:
         is_citation = ('report-citation' in attrs.get('class', '').split() or
                        'data-report' in attrs or 'data-report-section' in attrs)
         href = attrs.get('href', '')
@@ -313,27 +336,36 @@ def validate_html_content(value, page, plans, registry, expected_key=None, root=
             require(library in registry and number in registry[library],
                     f'{page}: unknown data-report location {library}: {number}')
             location = registry[library][number]
-            actual_library, anchor = report_href(href, page, plans, root)
-            require(actual_library == library and anchor == location['anchor'],
+            target = report_href(href, page, root)
+            require(target == (location['page'], location['anchor']),
                     f'{page}: report link disagrees with data-report-section {library}: {number}')
             require(normalized_title(attrs.get('title', '')) == normalized_title(location['title']),
                     f'{page}: report link has a stale destination title')
-            linked.append((actual_library, anchor))
-        elif 'nameddest=' in urlsplit(href).fragment:
-            library, anchor = report_href(href, page, plans, root)
-            require(anchor in anchors[library], f'{page}: unknown precise report-panel destination {anchor}')
-            linked.append((library, anchor))
-    return linked
+            linked.append(target)
+        elif in_citation_panel and 'download' not in attrs:
+            panel_links.append(report_href(href, page, root))
+    if expected_key:
+        expected = [(page, 'proof')] if 'proof' in required_ids else []
+        expected.append((BIB_PAGES.get(expected_key, '.'), ''))
+        require(Counter(panel_links) == Counter(expected),
+                f'{page}: citation panel points to {panel_links}, expected {expected}')
+    return linked + [target for target in panel_links if target[1]]
 
 
 def generated_checks(plans, catalog, root=ROOT):
     registry = sections(plans)
+    destinations = defaultdict(set)
+    for page in BIB_PAGES.values():
+        destinations[page].add('mathematical-proof')
+    for locations in registry.values():
+        for location in locations.values():
+            destinations[location['page']].add(location['anchor'])
     coverage = json.loads((root / 'docs/coverage.json').read_text())
     require(json.loads((root / 'docs/full_proofs.json').read_text()) == plans,
             'Stale report inventory; regenerate docs/build_site.py')
     html_links, tex_citations, pages = set(), 0, 0
     source_for_page = {module_page(path): path for path in catalog.notes}
-    overview_for_page = {library + '/exposition/index.html': library for library in plans}
+    overview_for_page = {plan['page']: library for library, plan in plans.items()}
     from average_content import AVERAGE_PAGES
     from ipla_application_content import IPLA_APPLICATION_PAGES
     supplements = {**AVERAGE_PAGES, **IPLA_APPLICATION_PAGES}
@@ -351,111 +383,16 @@ def generated_checks(plans, catalog, root=ROOT):
             key = (REPORTS[library]['key'] if library else SEPARATE_REPORTS[separate]['key'] if separate
                    else 'LangevinLeanProject2026')
             html_links.update(validate_html_content((root / relative).read_text(), relative,
-                                                   plans, registry, key, root))
+                                                     registry, key, root, destinations.pop(relative, ())))
             pages += 1
+    require(not destinations, f'Missing proof pages: {sorted(destinations)}')
     require(pages, 'No generated HTML pages were checked')
     return pages, tex_citations, html_links
-
-
-def _outline_tree(items):
-    result = []
-    for item in items:
-        if isinstance(item, list):
-            require(result, 'PDF outline has an orphaned child list')
-            result[-1]['children'] = _outline_tree(item)
-        else:
-            result.append(dict(title=str(item.get('/Title', '')), destination=item, children=[]))
-    return result
-
-
-def _destination_signature(reader, destination):
-    def coordinate(value):
-        try:
-            return round(float(value), 3)
-        except (TypeError, ValueError):
-            return str(value)
-    return (reader.get_destination_page_number(destination),
-            str(destination.get('/Type')),
-            coordinate(destination.get('/Left')), coordinate(destination.get('/Top')))
 
 
 def separate_plans():
     from separate_reports import plans
     return plans()
-
-
-def validate_pdfs(plans, html_links, root=ROOT):
-    try:
-        from pypdf import PdfReader
-    except ImportError as error:
-        raise InvalidReport('--pdf requires pypdf; use the bundled runtime Python, or run without --pdf') from error
-    manifest = json.loads((root / 'docs/pdf/manifest.json').read_text())
-    records = manifest['documents']
-    require(set(records) == {plan['latex'] for plan in plans.values()} |
-            {plan['latex'] for plan in separate_plans().values()},
-            'PDF manifest does not cover exactly the project reports')
-    for library, plan in separate_plans().items():
-        path, record = root / plan['pdf'], records[plan['latex']]
-        require(hashlib.sha256(path.read_bytes()).hexdigest() == record['pdf_sha256'],
-                f'{library}: PDF content hash is stale')
-        require(hashlib.sha256((root / plan['latex']).read_bytes()).hexdigest() == record['source_sha256'],
-                f'{library}: PDF was compiled from another source revision')
-        require(PdfReader(path).metadata.get('/Author') == 'LangevinLean Project',
-                f'{library}: PDF metadata lacks the corporate author')
-    destinations, count = {}, 0
-    for library, plan in plans.items():
-        path = root / plan['pdf']
-        record = records[plan['latex']]
-        require(record['pdf'] == plan['pdf'], f'{library}: manifest points to another PDF')
-        require(hashlib.sha256(path.read_bytes()).hexdigest() == record['pdf_sha256'],
-                f'{library}: PDF content hash is stale')
-        require(hashlib.sha256((root / plan['latex']).read_bytes()).hexdigest() == record['source_sha256'],
-                f'{library}: PDF was compiled from another source revision')
-        reader = PdfReader(path)
-        require(len(reader.pages) == record['pages'], f'{library}: PDF page count differs from manifest')
-        require(reader.metadata.get('/Author') == 'LangevinLean Project',
-                f'{library}: PDF metadata lacks the corporate author')
-        named = reader.named_destinations
-        destinations[library] = set(named)
-        tree = _outline_tree(reader.outline)
-        supporting = [node for node in tree if normalized_title(node['title']) == 'Supporting proofs']
-        require(len(supporting) == 1, f'{library}: missing/ambiguous supporting-proofs chapter bookmark')
-        supporting = supporting[0]
-        signature = _destination_signature(reader, supporting['destination'])
-        chapter_names = [name for name, dest in named.items()
-                         if re.fullmatch(r'chapter\.\d+', name) and
-                         _destination_signature(reader, dest) == signature]
-        require(len(chapter_names) == 1, f'{library}: supporting chapter lacks a numbered named destination')
-        chapter = chapter_names[0].split('.')[1]
-        actual_sections = supporting['children']
-        require(len(actual_sections) == len(plan['modules']),
-                f'{library}: PDF supporting-section count differs from its module inventory')
-        for index, (path, actual) in enumerate(zip(plan['modules'], actual_sections), 1):
-            detail = plan['module_details'][path]
-            number = f'{chapter}.{index}'
-            require(detail['section'] == number, f'{library}: planned section number disagrees with PDF outline order: {path}')
-            require(normalized_title(actual['title']) == normalized_title(detail['title']),
-                    f'{library}, Section {number}: PDF bookmark title differs from the authored title')
-            require(detail['anchor'] in named and
-                    _destination_signature(reader, named[detail['anchor']]) ==
-                    _destination_signature(reader, actual['destination']),
-                    f'{library}, Section {number}: bookmark and named destination disagree')
-            require(len(actual['children']) == len(detail['steps']),
-                    f'{library}, Section {number}: missing subsection bookmarks; use bookmarksdepth=2')
-            for step_index, (step, actual_step) in enumerate(zip(detail['steps'], actual['children']), 1):
-                subsection = f'{number}.{step_index}'
-                require(step['section'] == subsection,
-                        f'{library}: planned subsection disagrees with PDF outline order')
-                require(normalized_title(actual_step['title']) == normalized_title(step['title']),
-                        f'{library}, Section {subsection}: PDF subsection title differs from the authored proof')
-                require(step['anchor'] in named and
-                        _destination_signature(reader, named[step['anchor']]) ==
-                        _destination_signature(reader, actual_step['destination']),
-                        f'{library}, Section {subsection}: bookmark and named destination disagree')
-                count += 1
-    for library, anchor in html_links:
-        require(anchor in destinations[library], f'HTML cites a missing actual PDF destination: {library}: {anchor}')
-    return count
 
 
 def context():
@@ -464,19 +401,16 @@ def context():
     return sources, parsed, notes, plans, ReportCatalog(plans, notes, sources, parsed)
 
 
-def verify(pdf=False):
+def verify():
     sources, parsed, notes, plans, catalog = context()
     modules = validate_plans(plans, notes, sources, parsed)
     authored = validate_markers(authored_passages(notes), catalog)
     bibs = validate_bibliographies(plans)
     pages, citations, html_links = generated_checks(plans, catalog)
-    pdf_steps = validate_pdfs(plans, html_links) if pdf else None
-    result = (f'Checked {len(plans)} modular reports, {modules} uniquely owned proof modules, '
-              f'{authored} authored use-site citations, {citations} generated TeX report citations, '
-              f'{pages} HTML citation panels, and {bibs} corporate-author BibTeX records.')
-    if pdf:
-        result += f' Verified {pdf_steps} PDF proof-subsection bookmarks and {len(html_links)} linked named destinations.'
-    print(result)
+    print(f'Checked {len(plans)} modular reports, {modules} uniquely owned proof modules, '
+          f'{authored} authored use-site citations, {citations} generated TeX report citations, '
+          f'{pages} HTML citation panels, {len(html_links)} distinct linked proof locations, '
+          f'and {bibs} corporate-author BibTeX records.')
 
 
 class ReportCitationTests(unittest.TestCase):
@@ -515,10 +449,13 @@ class ReportCitationTests(unittest.TestCase):
     def test_nonexistent_section_in_a_real_generated_tex_citation_is_rejected(self):
         value = (ROOT / self.plans['IPLA']['latex']).read_text()
         self.assertGreater(validate_tex_content(value, 'actual report', self.registry), 0)
-        broken, count = re.subn(r'(\\cite\[Section~)[0-9.]+', r'\g<1>999.999', value, count=1)
-        self.assertEqual(count, 1)
-        with self.assertRaises(InvalidReport):
-            validate_tex_content(broken, 'broken report', self.registry)
+        link = TEX_SECTION.search(value)
+        self.assertIsNotNone(link)
+        for field, replacement in [(1, PROJECT_URL + r'index.html\#proof'), (2, '999.999')]:
+            start, end = link.span(field)
+            broken = value[:start] + replacement + value[end:]
+            with self.assertRaises(InvalidReport):
+                validate_tex_content(broken, 'broken report', self.registry)
 
     def test_combined_prerequisite_citation_requires_each_bibliography_item(self):
         keys = [REPORTS[library]['key'] for library in list(self.plans)[:2]]
@@ -533,19 +470,36 @@ class ReportCitationTests(unittest.TestCase):
     def test_actual_html_citation_cannot_point_to_a_different_subsection(self):
         page = 'docs/modules/IPLA/Theorem.html'
         value = (ROOT / page).read_text()
-        self.assertTrue(validate_html_content(value, page, self.plans, self.registry))
+        self.assertTrue(validate_html_content(value, page, self.registry))
         match = re.search(r'<a[^>]*data-report="([^"]+)"[^>]*data-report-section="([^"]+)"', value)
         self.assertIsNotNone(match)
         other = next(number for number in self.registry[match[1]] if number != match[2])
         start, end = match.span(2)
         broken = value[:start] + other + value[end:]
         with self.assertRaises(InvalidReport):
-            validate_html_content(broken, page, self.plans, self.registry)
+            validate_html_content(broken, page, self.registry)
+
+    def test_same_anchor_on_another_module_is_rejected(self):
+        page = 'docs/modules/IPLA/Theorem.html'
+        value = (ROOT / page).read_text()
+        link = re.search(r'<a[^>]*data-report-section="[^"]+"[^>]*href="([^"#]+)#', value)
+        self.assertIsNotNone(link)
+        start, end = link.span(1)
+        broken = value[:start] + 'Theorem.html' + value[end:]
+        with self.assertRaises(InvalidReport):
+            validate_html_content(broken, page, self.registry)
+
+    def test_missing_proof_step_in_rendered_page_is_rejected(self):
+        page = 'docs/modules/IPLA/Theorem.html'
+        value = (ROOT / page).read_text()
+        self.assertIn('id="step-1"', value)
+        broken = value.replace('id="step-1"', 'id="missing-step"')
+        with self.assertRaises(InvalidReport):
+            validate_html_content(broken, page, self.registry, required_ids=['step-1'])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--pdf', action='store_true', help='Also inspect actual PDF bookmarks/destinations with optional pypdf')
     parser.add_argument('--self-test', action='store_true', help='Run corruption regressions against the real repository catalog')
     args = parser.parse_args()
     if args.self_test:
@@ -553,7 +507,7 @@ def main():
         result = unittest.TextTestRunner(verbosity=2).run(suite)
         return 0 if result.wasSuccessful() else 1
     try:
-        verify(pdf=args.pdf)
+        verify()
     except (InvalidReport, OSError, KeyError, ValueError) as error:
         print('Report citation checks failed: ' + str(error), file=sys.stderr)
         return 1

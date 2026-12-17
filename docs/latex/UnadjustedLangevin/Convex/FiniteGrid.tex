@@ -1,0 +1,155 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{A finite set of fixed steps and times}{A finite set of fixed steps and times}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+All tests are on the cold laws of the original kernel. The grid contains no unknown target constants.
+
+
+\section{\texorpdfstring{Define the finite search}{Define the finite search}}
+
+
+Put \(\ell=\log(1/s)\). Use steps \(j s^4\) between \(s/\ell\) and \(s\ell\) and test every index from the proposed count through \(M=\lceil\ell^3/s\rceil\). The threshold is \(s+s^2/2\).
+
+\begin{leanbox}{Lean: \texttt{gridLast}, \texttt{gridSteps}, \texttt{gridCounts} and 2 more}
+\leansource{\texttt{gridLast} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 23–23}
+\begin{leancode}
+\leanline{0}{def\ gridLast\ (ε\ :\ ℝ)\ :\ ℕ\ :=\ ⌈Real.log\ (1\ /\ ε)\ \textasciicircum{}\ 3\ /\ ε⌉₊}
+\end{leancode}
+\leansource{\texttt{gridSteps} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 26–27}
+\begin{leancode}
+\leanline{0}{def\ gridSteps\ (ε\ :\ ℝ)\ :\ Finset\ ℕ\ :=}
+\leanline{2}{Finset.Icc\ ⌈(ε\ /\ Real.log\ (1\ /\ ε))\ /\ ε\ \textasciicircum{}\ 4⌉₊\ ⌊(ε\ *\ Real.log\ (1\ /\ ε))\ /\ ε\ \textasciicircum{}\ 4⌋₊}
+\end{leancode}
+\leansource{\texttt{gridCounts} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 30–32}
+\begin{leancode}
+\leanline{0}{def\ gridCounts\ (U\ :\ E\ →\ ℝ)\ (x\ :\ E)\ (ε\ :\ ℝ)\ :\ Set\ ℕ\ :=}
+\leanline{2}{\{N\ |\ N\ ≤\ gridLast\ ε\ ∧\ ∃\ j\ ∈\ gridSteps\ ε,}
+\leanline{4}{coldWindowError\ U\ x\ (j\ *\ ε\ \textasciicircum{}\ 4)\ N\ (gridLast\ ε)\ ≤\ ENNReal.ofReal\ (ε\ +\ ε\ \textasciicircum{}\ 2\ /\ 2)\}}
+\end{leancode}
+\leansource{\texttt{gridCount} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 35–35}
+\begin{leancode}
+\leanline{0}{def\ gridCount\ (U\ :\ E\ →\ ℝ)\ (x\ :\ E)\ (ε\ :\ ℝ)\ :=\ sInf\ (gridCounts\ U\ x\ ε)}
+\end{leancode}
+\leansource{\texttt{gridCounts\_\allowbreak{}finite} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 37–38}
+\begin{leancode}
+\leanline{0}{theorem\ gridCounts\_finite\ (U\ :\ E\ →\ ℝ)\ (x\ :\ E)\ (ε\ :\ ℝ)\ :\ (gridCounts\ U\ x\ ε).Finite}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The step indices form a finite integer interval. Every passing count is bounded by the common horizon, so the set of passing counts is finite even before establishing that it is nonempty.
+\end{leanbox}
+
+\section{\texorpdfstring{Round a step and control the loss}{Round a step and control the loss}}
+
+
+If \(cs\le h\le Ds\), round upwards by at most \(s^4\). For \(n\le M\) the stability bound \(Cn s^4/\sqrt h\) is at most \(s^2/2\) for small enough \(s\), since \(s\ell^6\to0\).
+
+\begin{leanbox}{Lean: \texttt{grid\_\allowbreak{}log}, \texttt{grid\_\allowbreak{}power}, \texttt{grid\_\allowbreak{}horizon} and 3 more}
+\leansource{\texttt{grid\_\allowbreak{}log} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 40–42}
+\begin{leancode}
+\leanline{0}{private\ lemma\ grid\_log\ :\ Tendsto\ (fun\ ε\ :\ ℝ\ ↦\ Real.log\ (1\ /\ ε))\ ({\leanfallback 𝓝}[>]\ 0)\ atTop}
+\end{leancode}
+\leansource{\texttt{grid\_\allowbreak{}power} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 44–47}
+\begin{leancode}
+\leanline{0}{private\ lemma\ grid\_power\ (n\ :\ ℕ)\ :}
+\leanline{4}{Tendsto\ (fun\ ε\ :\ ℝ\ ↦\ Real.log\ (1\ /\ ε)\ \textasciicircum{}\ n\ *\ ε)\ ({\leanfallback 𝓝}[>]\ 0)\ ({\leanfallback 𝓝}\ 0)}
+\end{leancode}
+\leansource{\texttt{grid\_\allowbreak{}horizon} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 49–60}
+\begin{leancode}
+\leanline{0}{private\ lemma\ grid\_horizon\ \{ε\ :\ ℝ\}\ (he\ :\ 0\ <\ ε)\ (he'\ :\ ε\ ≤\ 1)}
+\leanline{4}{(hl\ :\ 1\ ≤\ Real.log\ (1\ /\ ε))\ :}
+\leanline{4}{Real.log\ (1\ /\ ε)\ \textasciicircum{}\ 3\ ≤\ (gridLast\ ε\ :\ ℝ)\ *\ ε\ ∧}
+\leanline{4}{(gridLast\ ε\ :\ ℝ)\ *\ ε\ ≤\ 2\ *\ Real.log\ (1\ /\ ε)\ \textasciicircum{}\ 3}
+\end{leancode}
+\leansource{\texttt{grid\_\allowbreak{}range} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 62–67}
+\begin{leancode}
+\leanline{0}{private\ lemma\ grid\_range\ \{ε\ :\ ℝ\}\ (he\ :\ 0\ <\ ε)\ (hl\ :\ 1\ ≤\ Real.log\ (1\ /\ ε))\ (j\ :\ ℕ)\ :}
+\leanline{4}{j\ ∈\ gridSteps\ ε\ ↔}
+\leanline{6}{ε\ /\ Real.log\ (1\ /\ ε)\ ≤\ (j\ :\ ℝ)\ *\ ε\ \textasciicircum{}\ 4\ ∧\ (j\ :\ ℝ)\ *\ ε\ \textasciicircum{}\ 4\ ≤\ ε\ *\ Real.log\ (1\ /\ ε)}
+\end{leancode}
+\leansource{\texttt{grid\_\allowbreak{}round} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 70–93}
+\begin{leancode}
+\leanline{0}{theorem\ grid\_round\ \{c\ D\ :\ ℝ\}\ (hc\ :\ 0\ <\ c)\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ ∀\ h\ :\ ℝ,\ c\ *\ ε\ ≤\ h\ →\ h\ ≤\ D\ *\ ε\ →}
+\leanline{6}{∃\ j\ ∈\ gridSteps\ ε,\ h\ ≤\ (j\ :\ ℝ)\ *\ ε\ \textasciicircum{}\ 4\ ∧\ |h\ -\ (j\ :\ ℝ)\ *\ ε\ \textasciicircum{}\ 4|\ ≤\ ε\ \textasciicircum{}\ 4}
+\end{leancode}
+\leansource{\texttt{grid\_\allowbreak{}round\_\allowbreak{}error} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 97–119}
+\begin{leancode}
+\leanline{0}{theorem\ grid\_round\_error\ \{c\ C\ :\ ℝ\}\ (hc\ :\ 0\ <\ c)\ (hC\ :\ 0\ <\ C)\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ ∀\ h\ g\ :\ ℝ,\ c\ *\ ε\ ≤\ h\ →\ |h\ -\ g|\ ≤\ ε\ \textasciicircum{}\ 4\ →}
+\leanline{6}{∀\ n\ ≤\ gridLast\ ε,\ C\ *\ (n\ :\ ℝ)\ *\ (|h\ -\ g|\ /\ Real.sqrt\ h)\ ≤\ ε\ \textasciicircum{}\ 2\ /\ 2}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Taking the ceiling of the step divided by \(s^4\) controls the rounding direction and size. Squaring the comparison with \(\sqrt h\) reduces the uniform error estimate to the limit of \(s\log^6(1/s)\).
+\end{leanbox}
+
+\section{\texorpdfstring{Extend a finite test to all future times}{Extend a finite test to all future times}}
+
+
+All tested steps eventually lie below the stability ceiling. The last physical time is at least \(\ell^2\), so \(2A e^{-rMh}\le s^2/2\) for small \(s\). A passing step guarantees persistent error at most \(s+s^2\).
+
+\begin{leanbox}{Lean: \texttt{grid\_\allowbreak{}small}, \texttt{grid\_\allowbreak{}long}, \texttt{grid\_\allowbreak{}remainder} and 1 more}
+\leansource{\texttt{grid\_\allowbreak{}small} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 122–131}
+\begin{leancode}
+\leanline{0}{theorem\ grid\_small\ \{H\ :\ ℝ\}\ (hH\ :\ 0\ <\ H)\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ ∀\ j\ ∈\ gridSteps\ ε,\ 0\ <\ (j\ :\ ℝ)\ *\ ε\ \textasciicircum{}\ 4\ ∧\ (j\ :\ ℝ)\ *\ ε\ \textasciicircum{}\ 4\ ≤\ H}
+\end{leancode}
+\leansource{\texttt{grid\_\allowbreak{}long} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 135–146}
+\begin{leancode}
+\leanline{0}{theorem\ grid\_long\ (B\ :\ ℝ)\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ B\ *\ (1\ +\ Real.log\ (1\ /\ ε))\ /\ ε\ ≤\ (gridLast\ ε\ :\ ℝ)}
+\end{leancode}
+\leansource{\texttt{grid\_\allowbreak{}remainder} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 149–173}
+\begin{leancode}
+\leanline{0}{theorem\ grid\_remainder\ \{A\ r\ :\ ℝ\}\ (ha\ :\ 0\ <\ A)\ (hr\ :\ 0\ <\ r)\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ ∀\ j\ ∈\ gridSteps\ ε,}
+\leanline{6}{2\ *\ A\ *\ Real.exp\ (-(r\ *\ (gridLast\ ε\ :\ ℝ)\ *\ (j\ *\ ε\ \textasciicircum{}\ 4)))\ ≤\ ε\ \textasciicircum{}\ 2\ /\ 2}
+\end{leancode}
+\leansource{\texttt{A1.\allowbreak{}ula\_\allowbreak{}grid\_\allowbreak{}sound} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteGrid.lean, lines 177–190}
+\begin{leancode}
+\leanline{0}{theorem\ A1.ula\_grid\_sound\ [NeZero\ d]\ \{U\ :\ E\ →\ ℝ\}\ (hu\ :\ A1\ U)\ (x\ :\ E)\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ ∀\ N\ :\ ℕ,\ ∀\ j\ ∈\ gridSteps\ ε,}
+\leanline{6}{coldWindowError\ U\ x\ (j\ *\ ε\ \textasciicircum{}\ 4)\ N\ (gridLast\ ε)\ ≤\ ENNReal.ofReal\ (ε\ +\ ε\ \textasciicircum{}\ 2\ /\ 2)\ →}
+\leanline{6}{coldUlaTailError\ U\ x\ (j\ *\ ε\ \textasciicircum{}\ 4)\ N\ ≤\ ENNReal.ofReal\ (ε\ +\ ε\ \textasciicircum{}\ 2)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The smallest grid step and the lower bound on the horizon give a uniform lower bound on elapsed time. The finite-window inequality adds the resulting exponential remainder to the passing tolerance.
+\end{leanbox}
+
+\end{document}

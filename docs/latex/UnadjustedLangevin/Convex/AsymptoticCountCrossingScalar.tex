@@ -1,0 +1,124 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{A sharp count from two transient observations}{A sharp count from two transient observations}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+It is enough to compare the transient to \(h\) on either side of the physical time \(\log(1/h)/r\).
+
+
+\section{\texorpdfstring{Define the observations}{Define the observations}}
+
+
+Round the times \((1\pm\zeta)\log(1/h)/r\) up to ULA grid points. For each fixed \(0<\zeta<1\), require that \(A/h\) tends to infinity at the earlier observation and to zero at the later one.
+
+\begin{leanbox}{Lean: \texttt{coldClock}, \texttt{ColdCrossing}}
+\leansource{\texttt{coldClock} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}AsymptoticCountCrossingScalar.lean, lines 15–15}
+\begin{leancode}
+\leanline{0}{def\ coldClock\ (r\ a\ h\ :\ ℝ)\ :\ ℕ\ :=\ ⌈a\ *\ Real.log\ (1\ /\ h)\ /\ (r\ *\ h)⌉₊}
+\end{leancode}
+\leansource{\texttt{ColdCrossing} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}AsymptoticCountCrossingScalar.lean, lines 19–22}
+\begin{leancode}
+\leanline{0}{def\ ColdCrossing\ (A\ :\ ℝ\ →\ ℕ\ →\ ℝ)\ (r\ :\ ℝ)\ :\ Prop\ :=}
+\leanline{2}{∀\ ζ\ :\ ℝ,\ 0\ <\ ζ\ →\ ζ\ <\ 1\ →}
+\leanline{4}{Tendsto\ (fun\ h\ ↦\ A\ h\ (coldClock\ r\ (1\ -\ ζ)\ h)\ /\ h)\ ({\leanfallback 𝓝}[>]\ 0)\ atTop\ ∧}
+\leanline{4}{Tendsto\ (fun\ h\ ↦\ A\ h\ (coldClock\ r\ (1\ +\ ζ)\ h)\ /\ h)\ ({\leanfallback 𝓝}[>]\ 0)\ ({\leanfallback 𝓝}\ 0)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The definition \texttt{cold\allowbreak{}Clock} rounds the physical time divided by the step to a natural number. Both limits in \texttt{Cold\allowbreak{}Crossing} approach zero through positive step sizes.
+\end{leanbox}
+
+\section{\texorpdfstring{Bracket the optimal count}{Bracket the optimal count}}
+
+
+For a minimizing step between \(c\varepsilon\) and \(D\varepsilon\), the earlier observation exceeds \(2\varepsilon\) and must precede the accurate tail. At \(h=\varepsilon/(b+3\zeta)\) the later observation and bias together meet tolerance. The two clock times yield bounds with arbitrarily small relative slack.
+
+\begin{leanbox}{Lean: \texttt{crossing\_\allowbreak{}slack}, \texttt{crossing\_\allowbreak{}lower}, \texttt{crossing\_\allowbreak{}upper}}
+\leansource{\texttt{crossing\_\allowbreak{}slack} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}AsymptoticCountCrossingScalar.lean, lines 24–39}
+\begin{leancode}
+\leanline{0}{private\ lemma\ crossing\_slack\ \{b\ δ\ :\ ℝ\}\ (hb\ :\ 0\ <\ b)\ (hd\ :\ 0\ <\ δ)\ :}
+\leanline{4}{∃\ ζ\ :\ ℝ,\ 0\ <\ ζ\ ∧\ ζ\ <\ 1\ ∧\ ζ\ <\ b\ ∧}
+\leanline{6}{b\ *\ (1\ -\ δ)\ ≤\ (b\ -\ ζ)\ *\ (1\ -\ ζ)\ ∧}
+\leanline{6}{(b\ +\ 3\ *\ ζ)\ *\ (1\ +\ ζ)\ ≤\ b\ *\ (1\ +\ δ)}
+\end{leancode}
+\leansource{\texttt{crossing\_\allowbreak{}lower} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}AsymptoticCountCrossingScalar.lean, lines 43–67}
+\begin{leancode}
+\leanline{0}{private\ lemma\ crossing\_lower\ (hr\ :\ 0\ <\ r)\ (hz\ :\ ζ\ <\ 1)\ (hb\ :\ ζ\ <\ b)}
+\leanline{4}{(hc\ :\ 0\ <\ c)\ (hD\ :\ 0\ <\ D)\ (he\ :\ 0\ <\ ε)\ (hh\ :\ c\ *\ ε\ ≤\ h)\ (hcap\ :\ h\ ≤\ D\ *\ ε)}
+\leanline{4}{(hC\ :\ Real.log\ D\ ≤\ C)\ (hlog\ :\ C\ ≤\ Real.log\ (1\ /\ ε))}
+\leanline{4}{(hcoef\ :\ b\ *\ (1\ -\ δ)\ ≤\ (b\ -\ ζ)\ *\ (1\ -\ ζ))\ (hs\ :\ (b\ -\ ζ)\ *\ h\ ≤\ ε)}
+\leanline{4}{(hm\ :\ 2\ /\ c\ <\ A\ h\ (coldClock\ r\ (1\ -\ ζ)\ h)\ /\ h)}
+\leanline{4}{(hacc\ :\ ∀\ n\ ≥\ N,\ A\ h\ n\ ≤\ 2\ *\ ε)\ :}
+\leanline{4}{b\ *\ (1\ -\ δ)\ *\ (Real.log\ (1\ /\ ε)\ -\ C)\ ≤\ r\ *\ ε\ *\ N}
+\end{leancode}
+\leansource{\texttt{crossing\_\allowbreak{}upper} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}AsymptoticCountCrossingScalar.lean, lines 69–97}
+\begin{leancode}
+\leanline{0}{private\ lemma\ crossing\_upper\ (hb\ :\ 0\ <\ b)\ (hr\ :\ 0\ <\ r)\ (hz\ :\ 0\ <\ ζ)}
+\leanline{4}{(he\ :\ 0\ <\ ε)\ (hh₁\ :\ h\ ≤\ 1)\ (hx\ :\ h\ =\ ε\ /\ (b\ +\ 3\ *\ ζ))}
+\leanline{4}{(hC\ :\ Real.log\ (b\ +\ 3\ *\ ζ)\ ≤\ C)\ (hlog\ :\ 0\ ≤\ Real.log\ (1\ /\ ε)\ +\ C)}
+\leanline{4}{(hcoef\ :\ (b\ +\ 3\ *\ ζ)\ *\ (1\ +\ ζ)\ ≤\ b\ *\ (1\ +\ δ))}
+\leanline{4}{(hm\ :\ A\ h\ (coldClock\ r\ (1\ +\ ζ)\ h)\ /\ h\ <\ ζ)\ (hs\ :\ B\ h\ ≤\ (b\ +\ ζ)\ *\ h)}
+\leanline{4}{(hu\ :\ ∀\ m\ :\ ℕ,\ A\ h\ m\ +\ B\ h\ ≤\ ε\ →\ N\ ≤\ m)\ :}
+\leanline{4}{r\ *\ ε\ *\ N\ ≤\ b\ *\ (1\ +\ δ)\ *\ (Real.log\ (1\ /\ ε)\ +\ C)\ +\ r\ *\ ε}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof assumes the early observation belongs to the accurate tail and uses the lower step bound to derive a contradiction. For the late observation it applies the sufficient test at the trial step and bounds the rounding error.
+\end{leanbox}
+
+\section{\texorpdfstring{Pass to the limit}{Pass to the limit}}
+
+
+The step bounds keep \(\log(1/h)-\log(1/\varepsilon)\) bounded. With bias slope \(b\), squeezing the normalized count between the two estimates gives \(b/r\).
+
+\begin{leanbox}{Lean: \texttt{cold\_\allowbreak{}limit\_\allowbreak{}of\_\allowbreak{}crossing}}
+\leansource{\texttt{cold\_\allowbreak{}limit\_\allowbreak{}of\_\allowbreak{}crossing} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}AsymptoticCountCrossingScalar.lean, lines 102–148}
+\begin{leancode}
+\leanline{0}{theorem\ cold\_limit\_of\_crossing\ \{M\ :\ ℝ\ →\ ℕ\}}
+\leanline{4}{(hb\ :\ 0\ <\ b)\ (hr\ :\ 0\ <\ r)\ (hbias\ :\ Tendsto\ (fun\ h\ ↦\ B\ h\ /\ h)\ ({\leanfallback 𝓝}[>]\ 0)\ ({\leanfallback 𝓝}\ b))}
+\leanline{4}{(hmix\ :\ ColdCrossing\ A\ r)}
+\leanline{4}{(hneed\ :\ ∃\ c\ D\ :\ ℝ,\ 0\ <\ c\ ∧\ 0\ <\ D\ ∧\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ ∃\ h\ :\ ℝ,}
+\leanline{6}{c\ *\ ε\ ≤\ h\ ∧\ h\ ≤\ D\ *\ ε\ ∧\ B\ h\ ≤\ ε\ ∧\ ∀\ n\ ≥\ M\ ε,\ A\ h\ n\ ≤\ 2\ *\ ε)}
+\leanline{4}{(hsuff\ :\ ∀ᶠ\ h\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ ∀\ ε\ :\ ℝ,\ 0\ <\ ε\ →}
+\leanline{6}{∀\ m\ :\ ℕ,\ A\ h\ m\ +\ B\ h\ ≤\ ε\ →\ M\ ε\ ≤\ m)\ :}
+\leanline{4}{Tendsto\ (fun\ ε\ :\ ℝ\ ↦\ ε\ *\ (M\ ε\ :\ ℝ)\ /\ Real.log\ (1\ /\ ε))\ ({\leanfallback 𝓝}[>]\ 0)\ ({\leanfallback 𝓝}\ (b\ /\ r))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof selects a single slack for both observations and a common threshold where their estimates and the bias bounds hold. It then passes both count inequalities to \texttt{cold\_\allowbreak{}limit\_\allowbreak{}of\_\allowbreak{}envelopes}.
+\end{leanbox}
+
+\end{document}

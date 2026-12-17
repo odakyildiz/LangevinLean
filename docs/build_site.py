@@ -284,20 +284,26 @@ def module_document(path, note, sources, parsed, math, catalog=None):
         math = lambda value: catalog.resolve_html(typeset(value), page)
     lib = next(l for l in LIBRARIES if path.startswith(l))
     if '/LSI/' in path: lib += '/LSI'
+    overview = note.get('overview')
+    overview_page = overview or f'{lib}/exposition/index.html'
+    overview_label = 'Proof overview' if overview else f'{lib} proof overview'
+    notice = '' if overview else reference_notice(lib, supporting=True)
     local_imports = [p for p in imports(sources[path]) if p in sources]
     users = [p for p, source in sources.items() if path in imports(source)]
     summary = math(resolve_prose(note['summary'], path, page))
-    body = (f'<div class="breadcrumb"><a href="{relative(lib+"/exposition/index.html",page)}">'
-            f'{lib} proof overview</a> / {E(path)}</div><header class="hero module-hero">'
+    body = (f'<div class="breadcrumb"><a href="{relative(overview_page,page)}">'
+            f'{overview_label}</a> / {E(path)}</div><header class="hero module-hero">'
             '<div class="eyebrow">Module proof · Mathematics alongside Lean</div>'
-            f'<h1>{E(note["title"])}</h1>' + reference_notice(lib, supporting=True) + summary +
+            f'<h1>{E(note["title"])}</h1>' + notice + summary +
             f'<p class="small"><a href="{relative(path,page)}">Open Lean source</a> · '
             f'<a href="{relative(latex_path(path),page)}" download>Download LaTeX proof</a> · '
             '<a href="#verification">Verify this module</a></p></header>')
     body += '<nav class="jump-nav" aria-label="Module contents"><a href="#proof">Mathematical proof + Lean</a><a href="#dependencies">Proof dependencies</a><a href="#complete-source">Complete source</a></nav>'
     if catalog:
         body += catalog.html_dependencies(path, page=page)
-    body += toolbar() + '<section id="proof" class="section"><h2>Statement and proof</h2>'
+    location = catalog.locations.get(path) if catalog else None
+    number = f'<span class="step-number">{location["section"]}</span>' if location else ''
+    body += toolbar() + f'<section id="proof" class="section"><h2>{number}Statement and proof</h2>'
     if not note['steps']:
         body += '<p>This module assembles or audits the proved declarations in the linked dependency pages below.</p>'
     if path == "IPLA/Standalone.lean":
@@ -309,7 +315,8 @@ def module_document(path, note, sources, parsed, math, catalog=None):
                              name=n, identifier=anchor(n)) for n in step['declarations'])
         if not step['declarations'] and path != 'IPLA/Standalone.lean':
             cards = code(path,1,len(sources[path].splitlines()),sources,page,'context',identifier=f'context-step-{i}')
-        body += (f'<article class="proof-step" id="step-{i}"><h3><span class="step-number">{i:02}</span>'
+        step_number = location['steps'][i - 1]['section'] if location else f'{i:02}'
+        body += (f'<article class="proof-step" id="step-{i}"><h3><span class="step-number">{step_number}</span>'
                  f'{E(step["title"])} <a class="permalink" href="#step-{i}" aria-label="Link to proof step {i}">§</a></h3>'
                  '<div class="pair"><div class="math-pane"><div class="pane-label">Mathematical statement and proof</div>'
                  + math(proof_source_links(resolve_prose(step['body'], path, page),path,step['declarations'],sources,parsed))
@@ -335,7 +342,6 @@ def module_document(path, note, sources, parsed, math, catalog=None):
         from report_citations import citation_panel, report_owner
         library = report_owner(path)
         plan = catalog.plans[library]
-        location = catalog.locations.get(path)
         body += (citation_panel(library, plan['title'], plan['revision'], page, section=location)
                  if location else citation_panel(None, None, None, page))
     return page, shell(page, note['title'], render_prose_math(body, math))
@@ -574,6 +580,7 @@ def main():
     args = parser.parse_args()
     sources, parsed, notes = load()
     from site_content import CONFIG, home_document, project_document
+    from convex_ula_content import CONVEX_ULA_PAGE, convex_ula_document
     from average_content import AVERAGE_PAGES
     from ipla_application_content import IPLA_APPLICATION_PAGES
     supplement_pages = {**AVERAGE_PAGES, **IPLA_APPLICATION_PAGES}
@@ -608,6 +615,7 @@ def main():
                                         'references':[(first['file'], first['name'])]})
             outputs['docs/latex/'+lib+'/Overview.tex'] = latex_document(lib+'/Overview.lean',overview,notes,catalog,sources,parsed)
     outputs['index.html'] = project_document(notes,catalog)
+    outputs[CONVEX_ULA_PAGE] = convex_ula_document(sources, parsed)
     from build_pbgso import outputs as pbgso_outputs, authoring_inputs as pbgso_inputs
     outputs.update(pbgso_outputs())
     from build_latent_diffusion import outputs as latent_outputs, authoring_inputs as latent_inputs
@@ -621,7 +629,7 @@ def main():
         catalog.plans, indent=2, ensure_ascii=False) + '\n'
     for page, config in supplement_pages.items():
         outputs[page] = supplement_document(page, config, sources, parsed, math, catalog)
-    inputs = ['docs/math_notation.py','docs/report_citations.py','docs/report_links.py','docs/build_site.py','docs/full_proofs.py','docs/site_content.py','docs/classical_proofs.py','docs/entropy_content.py',
+    inputs = ['docs/math_notation.py','docs/report_citations.py','docs/report_links.py','docs/build_site.py','docs/full_proofs.py','docs/site_content.py','docs/convex_ula_content.py','docs/classical_proofs.py','docs/entropy_content.py',
               'docs/kinetic_content.py','docs/kinetic_overviews.py','docs/average_content.py','docs/wasserstein_mixing_content.py','docs/ipla_application_content.py','docs/references.py',
               'docs/paper_sources.py','docs/paper_sources_classical.py','docs/paper_sources_kinetic.py','docs/paper_sources_wasserstein.py',
               'docs/assets/site.css','docs/assets/site.js','docs/assets/diagrams.js',

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Source-derived, statement-first report for the latent-diffusion manuscript.
 
-Every displayed Lean contract is extracted from the current Lean source.  This
-builder is deliberately independent of the published report/PDF catalogue.
+Every displayed Lean contract is extracted from the current Lean source.
 Use --check to verify all generated files without modifying the working tree.
 """
 from __future__ import annotations
@@ -604,8 +603,8 @@ def overview(sources, parsed, math):
             '<a href="paper/supp_aistats.html">Supplement with line numbers</a> · '
             '<a href="source_audit.md">Source audit and coverage</a> · '
             '<a href="source_inventory.json">Exact source inventory</a></p></header>'
-            '<p class="proof-download"><a href="' + relative('docs/pdf/LatentDiffusion/FullProof.pdf', PAGE) + '" download>Download full proof (PDF)</a> · '
-            '<a href="' + relative('docs/latex/LatentDiffusion/FullProof.tex', PAGE) + '" download>Download full proof (LaTeX)</a></p>'
+            '<p class="proof-download"><a href="' + relative('docs/latex/LatentDiffusion/FullProof.tex', PAGE)
+            + '" download>Download full proof (LaTeX)</a></p>'
             '<nav class="jump-nav" aria-label="Report contents"><a href="#paper-correspondence">Paper correspondence</a><a href="#assumptions">Paper assumptions</a>'
             '<a href="#source-regularity">Extra assumptions</a><a href="#source-results">Paper results</a><a href="#source-corrections">Corrections</a>'
             '<a href="#source-contracts">Supporting definitions</a><a href="#new-theory">Additional results</a>'
@@ -926,10 +925,11 @@ def verify_outputs(result, sources, parsed):
             destination = (ROOT / path).parent / unquote(parts.path) if parts.path else ROOT / path
             destination = destination.resolve()
             target = destination.relative_to(ROOT).as_posix()
-            # The report is compiled from the generated LaTeX after this build.
-            report = target in ("docs/pdf/LatentDiffusion/FullProof.pdf", "docs/latex/LatentDiffusion/FullProof.tex",
-                                "docs/bib/LatentDiffusion.bib")
-            if target not in result and not destination.is_file() and not report:
+            if destination.suffix.lower() == ".pdf":
+                raise ValueError(f"Unexpected local proof PDF: {path}: {href}")
+            # The shared site builder writes these downloads after the overview.
+            download = target in ("docs/latex/LatentDiffusion/FullProof.tex", "docs/bib/LatentDiffusion.bib")
+            if target not in result and not destination.is_file() and not download:
                 raise ValueError(f"Broken local link: {path}: {href}")
             if parts.fragment and destination.suffix == ".html":
                 linked = html_pages.get(target)

@@ -12,7 +12,7 @@ import re
 from html.parser import HTMLParser
 
 
-from report_citations import REPORT_ORDER, REPORTS, report_owner
+from report_citations import REPORT_ORDER, REPORTS, overview_page, report_owner
 
 VOLUMES = REPORT_ORDER
 
@@ -42,7 +42,7 @@ def _volume_plans(configurations, notes, sources):
     The union is important: a helper first needed by a particle report still
     belongs in its earlier ULA report, so every citation has a real destination.
     """
-    from build_site import imports
+    from build_site import imports, module_page
 
     libraries = [library for library in VOLUMES if library in configurations]
     roots = {library: _configuration_roots(configurations[library]) for library in libraries}
@@ -72,10 +72,11 @@ def _volume_plans(configurations, notes, sources):
             visit(root)
     # Publish the additional mathematical lemmas in the atlas as well, so a
     # proof page never supplies a citation to a report that omits its result.
-    # Aggregate imports, audit pages and the generated standalone bundle have
-    # no declarations of their own and are not mathematical report sections.
+    # Leave separately authored overviews outside these reports. Aggregate
+    # imports, audit pages and the generated bundle have no sections of their own.
     for path, note in notes.items():
-        if path != 'IPLA/Standalone.lean' and any(step['declarations'] for step in note['steps']):
+        if (path != 'IPLA/Standalone.lean' and not note.get('overview')
+                and any(step['declarations'] for step in note['steps'])):
             visit(path)
     owners = {path: report_owner(path) for path in order}
     if any(owner not in libraries for owner in owners.values()):
@@ -107,13 +108,13 @@ def _volume_plans(configurations, notes, sources):
             section = f"3.{section_index}"
             details[path] = {
                 "title": note["title"], "section": section,
-                "anchor": "section." + section,
+                "page": module_page(path), "anchor": "proof",
                 "source_sha256": _digest(sources[path]),
                 "summary_sha256": _digest(note["summary"]),
                 "proof_steps": len(note["steps"]),
                 "declarations": [name for step in note["steps"] for name in step["declarations"]],
                 "steps": [{"title": step["title"], "section": f"{section}.{i}",
-                           "anchor": f"subsection.{section}.{i}",
+                           "page": module_page(path), "anchor": f"step-{i}",
                            "body_sha256": _digest(step["body"]),
                            "lean_sha256": _digest(step.get("lean", "")),
                            "declarations": step["declarations"]}
@@ -124,7 +125,8 @@ def _volume_plans(configurations, notes, sources):
             if result["name"] not in details[result["file"]]["declarations"]:
                 raise ValueError(f"Missing main theorem proof: {library}: {result['name']}")
             results.append(dict(configuration=library, file=result["file"],
-                                name=result["name"], title=result["title"], section=f"1.{i}"))
+                                name=result["name"], title=result["title"], section=f"1.{i}",
+                                page=overview_page(library), anchor=f"result-{i}"))
         content = {"title": config["title"], "results": config["results"],
                    "proof": config.get("proof", []), "modules": details,
                    "earlier_reports": {earlier: plans[earlier]["revision"] for earlier in dependencies}}
@@ -138,7 +140,7 @@ def _volume_plans(configurations, notes, sources):
             "title": config["title"], "revision": revision,
             "report_number": REPORTS[library]["number"],
             "latex": f"docs/latex/{library}/FullProof.tex",
-            "pdf": f"docs/pdf/{library}/FullProof.pdf",
+            "page": overview_page(library),
             "configurations": [library], "roots": roots[library],
             "modules": owned, "module_details": details, "results": results,
             "referenced_modules": borrowed, "earlier_reports": dependencies,

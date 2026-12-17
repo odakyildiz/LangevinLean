@@ -1,0 +1,108 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Transport from overlap and radial excess}{Transport from overlap and radial excess}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+Let \(\mu,\nu\) be probability measures satisfying \(\mu(A)\le\nu(A)+t\) for every measurable \(A\). If each expectation of \((\|x-c\|^2-R^2)_+\) is at most \(b\ge0\), then
+\[W_2(\mu,\nu)\le2\sqrt{R^2t+b}.\]
+
+
+\section{\texorpdfstring{Split and couple the remainders}{Split and couple the remainders}}
+
+
+A Hahn decomposition identifies a common measure \(\sigma\) and remainders \(\mu-\sigma=\alpha,\ \nu-\sigma=\beta\) of equal mass \(m\le t\). For \(m > 0\), the measure \((\alpha\otimes\beta)/m\) has the required residual marginals.
+
+\begin{leanbox}{Lean: \texttt{measure\_\allowbreak{}overlap\_\allowbreak{}decomposition}, \texttt{residual\_\allowbreak{}coupling}}
+\leansource{\texttt{measure\_\allowbreak{}overlap\_\allowbreak{}decomposition} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}MeasureOverlap.lean, lines 24–51}
+\begin{leancode}
+\leanline{0}{theorem\ measure\_overlap\_decomposition\ \{E\ :\ Type*\}\ [MeasurableSpace\ E]}
+\leanline{4}{(μ\ ν\ :\ Measure\ E)\ [IsProbabilityMeasure\ μ]\ [IsProbabilityMeasure\ ν]\ \{t\ :\ ℝ\}}
+\leanline{4}{(htv\ :\ ∀\ A,\ MeasurableSet\ A\ →\ μ.real\ A\ ≤\ ν.real\ A\ +\ t)\ :}
+\leanline{4}{∃\ σ\ α\ β\ :\ Measure\ E,\ μ\ =\ σ\ +\ α\ ∧\ ν\ =\ σ\ +\ β\ ∧}
+\leanline{6}{α.real\ univ\ =\ β.real\ univ\ ∧\ α.real\ univ\ ≤\ t}
+\end{leancode}
+\leansource{\texttt{residual\_\allowbreak{}coupling} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}MeasureOverlap.lean, lines 55–69}
+\begin{leancode}
+\leanline{0}{private\ theorem\ residual\_coupling\ \{E\ :\ Type*\}\ [MeasurableSpace\ E]}
+\leanline{4}{(α\ β\ :\ Measure\ E)\ [IsFiniteMeasure\ α]\ [IsFiniteMeasure\ β]}
+\leanline{4}{(heq\ :\ α.real\ univ\ =\ β.real\ univ)\ :}
+\leanline{4}{∃\ ρ\ :\ Measure\ (E\ ×\ E),\ ρ.map\ Prod.fst\ =\ α\ ∧\ ρ.map\ Prod.snd\ =\ β}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The zero mass case uses the zero measure. All operations use finite measures, so the construction applies even to singular laws.
+\end{leanbox}
+
+\section{\texorpdfstring{Bound the transport cost}{Bound the transport cost}}
+
+
+The residual second moment about \(c\) is at most \(R^2t+b\) on each side. Since \(\|x-y\|^2\le2\|x-c\|^2+2\|y-c\|^2\), the cost in squared distance is at most \(4(R^2t+b)\). The common part moves zero distance.
+
+\begin{leanbox}{Lean: \texttt{residual\_\allowbreak{}moment\_\allowbreak{}le}, \texttt{residual\_\allowbreak{}transport\_\allowbreak{}cost}, \texttt{wasserstein2\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}overlap}}
+\leansource{\texttt{residual\_\allowbreak{}moment\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}MeasureOverlap.lean, lines 75–96}
+\begin{leancode}
+\leanline{0}{private\ theorem\ residual\_moment\_le\ (μ\ α\ :\ Measure\ E)\ [IsFiniteMeasure\ α]\ (c\ :\ E)}
+\leanline{4}{\{t\ R\ b\ :\ ℝ\}\ (hle\ :\ α\ ≤\ μ)\ (hm\ :\ α.real\ univ\ ≤\ t)}
+\leanline{4}{(hμ\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (max\ (‖x\ -\ c‖\ \textasciicircum{}\ 2\ -\ R\ \textasciicircum{}\ 2)\ 0)\ ∂μ)\ ≤\ ENNReal.ofReal\ b)}
+\leanline{4}{(hb\ :\ 0\ ≤\ b)\ :}
+\leanline{4}{(∫⁻\ x,\ ENNReal.ofReal\ (‖x\ -\ c‖\ \textasciicircum{}\ 2)\ ∂α)\ ≤\ ENNReal.ofReal\ (R\ \textasciicircum{}\ 2\ *\ t\ +\ b)}
+\end{leancode}
+\leansource{\texttt{residual\_\allowbreak{}transport\_\allowbreak{}cost} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}MeasureOverlap.lean, lines 99–133}
+\begin{leancode}
+\leanline{0}{private\ theorem\ residual\_transport\_cost\ (α\ β\ :\ Measure\ E)\ (ρ\ :\ Measure\ (E\ ×\ E))}
+\leanline{4}{(c\ :\ E)\ (hf\ :\ ρ.map\ Prod.fst\ =\ α)\ (hs\ :\ ρ.map\ Prod.snd\ =\ β)}
+\leanline{4}{\{B\ :\ ℝ\}\ (hB\ :\ 0\ ≤\ B)}
+\leanline{4}{(hα\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (‖x\ -\ c‖\ \textasciicircum{}\ 2)\ ∂α)\ ≤\ ENNReal.ofReal\ B)}
+\leanline{4}{(hβ\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (‖x\ -\ c‖\ \textasciicircum{}\ 2)\ ∂β)\ ≤\ ENNReal.ofReal\ B)\ :}
+\leanline{4}{(∫⁻\ p,\ ENNReal.ofReal\ (‖p.1\ -\ p.2‖\ \textasciicircum{}\ 2)\ ∂ρ)\ ≤\ ENNReal.ofReal\ (4\ *\ B)}
+\end{leancode}
+\leansource{\texttt{wasserstein2\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}overlap} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}MeasureOverlap.lean, lines 137–176}
+\begin{leancode}
+\leanline{0}{theorem\ wasserstein2\_le\_of\_overlap\ (μ\ ν\ :\ Measure\ E)}
+\leanline{4}{[IsProbabilityMeasure\ μ]\ [IsProbabilityMeasure\ ν]\ (c\ :\ E)\ \{t\ R\ b\ :\ ℝ\}}
+\leanline{4}{(htv\ :\ ∀\ A,\ MeasurableSet\ A\ →\ μ.real\ A\ ≤\ ν.real\ A\ +\ t)}
+\leanline{4}{(hμ\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (max\ (‖x\ -\ c‖\ \textasciicircum{}\ 2\ -\ R\ \textasciicircum{}\ 2)\ 0)\ ∂μ)\ ≤\ ENNReal.ofReal\ b)}
+\leanline{4}{(hν\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (max\ (‖x\ -\ c‖\ \textasciicircum{}\ 2\ -\ R\ \textasciicircum{}\ 2)\ 0)\ ∂ν)\ ≤\ ENNReal.ofReal\ b)}
+\leanline{4}{(hb\ :\ 0\ ≤\ b)\ :}
+\leanline{4}{wasserstein2\ μ\ ν\ ≤\ ENNReal.ofReal\ (Real.sqrt\ (4\ *\ (R\ \textasciicircum{}\ 2\ *\ t\ +\ b)))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Add the diagonal image of \(\sigma\) to the residual coupling, then compare its root mean square cost with the infimum defining \(W_2\).
+\end{leanbox}
+
+\end{document}

@@ -1,0 +1,88 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Iteration of the common-noise coupling}{Iteration of the common-noise coupling}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+The two positions form a joint Markov chain because one Gaussian vector updates both of them.
+
+
+\section{\texorpdfstring{Control partial blocks}{Control partial blocks}}
+
+
+For \(hL\le1\), the distance between the two trajectories is nonincreasing along each realization of the common noise.
+
+\begin{leanbox}{Lean: \texttt{ula\_\allowbreak{}pair\_\allowbreak{}antitone}}
+\leansource{\texttt{ula\_\allowbreak{}pair\_\allowbreak{}antitone} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}PairIteration.lean, lines 23–34}
+\begin{leancode}
+\leanline{0}{theorem\ ula\_pair\_antitone\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)}
+\leanline{4}{(hstep\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 1)\ (x\ y\ :\ E)\ (w\ :\ ℕ\ →\ E)\ \{i\ n\ :\ ℕ\}\ (hle\ :\ i\ ≤\ n)\ :}
+\leanline{4}{‖synchronousPosition\ U\ h\ x\ w\ n\ -\ synchronousPosition\ U\ h\ y\ w\ n‖\ ≤}
+\leanline{6}{‖synchronousPosition\ U\ h\ x\ w\ i\ -\ synchronousPosition\ U\ h\ y\ w\ i‖}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Induction from the earlier time uses \texttt{convex\_\allowbreak{}proposal\_\allowbreak{}nonexpansive} with the same noise vector on both sides at each successor step.
+\end{leanbox}
+
+\section{\texorpdfstring{Iterate a weighted inequality}{Iterate a weighted inequality}}
+
+
+If a block contracts squared distance times a weight \(W\ge1\) by \(q\), conditioning on successive endpoints bounds the expected squared distance after \(j\) blocks by \(q^j\|x-y\|^2W(x,y)\).
+
+\begin{leanbox}{Lean: \texttt{ula\_\allowbreak{}pair\_\allowbreak{}iterate}}
+\leansource{\texttt{ula\_\allowbreak{}pair\_\allowbreak{}iterate} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}PairIteration.lean, lines 38–110}
+\begin{leancode}
+\leanline{0}{theorem\ ula\_pair\_iterate\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))}
+\leanline{4}{(h\ :\ ℝ)\ (m\ :\ ℕ)\ (W\ :\ E\ →\ E\ →\ ℝ)\ (hW\ :\ Measurable\ (Function.uncurry\ W))}
+\leanline{4}{(hW1\ :\ ∀\ x\ y,\ 1\ ≤\ W\ x\ y)\ (q\ :\ ℝ)\ (hq\ :\ 0\ ≤\ q)}
+\leanline{4}{(hblock\ :\ ∀\ x\ y\ :\ E,\ (∫⁻\ w,\ ENNReal.ofReal}
+\leanline{6}{(‖synchronousPosition\ U\ h\ x\ w\ m\ -\ synchronousPosition\ U\ h\ y\ w\ m‖\ \textasciicircum{}\ 2\ *}
+\leanline{8}{W\ (synchronousPosition\ U\ h\ x\ w\ m)\ (synchronousPosition\ U\ h\ y\ w\ m))}
+\leanline{8}{∂synchronousGaussian)\ ≤\ ENNReal.ofReal\ (q\ *\ (‖x\ -\ y‖\ \textasciicircum{}\ 2\ *\ W\ x\ y)))}
+\leanline{4}{(j\ :\ ℕ)\ (x\ y\ :\ E)\ :}
+\leanline{4}{(∫⁻\ w,\ ENNReal.ofReal}
+\leanline{6}{(‖synchronousPosition\ U\ h\ x\ w\ (m\ *\ j)\ -\ synchronousPosition\ U\ h\ y\ w\ (m\ *\ j)‖\ \textasciicircum{}\ 2)}
+\leanline{6}{∂synchronousGaussian)\ ≤\ ENNReal.ofReal\ (q\ \textasciicircum{}\ j\ *\ (‖x\ -\ y‖\ \textasciicircum{}\ 2\ *\ W\ x\ y))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof packages both paths as one Markov chain on pairs. Integrating first over the noise gives a block estimate for any joint starting law, which can then be iterated by induction.
+\end{leanbox}
+
+\end{document}

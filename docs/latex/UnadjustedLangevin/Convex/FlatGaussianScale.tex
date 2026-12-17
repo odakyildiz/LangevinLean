@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{The scale of a spherical Gaussian}{The scale of a spherical Gaussian}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+For \(U(x)=\alpha\|x\|^2/2\), \(\alpha > 0\), the root mean square target radius is \(b=\sqrt{d/\alpha}\). With a point mass at zero, persistent absolute \(W_2\) error at most \(\varepsilon > 0\) forces
+\[\alpha b h\le4\varepsilon,\qquad N\ge\frac{b}{8\varepsilon}\max(1-\varepsilon/b,0)^2.\]
+
+
+\section{\texorpdfstring{Derive the step and count restrictions}{Derive the step and count restrictions}}
+
+
+The second moment satisfies \(m_{n+1}=(1-\alpha h)^2m_n+2hd\). If \(m_n\le(b+\varepsilon)^2\) for all \(n\ge N\), then \(b^2\le(1-\alpha h/2)(b+\varepsilon)^2\). This implies stability and the step restriction. Since \(m_0=0\), stability gives \(m_N\le2hdN\). Use \(m_N\ge\max(b-\varepsilon,0)^2\) and eliminate \(h\).
+
+\begin{leanbox}{Lean: \texttt{flatGaussian\_\allowbreak{}iteration\_\allowbreak{}lower\_\allowbreak{}of\_\allowbreak{}recurrence}}
+\leansource{\texttt{flatGaussian\_\allowbreak{}iteration\_\allowbreak{}lower\_\allowbreak{}of\_\allowbreak{}recurrence} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FlatGaussianScale.lean, lines 26–81}
+\begin{leancode}
+\leanline{0}{theorem\ flatGaussian\_iteration\_lower\_of\_recurrence}
+\leanline{4}{\{d\ α\ h\ ε\ b\ :\ ℝ\}\ (hd\ :\ 0\ <\ d)\ (ha\ :\ 0\ <\ α)\ (hh\ :\ 0\ <\ h)}
+\leanline{4}{(hε\ :\ 0\ <\ ε)\ (hb\ :\ 0\ <\ b)\ (hscale\ :\ d\ =\ α\ *\ b\ \textasciicircum{}\ 2)}
+\leanline{4}{(m\ :\ ℕ\ →\ ℝ)\ (h0\ :\ m\ 0\ =\ 0)\ (hn\ :\ ∀\ n,\ 0\ ≤\ m\ n)}
+\leanline{4}{(hstep\ :\ ∀\ n,\ m\ (n\ +\ 1)\ =\ (1\ -\ α\ *\ h)\ \textasciicircum{}\ 2\ *\ m\ n\ +\ 2\ *\ h\ *\ d)}
+\leanline{4}{(N\ :\ ℕ)\ (hacc\ :\ ∀\ n\ ≥\ N,\ |Real.sqrt\ (m\ n)\ -\ b|\ ≤\ ε)\ :}
+\leanline{4}{α\ *\ b\ *\ h\ ≤\ 4\ *\ ε\ ∧}
+\leanline{4}{max\ (1\ -\ ε\ /\ b)\ 0\ \textasciicircum{}\ 2\ *\ b\ /\ (8\ *\ ε)\ ≤\ (N\ :\ ℝ)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The scalar argument uses only the recurrence and the full tail of the sequence. In particular it derives \(\alpha h < 2\).
+\end{leanbox}
+
+\section{\texorpdfstring{Apply the calculation to the Gibbs law}{Apply the calculation to the Gibbs law}}
+
+
+The reverse triangle inequality in \(L^2\) bounds the absolute difference of the two root mean square radii by \(W_2\). The gradient \(\nabla U(x)=\alpha x\) gives the recurrence for the ordinary ULA transition.
+
+\begin{leanbox}{Lean: \texttt{abs\_\allowbreak{}rms\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}wasserstein}, \texttt{flatGaussianPotential}, \texttt{flatGaussian\_\allowbreak{}hasGradientAt} and 1 more}
+\leansource{\texttt{abs\_\allowbreak{}rms\_\allowbreak{}sub\_\allowbreak{}le\_\allowbreak{}wasserstein} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FlatGaussianScale.lean, lines 87–111}
+\begin{leancode}
+\leanline{0}{private\ lemma\ abs\_rms\_sub\_le\_wasserstein\ \{μ\ π\ :\ Measure\ H\}}
+\leanline{4}{(hμ\ :\ MemLp\ id\ 2\ μ)\ (hπ\ :\ MemLp\ id\ 2\ π)\ (hf\ :\ wasserstein2\ μ\ π\ ≠\ ⊤)\ :}
+\leanline{4}{|Real.sqrt\ (∫\ x,\ ‖x‖\ \textasciicircum{}\ 2\ ∂μ)\ -\ Real.sqrt\ (∫\ x,\ ‖x‖\ \textasciicircum{}\ 2\ ∂π)|\ ≤\ wasserstein2Real\ μ\ π}
+\end{leancode}
+\leansource{\texttt{flatGaussianPotential} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FlatGaussianScale.lean, lines 114–114}
+\begin{leancode}
+\leanline{0}{def\ flatGaussianPotential\ (α\ :\ ℝ)\ (x\ :\ H)\ :=\ (α\ /\ 2)\ *\ ‖x‖\ \textasciicircum{}\ 2}
+\end{leancode}
+\leansource{\texttt{flatGaussian\_\allowbreak{}hasGradientAt} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FlatGaussianScale.lean, lines 117–123}
+\begin{leancode}
+\leanline{0}{private\ lemma\ flatGaussian\_hasGradientAt\ (α\ :\ ℝ)\ (x\ :\ H)\ :}
+\leanline{4}{HasGradientAt\ (flatGaussianPotential\ α)\ (α\ •\ x)\ x}
+\end{leancode}
+\leansource{\texttt{flatGaussian\_\allowbreak{}persistent\_\allowbreak{}iteration\_\allowbreak{}lower} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FlatGaussianScale.lean, lines 128–196}
+\begin{leancode}
+\leanline{0}{theorem\ flatGaussian\_persistent\_iteration\_lower}
+\leanline{4}{\{α\ h\ ε\ :\ ℝ\}\ (ha\ :\ 0\ <\ α)\ (hh\ :\ 0\ <\ h)\ (hε\ :\ 0\ <\ ε)}
+\leanline{4}{(hd\ :\ 0\ <\ Module.finrank\ ℝ\ H)\ (N\ :\ ℕ)}
+\leanline{4}{(hacc\ :\ ∀\ n\ ≥\ N,\ wasserstein2}
+\leanline{6}{((ulaLawStep\ (flatGaussianPotential\ α)\ h)\textasciicircum{}[n]\ (Measure.dirac\ (0\ :\ H)))}
+\leanline{6}{(gibbsMeasure\ (flatGaussianPotential\ α))\ ≠\ ⊤\ ∧\ wasserstein2Real}
+\leanline{6}{((ulaLawStep\ (flatGaussianPotential\ α)\ h)\textasciicircum{}[n]\ (Measure.dirac\ (0\ :\ H)))}
+\leanline{6}{(gibbsMeasure\ (flatGaussianPotential\ α))\ ≤\ ε)\ :}
+\leanline{4}{let\ b\ :=\ Real.sqrt\ ((Module.finrank\ ℝ\ H\ :\ ℝ)\ /\ α)}
+\leanline{4}{α\ *\ b\ *\ h\ ≤\ 4\ *\ ε\ ∧\ max\ (1\ -\ ε\ /\ b)\ 0\ \textasciicircum{}\ 2\ *\ b\ /\ (8\ *\ ε)\ ≤\ (N\ :\ ℝ)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Take the identity projection in both directions and identify the target moment with \(d/\alpha\). The starting point is fixed at zero in this example.
+\end{leanbox}
+
+\end{document}

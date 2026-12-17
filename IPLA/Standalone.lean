@@ -7672,14 +7672,12 @@ and an independent standard Gaussian proposal innovation. -/
 def malaPairMeasure (U : H → ℝ) : Measure (H × H) :=
   (gibbsMeasure U).prod (stdGaussian H)
 
-/-- The cubic amplitude envelope is squarely a consequence of the original
-potential assumptions and the standard Gaussian law. -/
-theorem malaAmplitude_memLp_three (U : H → ℝ) (m : ℝ) (L : ℝ≥0)
-    (hm : 0 < m) (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+/-- A cubic Gibbs moment controls the cubic Gaussian proposal envelope. -/
+theorem malaAmplitude_memLp_three_of_memLp_id (U : H → ℝ) (L : ℝ≥0)
+    [IsProbabilityMeasure (gibbsMeasure U)]
+    (hx : MemLp (fun x : H ↦ x) 3 (gibbsMeasure U))
     (hLip : LipschitzWith L (gradient U)) :
     MemLp (fun p : H × H ↦ malaAmplitude U p.1 p.2) 3 (malaPairMeasure U) := by
-  have := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
-  have hx := memLp_three_id_gibbsMeasure U m hm hdiff hsc
   have hcenter : MemLp (fun x ↦ gradient U x - gradient U 0) 3 (gibbsMeasure U) :=
     (centered_lipschitz hLip).comp_memLp (by simp) hx
   have hg : MemLp (gradient U) 3 (gibbsMeasure U) := by
@@ -7692,6 +7690,14 @@ theorem malaAmplitude_memLp_three (U : H → ℝ) (m : ℝ) (L : ℝ≥0)
   have hz' := hz.comp_measurePreserving
     (measurePreserving_snd (μ := gibbsMeasure U) (ν := stdGaussian H))
   exact hg'.norm.add (hz'.norm.const_mul (Real.sqrt 2))
+
+/-- Strong convexity supplies the Gibbs moment for the proposal envelope. -/
+theorem malaAmplitude_memLp_three (U : H → ℝ) (m : ℝ) (L : ℝ≥0)
+    (hm : 0 < m) (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+    (hLip : LipschitzWith L (gradient U)) :
+    MemLp (fun p : H × H ↦ malaAmplitude U p.1 p.2) 3 (malaPairMeasure U) := by
+  letI := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
+  exact malaAmplitude_memLp_three_of_memLp_id U L (memLp_three_id_gibbsMeasure U m hm hdiff hsc) hLip
 
 /-- The cubic rejection envelope has a finite ordinary integral. -/
 theorem malaAmplitude_cube_integrable (U : H → ℝ) (m : ℝ) (L : ℝ≥0)
@@ -7714,6 +7720,31 @@ theorem malaRejectionConstant_nonneg (U : H → ℝ) (L : ℝ≥0) :
   apply mul_nonneg (by positivity)
   exact integral_nonneg fun p ↦ pow_nonneg (malaAmplitude_nonneg U p.1 p.2) 3
 
+/-- The cubic proposal envelope gives integrability and the rejection bound. -/
+theorem malaRejectionDisplacement_integrable_and_bound (U : H → ℝ) (h : ℝ) (L : ℝ≥0)
+    (hh : 0 < h) (h1 : h ≤ 1)
+    (hdiff : Differentiable ℝ U) (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable (fun p : H × H ↦ malaAmplitude U p.1 p.2 ^ 3) (malaPairMeasure U)) :
+    Integrable (fun p : H × H ↦ malaRejectionDisplacement U h p.1 p.2)
+      (malaPairMeasure U) ∧
+    (∫ p : H × H, malaRejectionDisplacement U h p.1 p.2 ∂malaPairMeasure U) ≤
+      malaRejectionConstant U L * h * Real.sqrt h := by
+  have henv := (hCube.const_mul ((L : ℝ) * (2 + (L : ℝ)))).const_mul (h * Real.sqrt h)
+  have hU : Continuous U := hdiff.continuous
+  have hg : Continuous (gradient U) := hLip.continuous
+  have hmeas : Continuous (fun p : H × H ↦ malaRejectionDisplacement U h p.1 p.2) := by
+    unfold malaRejectionDisplacement malaLogRatio malaProposal
+    fun_prop
+  have hint := henv.mono' hmeas.aestronglyMeasurable (Filter.Eventually.of_forall fun p ↦ by
+    rw [Real.norm_eq_abs, abs_of_nonneg (malaRejectionDisplacement_nonneg U h p.1 p.2)]
+    exact malaRejectionDisplacement_pointwise U h L hh h1 hdiff hLip p.1 p.2)
+  refine ⟨hint, ?_⟩
+  have hb := integral_mono hint henv
+    (fun p ↦ malaRejectionDisplacement_pointwise U h L hh h1 hdiff hLip p.1 p.2)
+  simp only [integral_const_mul] at hb
+  unfold malaRejectionConstant
+  nlinarith [hb]
+
 /-- The actual expected rejected displacement is integrable for every
 positive step of length at most one. -/
 theorem malaRejectionDisplacement_integrable (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
@@ -7721,17 +7752,9 @@ theorem malaRejectionDisplacement_integrable (U : H → ℝ) (m h : ℝ) (L : �
     (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
     (hLip : LipschitzWith L (gradient U)) :
     Integrable (fun p : H × H ↦ malaRejectionDisplacement U h p.1 p.2)
-      (malaPairMeasure U) := by
-  have henv := ((malaAmplitude_cube_integrable U m L hm hdiff hsc hLip).const_mul
-    ((L : ℝ) * (2 + (L : ℝ)))).const_mul (h * Real.sqrt h)
-  have hU : Continuous U := hdiff.continuous
-  have hg : Continuous (gradient U) := hLip.continuous
-  have hmeas : Continuous (fun p : H × H ↦ malaRejectionDisplacement U h p.1 p.2) := by
-    unfold malaRejectionDisplacement malaLogRatio malaProposal
-    fun_prop
-  refine henv.mono' hmeas.aestronglyMeasurable (Filter.Eventually.of_forall fun p ↦ ?_)
-  rw [Real.norm_eq_abs, abs_of_nonneg (malaRejectionDisplacement_nonneg U h p.1 p.2)]
-  exact malaRejectionDisplacement_pointwise U h L hh h1 hdiff hLip p.1 p.2
+      (malaPairMeasure U) :=
+  (malaRejectionDisplacement_integrable_and_bound U h L hh h1 hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip)).1
 
 /-- The integrated MALA rejection error is `O(h^(3/2))` from the original
 strong-convexity and Lipschitz-gradient assumptions. The constant is finite
@@ -7741,15 +7764,9 @@ theorem malaRejectionDisplacement_integral_bound (U : H → ℝ) (m h : ℝ) (L 
     (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
     (hLip : LipschitzWith L (gradient U)) :
     (∫ p : H × H, malaRejectionDisplacement U h p.1 p.2 ∂malaPairMeasure U) ≤
-      malaRejectionConstant U L * h * Real.sqrt h := by
-  have henv := ((malaAmplitude_cube_integrable U m L hm hdiff hsc hLip).const_mul
-    ((L : ℝ) * (2 + (L : ℝ)))).const_mul (h * Real.sqrt h)
-  have hb := integral_mono
-    (malaRejectionDisplacement_integrable U m h L hm hh h1 hdiff hsc hLip) henv
-    (fun p ↦ malaRejectionDisplacement_pointwise U h L hh h1 hdiff hLip p.1 p.2)
-  simp only [integral_const_mul] at hb
-  unfold malaRejectionConstant
-  nlinarith [hb]
+      malaRejectionConstant U L * h * Real.sqrt h :=
+  (malaRejectionDisplacement_integrable_and_bound U h L hh h1 hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip)).2
 
 /-- A step-independent finite real constant controls all sufficiently small
 MALA rejection errors. No moment or differentiability-of-gradient premise is
@@ -8149,10 +8166,8 @@ theorem malaProposal_nonexpansive (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
 
 /-- The expected distance after choosing acceptance or rejection is bounded
 by the old distance plus the rejected proposal displacement. -/
-theorem malaCoupledStep_pointwise (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
-    (hm : 0 < m) (hh : 0 ≤ h) (hsmall : h ≤ 2 / (m + (L : ℝ)))
-    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
-    (hLip : LipschitzWith L (gradient U)) (x y ξ : H) :
+theorem malaCoupledStep_pointwise_of_nonexpansive (U : H → ℝ) (h : ℝ) (x y ξ : H)
+    (hc : ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖) :
     malaProposalAcceptance U h (y,ξ) *
         ‖malaProposal U h x ξ - malaProposal U h y ξ‖ +
       (1 - malaProposalAcceptance U h (y,ξ)) * ‖malaProposal U h x ξ - y‖ ≤
@@ -8166,9 +8181,20 @@ theorem malaCoupledStep_pointwise (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
     simpa only [sub_add_sub_cancel] using norm_add_le
       (malaProposal U h x ξ-malaProposal U h y ξ) (malaProposal U h y ξ-y)
   have ht' := mul_le_mul_of_nonneg_left ht (sub_nonneg.mpr ha1)
-  have hc := malaProposal_nonexpansive U m h L hm hh hsmall hdiff hsc hLip x y ξ
   unfold malaRejectionDisplacement malaProposalAcceptance malaAcceptance at *
   nlinarith
+
+/-- Strong convexity and a stable step give the pointwise coupled estimate. -/
+theorem malaCoupledStep_pointwise (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
+    (hm : 0 < m) (hh : 0 ≤ h) (hsmall : h ≤ 2 / (m + (L : ℝ)))
+    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+    (hLip : LipschitzWith L (gradient U)) (x y ξ : H) :
+    malaProposalAcceptance U h (y,ξ) *
+        ‖malaProposal U h x ξ - malaProposal U h y ξ‖ +
+      (1 - malaProposalAcceptance U h (y,ξ)) * ‖malaProposal U h x ξ - y‖ ≤
+      ‖x-y‖ + malaRejectionDisplacement U h y ξ :=
+  malaCoupledStep_pointwise_of_nonexpansive U h x y ξ
+    (malaProposal_nonexpansive U m h L hm hh hsmall hdiff hsc hLip x y ξ)
 
 /-- Extended first-moment transport cost; finiteness is proved below. -/
 def malaL1Cost (ρ : Measure (H × H)) : ℝ≥0∞ :=
@@ -8222,11 +8248,12 @@ private theorem malaCoupledStep_cost_formula (U : H → ℝ) (h : ℝ) (L : ℝ�
   · exact (ha.mul ((hpx.sub hpy).norm)).ennreal_ofReal
 
 /-- A single coupled step adds at most the proved Gibbs-averaged rejection error. -/
-theorem malaCoupledStep_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
-    (hm : 0 < m) (hh : 0 < h) (h1 : h ≤ 1)
-    (hsmall : h ≤ 2 / (m + (L : ℝ)))
-    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+theorem malaCoupledStep_cost_le_of_nonexpansive (U : H → ℝ) (h : ℝ) (L : ℝ≥0)
+    (hh : 0 < h) (h1 : h ≤ 1)
+    (hdiff : Differentiable ℝ U)
     (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable (fun p : H × H ↦ malaAmplitude U p.1 p.2 ^ 3) (malaPairMeasure U))
+    (hNonexpansive : ∀ x y ξ, ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖)
     (ρ : Measure (H × H)) [IsProbabilityMeasure ρ]
     (hsnd : ρ.map Prod.snd = gibbsMeasure U) :
     malaL1Cost (malaCoupledStep U h ρ) ≤ malaL1Cost ρ +
@@ -8256,19 +8283,18 @@ theorem malaCoupledStep_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
       ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h) := by
     change (∫⁻ p, ENNReal.ofReal
       (malaRejectionDisplacement U h (G p).1 (G p).2) ∂ρ.prod (stdGaussian H)) ≤ _
+    have hError := malaRejectionDisplacement_integrable_and_bound U h L hh h1 hdiff hLip hCube
     rw [← lintegral_map hr.ennreal_ofReal hG, hmap,
-      ← ofReal_integral_eq_lintegral_ofReal
-        (malaRejectionDisplacement_integrable U m h L hm hh h1 hdiff hsc hLip)
+      ← ofReal_integral_eq_lintegral_ofReal hError.1
         (Filter.Eventually.of_forall fun p ↦ malaRejectionDisplacement_nonneg U h p.1 p.2)]
-    exact ENNReal.ofReal_le_ofReal
-      (malaRejectionDisplacement_integral_bound U m h L hm hh h1 hdiff hsc hLip)
+    exact ENNReal.ofReal_le_ofReal hError.2
   rw [malaCoupledStep_cost_formula U h L hdiff hLip]
   calc
     _ ≤ ∫⁻ p : (H × H) × H, ENNReal.ofReal
         (‖p.1.1-p.1.2‖ + malaRejectionDisplacement U h p.1.2 p.2)
         ∂ρ.prod (stdGaussian H) :=
       lintegral_mono fun p ↦ ENNReal.ofReal_le_ofReal
-        (malaCoupledStep_pointwise U m h L hm hh.le hsmall hdiff hsc hLip _ _ _)
+        (malaCoupledStep_pointwise_of_nonexpansive U h _ _ _ (hNonexpansive _ _ _))
     _ = malaL1Cost ρ + (∫⁻ p : (H × H) × H,
         ENNReal.ofReal (malaRejectionDisplacement U h p.1.2 p.2) ∂ρ.prod (stdGaussian H)) := by
       simp_rw [ENNReal.ofReal_add (norm_nonneg _) (malaRejectionDisplacement_nonneg U h _ _)]
@@ -8277,17 +8303,31 @@ theorem malaCoupledStep_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
       rw [lintegral_add_left hd', hold]
     _ ≤ _ := add_le_add le_rfl hrej
 
-/-- The explicit synchronous coupling has first-moment cost at most the
-number of steps times the local rejection error. -/
-theorem malaCoupledChain_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
+/-- Strong convexity supplies proposal nonexpansivity and the Gibbs moment. -/
+theorem malaCoupledStep_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
     (hm : 0 < m) (hh : 0 < h) (h1 : h ≤ 1)
     (hsmall : h ≤ 2 / (m + (L : ℝ)))
     (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
     (hLip : LipschitzWith L (gradient U))
+    (ρ : Measure (H × H)) [IsProbabilityMeasure ρ]
+    (hsnd : ρ.map Prod.snd = gibbsMeasure U) :
+    malaL1Cost (malaCoupledStep U h ρ) ≤ malaL1Cost ρ +
+      ENNReal.ofReal (malaRejectionConstant U L * h * Real.sqrt h) :=
+  malaCoupledStep_cost_le_of_nonexpansive U h L hh h1 hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip)
+    (malaProposal_nonexpansive U m h L hm hh.le hsmall hdiff hsc hLip) ρ hsnd
+
+/-- The explicit synchronous coupling has first-moment cost at most the
+number of steps times the local rejection error. -/
+theorem malaCoupledChain_cost_le_of_nonexpansive (U : H → ℝ) (h : ℝ) (L : ℝ≥0)
+    [IsProbabilityMeasure (gibbsMeasure U)] (hh : 0 < h) (h1 : h ≤ 1)
+    (hdiff : Differentiable ℝ U)
+    (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable (fun p : H × H ↦ malaAmplitude U p.1 p.2 ^ 3) (malaPairMeasure U))
+    (hNonexpansive : ∀ x y ξ, ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖)
     (hstationary : malaOneStep U h (gibbsMeasure U) = gibbsMeasure U) (n : ℕ) :
     malaL1Cost (malaCoupledChain U h (gibbsMeasure U) n) ≤
       (n : ℝ≥0∞) * ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h) := by
-  haveI := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
   induction n with
   | zero =>
       have hdiag : Measurable (fun x : H ↦ (x,x)) := measurable_id.prodMk measurable_id
@@ -8300,10 +8340,25 @@ theorem malaCoupledChain_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
   | succ n ih =>
       haveI := malaCoupledChain_isProbability U h L hdiff hLip (gibbsMeasure U) n
       have hs := malaCoupledChain_snd U h L hdiff hLip (gibbsMeasure U) hstationary n
-      have hb := malaCoupledStep_cost_le U m h L hm hh h1 hsmall hdiff hsc hLip _ hs
+      have hb := malaCoupledStep_cost_le_of_nonexpansive U h L hh h1 hdiff hLip
+        hCube hNonexpansive _ hs
       change malaL1Cost (malaCoupledStep U h (malaCoupledChain U h (gibbsMeasure U) n)) ≤ _
       have hc := add_le_add ih (le_refl (ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h)))
       exact hb.trans (by simpa only [Nat.cast_add, Nat.cast_one, add_mul, one_mul] using hc)
+
+/-- The accumulated first-moment cost for a strongly convex potential. -/
+theorem malaCoupledChain_cost_le (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
+    (hm : 0 < m) (hh : 0 < h) (h1 : h ≤ 1)
+    (hsmall : h ≤ 2 / (m + (L : ℝ)))
+    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+    (hLip : LipschitzWith L (gradient U))
+    (hstationary : malaOneStep U h (gibbsMeasure U) = gibbsMeasure U) (n : ℕ) :
+    malaL1Cost (malaCoupledChain U h (gibbsMeasure U) n) ≤
+      (n : ℝ≥0∞) * ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h) := by
+  letI := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
+  exact malaCoupledChain_cost_le_of_nonexpansive U h L hh h1 hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip)
+    (malaProposal_nonexpansive U m h L hm hh.le hsmall hdiff hsc hLip) hstationary n
 
 /-- The coupling distance is integrable, as a conclusion of the quantitative
 extended-cost estimate rather than an additional moment hypothesis. -/
@@ -8345,6 +8400,38 @@ theorem malaCoupledChain_distance_integral_le (U : H → ℝ) (m h : ℝ) (L : �
   rw [ofReal_integral_eq_lintegral_ofReal
     (malaCoupledChain_distance_integrable U m h L hm hh h1 hsmall hdiff hsc hLip hstationary n)
     (Filter.Eventually.of_forall fun p : H × H ↦ norm_nonneg (p.1-p.2))]
+  exact hb
+
+/-- The accumulated ordinary first-moment bound for a nonexpansive proposal. -/
+theorem malaCoupledChain_distance_of_nonexpansive (U : H → ℝ) (h : ℝ) (L : ℝ≥0)
+    [IsProbabilityMeasure (gibbsMeasure U)] (hh : 0 < h) (h1 : h ≤ 1)
+    (hdiff : Differentiable ℝ U) (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable (fun p : H × H ↦ malaAmplitude U p.1 p.2 ^ 3) (malaPairMeasure U))
+    (hNonexpansive : ∀ x y ξ, ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖)
+    (hstationary : malaOneStep U h (gibbsMeasure U) = gibbsMeasure U) (n : ℕ) :
+    Integrable (fun p : H × H ↦ ‖p.1-p.2‖) (malaCoupledChain U h (gibbsMeasure U) n) ∧
+      (∫ p : H × H, ‖p.1-p.2‖ ∂malaCoupledChain U h (gibbsMeasure U) n) ≤
+        (n : ℝ) * malaRejectionConstant U L * h * Real.sqrt h := by
+  have hb := malaCoupledChain_cost_le_of_nonexpansive U h L hh h1 hdiff hLip
+    hCube hNonexpansive hstationary n
+  have hC := malaRejectionConstant_nonneg U L
+  have hrewrite : (n : ℝ≥0∞) * ENNReal.ofReal (malaRejectionConstant U L*h*Real.sqrt h) =
+      ENNReal.ofReal ((n : ℝ)*malaRejectionConstant U L*h*Real.sqrt h) := by
+    rw [show (n : ℝ)*malaRejectionConstant U L*h*Real.sqrt h =
+      (n : ℝ)*(malaRejectionConstant U L*h*Real.sqrt h) by ring,
+      ENNReal.ofReal_mul (Nat.cast_nonneg n)]
+    simp
+  rw [hrewrite] at hb
+  let ρ := malaCoupledChain U h (gibbsMeasure U) n
+  have hd : Measurable (fun p : H × H ↦ ‖p.1-p.2‖) :=
+    (measurable_fst.sub measurable_snd).norm
+  have hnonneg : ∀ᵐ p : H × H ∂ρ, 0 ≤ ‖p.1-p.2‖ :=
+    Filter.Eventually.of_forall fun _ ↦ norm_nonneg _
+  have hint : Integrable (fun p : H × H ↦ ‖p.1-p.2‖) ρ :=
+    ⟨hd.aestronglyMeasurable,
+      (hasFiniteIntegral_iff_ofReal hnonneg).2 (hb.trans_lt ENNReal.ofReal_lt_top)⟩
+  refine ⟨hint, (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp ?_⟩
+  rw [ofReal_integral_eq_lintegral_ofReal hint hnonneg]
   exact hb
 
 end ULA
@@ -9247,15 +9334,18 @@ theorem brownianEulerNoise_vectorGaussian
   exact ⟨gaussianInnovations_vectorIndependent P _ hW hc hind,
     gaussianInnovations_vectorLaw P _ hW hc hind⟩
 
-/-- Every continuous `L²` integral solution driven by ordinary independent
-Brownian Euler innovations preserves its initial Gibbs law. The two noise
-independence premises describe only the supplied Brownian realization; they
-are proved automatically on the canonical initial/Brownian product space.
-There is no invariance, forward-equation, or moment hypothesis. -/
-theorem lp_langevin_gibbs_stationary
-    (U : EuclideanSpace ℝ ι → ℝ) (m : ℝ) (L : ℝ≥0) (hm : 0 < m)
-    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
-    (hLip : LipschitzWith L (gradient U))
+/-- The Metropolis approximation gives stationarity from nonexpansive
+proposals and the cubic Gibbs moment that controls rejections. -/
+theorem lp_langevin_gibbs_stationary_of_nonexpansive
+    (U : EuclideanSpace ℝ ι → ℝ) (L : ℝ≥0)
+    [IsProbabilityMeasure (gibbsMeasure U)]
+    (hdiff : Differentiable ℝ U) (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable
+      (fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦ malaAmplitude U p.1 p.2 ^ 3)
+      (malaPairMeasure U))
+    (δ : ℝ) (hδ : 0 < δ)
+    (hProposal : ∀ h : ℝ, 0 ≤ h → h ≤ δ → ∀ x y ξ,
+      ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖)
     (initial : Lp (EuclideanSpace ℝ ι) 2 P)
     (hinitial : P.map initial = gibbsMeasure U)
     (B : ι → ℝ≥0 → Ω → ℝ) (hB : ∀ i, IsPreBrownianReal (B i) P)
@@ -9276,18 +9366,16 @@ theorem lp_langevin_gibbs_stationary
         brownianLangevinNoise_zero, add_zero, sub_eq_zero] using hYe 0 ⟨le_rfl, le_rfl⟩
     rw [hY0, hinitial]
   have hTpos : 0 < T := lt_of_le_of_ne hT (Ne.symm hTzero)
-  have hπ := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
   have hmesh : Tendsto (fun n : ℕ ↦ T / ((n + 1 : ℕ) : ℝ)) atTop (𝓝 0) :=
     (tendsto_add_atTop_iff_nat 1).mpr (tendsto_const_div_atTop_nhds_zero_nat T)
-  have hmL : 0 < m + (L : ℝ) := add_pos_of_pos_of_nonneg hm L.coe_nonneg
-  have hsmallpos : 0 < min (1 : ℝ) (2 / (m + (L : ℝ))) := by positivity
+  have hsmallpos : 0 < min (1 : ℝ) δ := lt_min (by norm_num) hδ
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hmesh.eventually (gt_mem_nhds hsmallpos))
   let step : ℕ → ℝ := fun n ↦ T / ((n + N + 1 : ℕ) : ℝ)
   have hstep (n : ℕ) : 0 < step n := by dsimp [step]; positivity
-  have hsmall (n : ℕ) : step n ≤ min (1 : ℝ) (2 / (m + (L : ℝ))) :=
+  have hsmall (n : ℕ) : step n ≤ min (1 : ℝ) (δ) :=
     (hN (n + N) (by omega)).le
   have h1 (n : ℕ) : step n ≤ 1 := (hsmall n).trans (min_le_left _ _)
-  have hstable (n : ℕ) : step n ≤ 2 / (m + (L : ℝ)) :=
+  have hstable (n : ℕ) : step n ≤ δ :=
     (hsmall n).trans (min_le_right _ _)
   have hstationary (n : ℕ) : malaOneStep U (step n) (gibbsMeasure U) = gibbsMeasure U :=
     malaOneStep_gibbs_invariant U (step n) L (hstep n) hdiff hLip
@@ -9318,18 +9406,18 @@ theorem lp_langevin_gibbs_stationary
   have hsnd (n : ℕ) : (ρ n).map Prod.snd = gibbsMeasure U :=
     malaCoupledChain_snd U (step n) L hdiff hLip (gibbsMeasure U)
       (hstationary n) (n + N + 1)
+  have hdistance (n : ℕ) := malaCoupledChain_distance_of_nonexpansive U (step n) L
+    (hstep n) (h1 n) hdiff hLip hCube (hProposal _ (hstep n).le (hstable n))
+    (hstationary n) (n + N + 1)
   have hint (n : ℕ) : Integrable (fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
-      ‖p.1 - p.2‖) (ρ n) :=
-    malaCoupledChain_distance_integrable U m (step n) L hm (hstep n) (h1 n)
-      (hstable n) hdiff hsc hLip (hstationary n) (n + N + 1)
+      ‖p.1 - p.2‖) (ρ n) := (hdistance n).1
   have hbound (n : ℕ) :
       (∫ p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι, ‖p.1 - p.2‖ ∂ρ n) ≤
         (T * malaRejectionConstant U L) * Real.sqrt (step n) := by
     calc
       _ ≤ ((n + N + 1 : ℕ) : ℝ) * malaRejectionConstant U L * step n *
           Real.sqrt (step n) :=
-        malaCoupledChain_distance_integral_le U m (step n) L hm (hstep n) (h1 n)
-          (hstable n) hdiff hsc hLip (hstationary n) (n + N + 1)
+        (hdistance n).2
       _ = _ := by dsimp [step]; field_simp
   have hstepzero : Tendsto step atTop (𝓝 0) := hmesh.comp (tendsto_add_atTop_nat N)
   have hcost : Tendsto (fun n ↦ ∫ p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι,
@@ -9339,6 +9427,36 @@ theorem lp_langevin_gibbs_stationary
       ((Real.continuous_sqrt.tendsto 0).comp hstepzero).const_mul (T * malaRejectionConstant U L)
   exact measure_map_Lp_eq_of_coupling_cost_tendsto P Xn (Y T) (gibbsMeasure U) ρ
     hX hfst hsnd hint hcost
+
+/-- Every continuous `L²` integral solution driven by ordinary independent
+Brownian Euler innovations preserves its initial Gibbs law. The two noise
+independence premises describe only the supplied Brownian realization; they
+are proved automatically on the canonical initial/Brownian product space.
+There is no invariance, forward-equation, or moment hypothesis. -/
+theorem lp_langevin_gibbs_stationary
+    (U : EuclideanSpace ℝ ι → ℝ) (m : ℝ) (L : ℝ≥0) (hm : 0 < m)
+    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+    (hLip : LipschitzWith L (gradient U))
+    (initial : Lp (EuclideanSpace ℝ ι) 2 P)
+    (hinitial : P.map initial = gibbsMeasure U)
+    (B : ι → ℝ≥0 → Ω → ℝ) (hB : ∀ i, IsPreBrownianReal (B i) P)
+    (hscalar : ∀ h : ℝ, 0 < h → iIndepFun (fun p : ℕ × ι ↦ fun ω ↦
+      Hilbert.brownianEulerNoise P B hB h p.1 ω p.2) P)
+    (hind : ∀ h : ℝ, 0 < h → IndepFun initial
+      (fun ω n ↦ Hilbert.brownianEulerNoise P B hB h n ω) P)
+    (Y : ℝ → Lp (EuclideanSpace ℝ ι) 2 P) (hY : Continuous Y)
+    (T : ℝ) (hT : 0 ≤ T)
+    (hYe : ∀ t ∈ Icc 0 T, Y t - initial =
+      -(∫ s in 0..t, lpDrift P (gradient U) hLip (Y s)) +
+        brownianLangevinNoise P B hB 0 t) :
+    P.map (Y T) = gibbsMeasure U := by
+  letI := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
+  have hmL : 0 < m + (L : ℝ) := add_pos_of_pos_of_nonneg hm L.coe_nonneg
+  exact lp_langevin_gibbs_stationary_of_nonexpansive P U L hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip) (2 / (m + (L : ℝ)))
+    (by positivity) (fun h hh hsmall ↦
+      malaProposal_nonexpansive U m h L hm hh hsmall hdiff hsc hLip)
+    initial hinitial B hB hscalar hind Y hY T hT hYe
 
 end Brownian
 end ULA

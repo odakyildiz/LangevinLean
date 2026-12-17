@@ -1,4 +1,4 @@
-"""Typeset exact Lean statements and Lean-correspondence boxes in the PDF reports.
+"""Typeset exact Lean statements and Lean-correspondence boxes in the LaTeX exports.
 
 The mathematical prose of a report stays ordinary mathematics. Each proof step
 is followed by a clearly separated box containing the exact Lean statement(s)
@@ -88,7 +88,7 @@ def plain_identifier(name):
 
 # This lexical scanner and delimiter walk use the PBGSO header parser's
 # established algorithm. They have no site-generator imports, so ordinary
-# atlas headers and PDF statements can use it without a circular dependency.
+# atlas headers and LaTeX statements can use it without a circular dependency.
 def mask_lean_literals(source):
     """Mask comments/literals without changing source offsets or line breaks.
 

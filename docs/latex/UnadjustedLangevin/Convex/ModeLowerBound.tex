@@ -1,0 +1,150 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{A lower bound for the tapered target}{A lower bound for the tapered target}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+In dimension \(2k+1\), the prescribed point is zero. The axial coordinate requires long physical time and the Gaussian coordinates limit the step.
+
+
+\section{\texorpdfstring{Project onto the Gaussian block}{Project onto the Gaussian block}}
+
+
+The projection onto the last \(k\) coordinates has norm at most one and carries the driving noise to a standard Gaussian vector in dimension \(k\).
+
+\begin{leanbox}{Lean: \texttt{Block}, \texttt{modeGaussianProjection}, \texttt{modeGaussianProjection\_\allowbreak{}norm\_\allowbreak{}le} and 1 more}
+\leansource{\texttt{Block} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ModeLowerBound.lean, lines 14–14}
+\begin{leancode}
+\leanline{0}{private\ abbrev\ Block\ (k\ :\ ℕ)\ :=\ EuclideanSpace\ ℝ\ (Fin\ k)}
+\end{leancode}
+\leansource{\texttt{modeGaussianProjection} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ModeLowerBound.lean, lines 17–19}
+\begin{leancode}
+\leanline{0}{def\ modeGaussianProjection\ (k\ :\ ℕ)\ :\ ModeSpace\ k\ →L[ℝ]\ Block\ k\ :=}
+\leanline{2}{(PiLp.continuousLinearEquiv\ 2\ ℝ\ (fun\ \_\ :\ Fin\ k\ ↦\ ℝ)).symm.toContinuousLinearMap.comp}
+\leanline{4}{(ContinuousLinearMap.pi\ (fun\ i\ :\ Fin\ k\ ↦\ EuclideanSpace.proj\ (some\ (Sum.inr\ i))))}
+\end{leancode}
+\leansource{\texttt{modeGaussianProjection\_\allowbreak{}norm\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ModeLowerBound.lean, lines 21–30}
+\begin{leancode}
+\leanline{0}{theorem\ modeGaussianProjection\_norm\_le\ (k\ :\ ℕ)\ :\ ‖modeGaussianProjection\ k‖\ ≤\ 1}
+\end{leancode}
+\leansource{\texttt{modeGaussianProjection\_\allowbreak{}noise} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ModeLowerBound.lean, lines 32–49}
+\begin{leancode}
+\leanline{0}{theorem\ modeGaussianProjection\_noise\ (k\ :\ ℕ)\ :}
+\leanline{4}{(stdGaussian\ (ModeSpace\ k)).map\ (modeGaussianProjection\ k)\ =\ stdGaussian\ (Block\ k)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The projected squared norm is a partial sum of the original coordinate squares. Restricting the independent coordinates along an injection preserves independence and their standard Gaussian laws.
+\end{leanbox}
+
+\section{\texorpdfstring{Combine time and step constraints}{Combine time and step constraints}}
+
+
+Persistent accuracy forces \(N\ge(k-128e^4-\varepsilon)\sqrt{k}/(12\varepsilon)\). For \(k\ge2(128e^4+1)\) and \(0<\varepsilon\le1\), this gives \(N\ge k^{3/2}/(24\varepsilon)\).
+
+\begin{leanbox}{Lean: \texttt{modePotential\_\allowbreak{}iteration\_\allowbreak{}lower\_\allowbreak{}of\_\allowbreak{}moments}, \texttt{modePotential\_\allowbreak{}persistent\_\allowbreak{}iteration\_\allowbreak{}lower}, \texttt{modePotential\_\allowbreak{}iteration\_\allowbreak{}lower\_\allowbreak{}large\_\allowbreak{}dimension}}
+\leansource{\texttt{modePotential\_\allowbreak{}iteration\_\allowbreak{}lower\_\allowbreak{}of\_\allowbreak{}moments} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ModeLowerBound.lean, lines 52–93}
+\begin{leancode}
+\leanline{0}{private\ theorem\ modePotential\_iteration\_lower\_of\_moments\ (k\ :\ ℕ)\ (hk\ :\ 2\ ≤\ k)\ \{h\ ε\ :\ ℝ\}}
+\leanline{4}{(hh\ :\ 0\ <\ h)\ (hε\ :\ 0\ ≤\ ε)\ (N\ :\ ℕ)}
+\leanline{4}{(hmean\ :\ (k\ :\ ℝ)\ -\ 128\ *\ Real.exp\ 4\ ≤\ ∫\ x\ :\ ModeSpace\ k,\ x\ none\ ∂gibbsMeasure\ (modePotential\ k))}
+\leanline{4}{(hsecond\ :\ (∫\ x\ :\ ModeSpace\ k,\ ∑\ i\ :\ Fin\ k,\ x\ (some\ (.inr\ i))\ \textasciicircum{}\ 2}
+\leanline{6}{∂gibbsMeasure\ (modePotential\ k))\ =\ (k\ :\ ℝ))}
+\leanline{4}{(hacc\ :\ ∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ (modePotential\ k)\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))}
+\leanline{6}{(gibbsMeasure\ (modePotential\ k))\ ≠\ ⊤\ ∧}
+\leanline{6}{wasserstein2Real\ ((ulaLawStep\ (modePotential\ k)\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))}
+\leanline{8}{(gibbsMeasure\ (modePotential\ k))\ ≤\ ε)\ :}
+\leanline{4}{((k\ :\ ℝ)\ -\ 128\ *\ Real.exp\ 4\ -\ ε)\ *\ Real.sqrt\ k\ ≤\ 12\ *\ N\ *\ ε}
+\end{leancode}
+\leansource{\texttt{modePotential\_\allowbreak{}persistent\_\allowbreak{}iteration\_\allowbreak{}lower} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ModeLowerBound.lean, lines 98–109}
+\begin{leancode}
+\leanline{0}{theorem\ modePotential\_persistent\_iteration\_lower\ (k\ :\ ℕ)\ (hk\ :\ 2\ ≤\ k)\ \{h\ ε\ :\ ℝ\}}
+\leanline{4}{(hh\ :\ 0\ <\ h)\ (hε\ :\ 0\ <\ ε)\ (N\ :\ ℕ)}
+\leanline{4}{(hacc\ :\ ∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ (modePotential\ k)\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))}
+\leanline{6}{(gibbsMeasure\ (modePotential\ k))\ ≠\ ⊤\ ∧}
+\leanline{6}{wasserstein2Real\ ((ulaLawStep\ (modePotential\ k)\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))}
+\leanline{8}{(gibbsMeasure\ (modePotential\ k))\ ≤\ ε)\ :}
+\leanline{4}{(((k\ :\ ℝ)\ -\ 128\ *\ Real.exp\ 4\ -\ ε)\ *\ Real.sqrt\ k)\ /\ (12\ *\ ε)\ ≤\ (N\ :\ ℝ)}
+\end{leancode}
+\leansource{\texttt{modePotential\_\allowbreak{}iteration\_\allowbreak{}lower\_\allowbreak{}large\_\allowbreak{}dimension} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ModeLowerBound.lean, lines 112–124}
+\begin{leancode}
+\leanline{0}{theorem\ modePotential\_iteration\_lower\_large\_dimension\ (k\ :\ ℕ)\ (hk\ :\ 2\ ≤\ k)}
+\leanline{4}{(hkLarge\ :\ 2\ *\ (128\ *\ Real.exp\ 4\ +\ 1)\ ≤\ (k\ :\ ℝ))\ \{h\ ε\ :\ ℝ\}}
+\leanline{4}{(hh\ :\ 0\ <\ h)\ (hε\ :\ 0\ <\ ε)\ (hε₁\ :\ ε\ ≤\ 1)\ (N\ :\ ℕ)}
+\leanline{4}{(hacc\ :\ ∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ (modePotential\ k)\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))}
+\leanline{6}{(gibbsMeasure\ (modePotential\ k))\ ≠\ ⊤\ ∧}
+\leanline{6}{wasserstein2Real\ ((ulaLawStep\ (modePotential\ k)\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))}
+\leanline{8}{(gibbsMeasure\ (modePotential\ k))\ ≤\ ε)\ :}
+\leanline{4}{(k\ :\ ℝ)\ *\ Real.sqrt\ k\ /\ (24\ *\ ε)\ ≤\ (N\ :\ ℝ)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The projected second moment gives the radius \(\sqrt{k}\) needed by \texttt{ula\_\allowbreak{}persistent\_\allowbreak{}iteration\_\allowbreak{}lower}. The axial mean estimate then enters the numerator, which is at least \(k/2\) in the stated range.
+\end{leanbox}
+
+\section{\texorpdfstring{Verify the target class}{Verify the target class}}
+
+
+The potential is convex with a uniformly Lipschitz gradient, finite partition function and bounded covariance operator norm. The linear part along the axis rules out every positive strong convexity constant.
+
+\begin{leanbox}{Lean: \texttt{modePotential\_\allowbreak{}not\_\allowbreak{}stronglyConvex}, \texttt{mode\_\allowbreak{}start\_\allowbreak{}dimension\_\allowbreak{}obstruction}}
+\leansource{\texttt{modePotential\_\allowbreak{}not\_\allowbreak{}stronglyConvex} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ModeLowerBound.lean, lines 127–144}
+\begin{leancode}
+\leanline{0}{theorem\ modePotential\_not\_stronglyConvex\ (k\ :\ ℕ)\ (hk\ :\ 0\ <\ k)\ \{m\ :\ ℝ\}\ (hm\ :\ 0\ <\ m)\ :}
+\leanline{4}{¬\ StrongConvexOn\ Set.univ\ m\ (modePotential\ k)}
+\end{leancode}
+\leansource{\texttt{mode\_\allowbreak{}start\_\allowbreak{}dimension\_\allowbreak{}obstruction} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ModeLowerBound.lean, lines 148–167}
+\begin{leancode}
+\leanline{0}{theorem\ mode\_start\_dimension\_obstruction\ (k\ :\ ℕ)\ (hk\ :\ 2\ ≤\ k)\ :}
+\leanline{4}{Module.finrank\ ℝ\ (ModeSpace\ k)\ =\ 2\ *\ k\ +\ 1\ ∧}
+\leanline{4}{ConvexOn\ ℝ\ Set.univ\ (modePotential\ k)\ ∧\ Differentiable\ ℝ\ (modePotential\ k)\ ∧}
+\leanline{4}{LipschitzWith\ 9\ (gradient\ (modePotential\ k))\ ∧\ gibbsPartition\ (modePotential\ k)\ ≠\ ⊤\ ∧}
+\leanline{4}{(∀\ x,\ IsMinOn\ (modePotential\ k)\ Set.univ\ x\ ↔\ x\ =\ 0)\ ∧}
+\leanline{4}{(∀\ m\ :\ ℝ,\ 0\ <\ m\ →\ ¬\ StrongConvexOn\ Set.univ\ m\ (modePotential\ k))\ ∧}
+\leanline{4}{(∀\ v\ :\ ModeSpace\ k,\ variance\ (fun\ x\ ↦\ inner\ ℝ\ v\ x)\ (gibbsMeasure\ (modePotential\ k))\ ≤}
+\leanline{6}{(13\ +\ 4\ *\ (2048\ *\ Real.exp\ 4))\ *\ ‖v‖\ \textasciicircum{}\ 2)\ ∧}
+\leanline{4}{∀\ (h\ ε\ :\ ℝ),\ 0\ <\ h\ →\ 0\ <\ ε\ →\ ∀\ N\ :\ ℕ,}
+\leanline{6}{(∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ (modePotential\ k)\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))}
+\leanline{8}{(gibbsMeasure\ (modePotential\ k))\ ≠\ ⊤\ ∧}
+\leanline{8}{wasserstein2Real\ ((ulaLawStep\ (modePotential\ k)\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))}
+\leanline{10}{(gibbsMeasure\ (modePotential\ k))\ ≤\ ε)\ →}
+\leanline{6}{(((k\ :\ ℝ)\ -\ 128\ *\ Real.exp\ 4\ -\ ε)\ *\ Real.sqrt\ k)\ /\ (12\ *\ ε)\ ≤\ (N\ :\ ℝ)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+A positive modulus \(m\) would force the axial derivative at displacement \(-4/m\) to be at most \(-4\), since the gradient vanishes at the origin. This contradicts the uniform lower bound \(-3\).
+\end{leanbox}
+
+\end{document}

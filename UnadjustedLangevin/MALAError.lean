@@ -299,14 +299,12 @@ and an independent standard Gaussian proposal innovation. -/
 def malaPairMeasure (U : H → ℝ) : Measure (H × H) :=
   (gibbsMeasure U).prod (stdGaussian H)
 
-/-- The cubic amplitude envelope is squarely a consequence of the original
-potential assumptions and the standard Gaussian law. -/
-theorem malaAmplitude_memLp_three (U : H → ℝ) (m : ℝ) (L : ℝ≥0)
-    (hm : 0 < m) (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+/-- A cubic Gibbs moment controls the cubic Gaussian proposal envelope. -/
+theorem malaAmplitude_memLp_three_of_memLp_id (U : H → ℝ) (L : ℝ≥0)
+    [IsProbabilityMeasure (gibbsMeasure U)]
+    (hx : MemLp (fun x : H ↦ x) 3 (gibbsMeasure U))
     (hLip : LipschitzWith L (gradient U)) :
     MemLp (fun p : H × H ↦ malaAmplitude U p.1 p.2) 3 (malaPairMeasure U) := by
-  have := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
-  have hx := memLp_three_id_gibbsMeasure U m hm hdiff hsc
   have hcenter : MemLp (fun x ↦ gradient U x - gradient U 0) 3 (gibbsMeasure U) :=
     (centered_lipschitz hLip).comp_memLp (by simp) hx
   have hg : MemLp (gradient U) 3 (gibbsMeasure U) := by
@@ -319,6 +317,14 @@ theorem malaAmplitude_memLp_three (U : H → ℝ) (m : ℝ) (L : ℝ≥0)
   have hz' := hz.comp_measurePreserving
     (measurePreserving_snd (μ := gibbsMeasure U) (ν := stdGaussian H))
   exact hg'.norm.add (hz'.norm.const_mul (Real.sqrt 2))
+
+/-- Strong convexity supplies the Gibbs moment for the proposal envelope. -/
+theorem malaAmplitude_memLp_three (U : H → ℝ) (m : ℝ) (L : ℝ≥0)
+    (hm : 0 < m) (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+    (hLip : LipschitzWith L (gradient U)) :
+    MemLp (fun p : H × H ↦ malaAmplitude U p.1 p.2) 3 (malaPairMeasure U) := by
+  letI := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
+  exact malaAmplitude_memLp_three_of_memLp_id U L (memLp_three_id_gibbsMeasure U m hm hdiff hsc) hLip
 
 /-- The cubic rejection envelope has a finite ordinary integral. -/
 theorem malaAmplitude_cube_integrable (U : H → ℝ) (m : ℝ) (L : ℝ≥0)
@@ -341,6 +347,31 @@ theorem malaRejectionConstant_nonneg (U : H → ℝ) (L : ℝ≥0) :
   apply mul_nonneg (by positivity)
   exact integral_nonneg fun p ↦ pow_nonneg (malaAmplitude_nonneg U p.1 p.2) 3
 
+/-- The cubic proposal envelope gives integrability and the rejection bound. -/
+theorem malaRejectionDisplacement_integrable_and_bound (U : H → ℝ) (h : ℝ) (L : ℝ≥0)
+    (hh : 0 < h) (h1 : h ≤ 1)
+    (hdiff : Differentiable ℝ U) (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable (fun p : H × H ↦ malaAmplitude U p.1 p.2 ^ 3) (malaPairMeasure U)) :
+    Integrable (fun p : H × H ↦ malaRejectionDisplacement U h p.1 p.2)
+      (malaPairMeasure U) ∧
+    (∫ p : H × H, malaRejectionDisplacement U h p.1 p.2 ∂malaPairMeasure U) ≤
+      malaRejectionConstant U L * h * Real.sqrt h := by
+  have henv := (hCube.const_mul ((L : ℝ) * (2 + (L : ℝ)))).const_mul (h * Real.sqrt h)
+  have hU : Continuous U := hdiff.continuous
+  have hg : Continuous (gradient U) := hLip.continuous
+  have hmeas : Continuous (fun p : H × H ↦ malaRejectionDisplacement U h p.1 p.2) := by
+    unfold malaRejectionDisplacement malaLogRatio malaProposal
+    fun_prop
+  have hint := henv.mono' hmeas.aestronglyMeasurable (Filter.Eventually.of_forall fun p ↦ by
+    rw [Real.norm_eq_abs, abs_of_nonneg (malaRejectionDisplacement_nonneg U h p.1 p.2)]
+    exact malaRejectionDisplacement_pointwise U h L hh h1 hdiff hLip p.1 p.2)
+  refine ⟨hint, ?_⟩
+  have hb := integral_mono hint henv
+    (fun p ↦ malaRejectionDisplacement_pointwise U h L hh h1 hdiff hLip p.1 p.2)
+  simp only [integral_const_mul] at hb
+  unfold malaRejectionConstant
+  nlinarith [hb]
+
 /-- The actual expected rejected displacement is integrable for every
 positive step of length at most one. -/
 theorem malaRejectionDisplacement_integrable (U : H → ℝ) (m h : ℝ) (L : ℝ≥0)
@@ -348,17 +379,9 @@ theorem malaRejectionDisplacement_integrable (U : H → ℝ) (m h : ℝ) (L : �
     (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
     (hLip : LipschitzWith L (gradient U)) :
     Integrable (fun p : H × H ↦ malaRejectionDisplacement U h p.1 p.2)
-      (malaPairMeasure U) := by
-  have henv := ((malaAmplitude_cube_integrable U m L hm hdiff hsc hLip).const_mul
-    ((L : ℝ) * (2 + (L : ℝ)))).const_mul (h * Real.sqrt h)
-  have hU : Continuous U := hdiff.continuous
-  have hg : Continuous (gradient U) := hLip.continuous
-  have hmeas : Continuous (fun p : H × H ↦ malaRejectionDisplacement U h p.1 p.2) := by
-    unfold malaRejectionDisplacement malaLogRatio malaProposal
-    fun_prop
-  refine henv.mono' hmeas.aestronglyMeasurable (Filter.Eventually.of_forall fun p ↦ ?_)
-  rw [Real.norm_eq_abs, abs_of_nonneg (malaRejectionDisplacement_nonneg U h p.1 p.2)]
-  exact malaRejectionDisplacement_pointwise U h L hh h1 hdiff hLip p.1 p.2
+      (malaPairMeasure U) :=
+  (malaRejectionDisplacement_integrable_and_bound U h L hh h1 hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip)).1
 
 /-- The integrated MALA rejection error is `O(h^(3/2))` from the original
 strong-convexity and Lipschitz-gradient assumptions. The constant is finite
@@ -368,15 +391,9 @@ theorem malaRejectionDisplacement_integral_bound (U : H → ℝ) (m h : ℝ) (L 
     (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
     (hLip : LipschitzWith L (gradient U)) :
     (∫ p : H × H, malaRejectionDisplacement U h p.1 p.2 ∂malaPairMeasure U) ≤
-      malaRejectionConstant U L * h * Real.sqrt h := by
-  have henv := ((malaAmplitude_cube_integrable U m L hm hdiff hsc hLip).const_mul
-    ((L : ℝ) * (2 + (L : ℝ)))).const_mul (h * Real.sqrt h)
-  have hb := integral_mono
-    (malaRejectionDisplacement_integrable U m h L hm hh h1 hdiff hsc hLip) henv
-    (fun p ↦ malaRejectionDisplacement_pointwise U h L hh h1 hdiff hLip p.1 p.2)
-  simp only [integral_const_mul] at hb
-  unfold malaRejectionConstant
-  nlinarith [hb]
+      malaRejectionConstant U L * h * Real.sqrt h :=
+  (malaRejectionDisplacement_integrable_and_bound U h L hh h1 hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip)).2
 
 /-- A step-independent finite real constant controls all sufficiently small
 MALA rejection errors. No moment or differentiability-of-gradient premise is

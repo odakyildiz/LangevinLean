@@ -1,0 +1,162 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Equivalent counts under a change of tolerance}{Equivalent counts under a change of tolerance}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+Suppose \(P(\varepsilon)\le N(\varepsilon)\le P(\varepsilon-\varepsilon^2)\) for every sufficiently small positive tolerance. Their normalized leading coefficients agree whenever either limit exists.
+
+
+\section{\texorpdfstring{Cover every small tolerance}{Cover every small tolerance}}
+
+
+The map \(\varepsilon\mapsto\varepsilon-\varepsilon^2\) sends small positive inputs to small positive outputs. By continuity, its image contains an entire right neighborhood of zero. No monotonicity assumption on either count is needed.
+
+\begin{leanbox}{Lean: \texttt{reduced}, \texttt{small\_\allowbreak{}tolerances}, \texttt{reduce\_\allowbreak{}eventual}}
+\leansource{\texttt{reduced} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 20–20}
+\begin{leancode}
+\leanline{0}{private\ def\ reduced\ (ε\ :\ ℝ)\ :=\ ε\ -\ ε\ \textasciicircum{}\ 2}
+\end{leancode}
+\leansource{\texttt{small\_\allowbreak{}tolerances} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 22–29}
+\begin{leancode}
+\leanline{0}{private\ lemma\ small\_tolerances\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ 0\ <\ ε\ ∧\ ε\ <\ 1\ ∧\ 0\ <\ reduced\ ε\ ∧\ reduced\ ε\ <\ 1}
+\end{leancode}
+\leansource{\texttt{reduce\_\allowbreak{}eventual} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 33–55}
+\begin{leancode}
+\leanline{0}{private\ lemma\ reduce\_eventual\ \{p\ :\ ℝ\ →\ Prop\}\ :}
+\leanline{4}{(∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ p\ (reduced\ ε))\ ↔\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ p\ ε}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The forward implication of \texttt{reduce\_\allowbreak{}eventual} uses \texttt{intermediate\_\allowbreak{}value\_\allowbreak{}Ioc} to find a preimage of each sufficiently small tolerance. Continuity and positivity give the reverse implication.
+\end{leanbox}
+
+\section{\texorpdfstring{Track the normalization}{Track the normalization}}
+
+
+Replacing \(\varepsilon\) by \(\varepsilon-\varepsilon^2\) multiplies \(\varepsilon/\log(1/\varepsilon)\) by a factor tending to one. Keeping this factor in the comparison controls rounding and changes of tolerance.
+
+\begin{leanbox}{Lean: \texttt{normalized}, \texttt{factor}, \texttt{factor\_\allowbreak{}limit} and 3 more}
+\leansource{\texttt{normalized} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 57–57}
+\begin{leancode}
+\leanline{0}{private\ def\ normalized\ (M\ :\ ℝ\ →\ ℕ)\ (ε\ :\ ℝ)\ :=\ ε\ *\ (M\ ε\ :\ ℝ)\ /\ Real.log\ (1\ /\ ε)}
+\end{leancode}
+\leansource{\texttt{factor} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 59–59}
+\begin{leancode}
+\leanline{0}{private\ def\ factor\ (ε\ :\ ℝ)\ :=\ (1\ -\ ε)\ /\ (1\ -\ Real.log\ (1\ -\ ε)\ /\ Real.log\ (1\ /\ ε))}
+\end{leancode}
+\leansource{\texttt{factor\_\allowbreak{}limit} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 61–68}
+\begin{leancode}
+\leanline{0}{private\ lemma\ factor\_limit\ :\ Tendsto\ factor\ ({\leanfallback 𝓝}[>]\ 0)\ ({\leanfallback 𝓝}\ 1)}
+\end{leancode}
+\leansource{\texttt{log\_\allowbreak{}positive} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 70–71}
+\begin{leancode}
+\leanline{0}{private\ lemma\ log\_positive\ \{ε\ :\ ℝ\}\ (he\ :\ 0\ <\ ε)\ (hl\ :\ ε\ <\ 1)\ :}
+\leanline{4}{0\ <\ Real.log\ (1\ /\ ε)}
+\end{leancode}
+\leansource{\texttt{normalized\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 75–79}
+\begin{leancode}
+\leanline{0}{private\ lemma\ normalized\_le\ (h\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ P\ ε\ ≤\ N\ ε)\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ normalized\ P\ ε\ ≤\ normalized\ N\ ε}
+\end{leancode}
+\leansource{\texttt{shifted\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 81–102}
+\begin{leancode}
+\leanline{0}{private\ lemma\ shifted\_le\ (h\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ N\ ε\ ≤\ P\ (ε\ -\ ε\ \textasciicircum{}\ 2))\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ normalized\ N\ ε\ *\ factor\ ε\ ≤\ normalized\ P\ (reduced\ ε)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof of \texttt{shifted\_\allowbreak{}le} rewrites the logarithm at the reduced tolerance and clears positive denominators. In \texttt{factor\_\allowbreak{}limit} the denominator tends to one because the reciprocal tolerance has divergent logarithm.
+\end{leanbox}
+
+\section{\texorpdfstring{Transfer the limit}{Transfer the limit}}
+
+
+Any eventual strict upper or lower bound on a normalized count passes to the other after an arbitrarily small relaxation. This yields equivalence of convergence to any fixed coefficient.
+
+\begin{leanbox}{Lean: \texttt{lower\_\allowbreak{}transfer}, \texttt{upper\_\allowbreak{}transfer}, \texttt{cold\_\allowbreak{}limit\_\allowbreak{}iff\_\allowbreak{}of\_\allowbreak{}counts}}
+\leansource{\texttt{lower\_\allowbreak{}transfer} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 104–112}
+\begin{leancode}
+\leanline{0}{private\ lemma\ lower\_transfer\ (h\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ N\ ε\ ≤\ P\ (ε\ -\ ε\ \textasciicircum{}\ 2))}
+\leanline{4}{\{a\ b\ :\ ℝ\}\ (hab\ :\ a\ <\ b)\ (hn\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ b\ <\ normalized\ N\ ε)\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ a\ <\ normalized\ P\ ε}
+\end{leancode}
+\leansource{\texttt{upper\_\allowbreak{}transfer} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 114–121}
+\begin{leancode}
+\leanline{0}{private\ lemma\ upper\_transfer\ (h\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ N\ ε\ ≤\ P\ (ε\ -\ ε\ \textasciicircum{}\ 2))}
+\leanline{4}{\{a\ b\ :\ ℝ\}\ (hab\ :\ a\ <\ b)\ (hp\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ normalized\ P\ ε\ <\ a)\ :}
+\leanline{4}{∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ normalized\ N\ ε\ <\ b}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}limit\_\allowbreak{}iff\_\allowbreak{}of\_\allowbreak{}counts} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 125–146}
+\begin{leancode}
+\leanline{0}{theorem\ cold\_limit\_iff\_of\_counts\ \{c\ :\ ℝ\}}
+\leanline{4}{(hlo\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ P\ ε\ ≤\ N\ ε)}
+\leanline{4}{(hhi\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ N\ ε\ ≤\ P\ (ε\ -\ ε\ \textasciicircum{}\ 2))\ :}
+\leanline{4}{Tendsto\ (fun\ ε\ :\ ℝ\ ↦\ ε\ *\ (N\ ε\ :\ ℝ)\ /\ Real.log\ (1\ /\ ε))\ ({\leanfallback 𝓝}[>]\ 0)\ ({\leanfallback 𝓝}\ c)\ ↔}
+\leanline{4}{Tendsto\ (fun\ ε\ :\ ℝ\ ↦\ ε\ *\ (P\ ε\ :\ ℝ)\ /\ Real.log\ (1\ /\ ε))\ ({\leanfallback 𝓝}[>]\ 0)\ ({\leanfallback 𝓝}\ c)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+After rewriting convergence with \texttt{tendsto\_\allowbreak{}order}, the proof inserts a strict intermediate bound and invokes either \texttt{lower\_\allowbreak{}transfer} or \texttt{upper\_\allowbreak{}transfer}.
+\end{leanbox}
+
+\section{\texorpdfstring{Compare oscillations}{Compare oscillations}}
+
+
+If the normalized \(N\) is eventually bounded above, both normalized counts are bounded between zero and a common constant. The same transfer of strict bounds identifies their lower limits and their upper limits separately.
+
+\begin{leanbox}{Lean: \texttt{normalized\_\allowbreak{}below}, \texttt{cold\_\allowbreak{}extrema\_\allowbreak{}of\_\allowbreak{}counts}}
+\leansource{\texttt{normalized\_\allowbreak{}below} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 148–152}
+\begin{leancode}
+\leanline{0}{private\ lemma\ normalized\_below\ (M\ :\ ℝ\ →\ ℕ)\ :}
+\leanline{4}{IsBoundedUnder\ (·\ ≥\ ·)\ ({\leanfallback 𝓝}[>]\ (0\ :\ ℝ))\ (normalized\ M)}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}extrema\_\allowbreak{}of\_\allowbreak{}counts} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}FiniteEquivalent.lean, lines 156–184}
+\begin{leancode}
+\leanline{0}{theorem\ cold\_extrema\_of\_counts}
+\leanline{4}{(hlo\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ P\ ε\ ≤\ N\ ε)}
+\leanline{4}{(hhi\ :\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ N\ ε\ ≤\ P\ (ε\ -\ ε\ \textasciicircum{}\ 2))}
+\leanline{4}{(hb\ :\ ∃\ B\ :\ ℝ,\ ∀ᶠ\ ε\ in\ {\leanfallback 𝓝}[>]\ (0\ :\ ℝ),\ ε\ *\ (N\ ε\ :\ ℝ)\ /\ Real.log\ (1\ /\ ε)\ ≤\ B)\ :}
+\leanline{4}{liminf\ (fun\ ε\ :\ ℝ\ ↦\ ε\ *\ (N\ ε\ :\ ℝ)\ /\ Real.log\ (1\ /\ ε))\ ({\leanfallback 𝓝}[>]\ 0)\ =}
+\leanline{6}{liminf\ (fun\ ε\ :\ ℝ\ ↦\ ε\ *\ (P\ ε\ :\ ℝ)\ /\ Real.log\ (1\ /\ ε))\ ({\leanfallback 𝓝}[>]\ 0)\ ∧}
+\leanline{4}{limsup\ (fun\ ε\ :\ ℝ\ ↦\ ε\ *\ (N\ ε\ :\ ℝ)\ /\ Real.log\ (1\ /\ ε))\ ({\leanfallback 𝓝}[>]\ 0)\ =}
+\leanline{6}{limsup\ (fun\ ε\ :\ ℝ\ ↦\ ε\ *\ (P\ ε\ :\ ℝ)\ /\ Real.log\ (1\ /\ ε))\ ({\leanfallback 𝓝}[>]\ 0)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The lemma \texttt{normalized\_\allowbreak{}below} supplies the lower bound zero. Together with the eventual upper bound this justifies the order criteria for the two limits separately.
+\end{leanbox}
+
+\end{document}

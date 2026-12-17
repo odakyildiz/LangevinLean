@@ -44,8 +44,12 @@ SEPARATE_REPORTS = {
 }
 ALL_REPORTS = {**REPORTS, **SEPARATE_REPORTS}
 
-PROJECT_URL = "https://odakyildiz.github.io/LangevinLean/"
+PROJECT_URL = "https://odakyildiz.com/LangevinLean/"
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def overview_page(library):
+    return f"{library}/exposition/index.html"
 
 
 def report_owner(path):
@@ -70,8 +74,8 @@ def _bibtext(value):
 def bibliography_entry(library, title, revision):
     """Return a corporate-author BibTeX entry for one versioned report."""
     report = ALL_REPORTS[library]
-    url = PROJECT_URL + f"docs/pdf/{library}/FullProof.pdf"
-    note = "Draft mathematical proof report; content revision " + str(revision)
+    url = PROJECT_URL + overview_page(library)
+    note = "Online mathematical proofs and Lean code, content revision " + str(revision)
     return "\n".join([
         "@techreport{" + report["key"] + ",",
         "  author = {{LangevinLean Project}},",
@@ -102,7 +106,7 @@ def _relative(target, page):
     return Path(os.path.relpath(ROOT / target, (ROOT / page).parent)).as_posix()
 
 
-def _section_reference(section, pdf_url):
+def _section_reference(section, page):
     """Accept plain text, a (text, URL) pair, or a section metadata mapping."""
     if isinstance(section, Mapping):
         text = section.get("text")
@@ -110,10 +114,10 @@ def _section_reference(section, pdf_url):
             number, title = section.get("number", section.get("section")), section.get("title")
             text = "Section " + str(number) if number is not None else ""
             if title:
-                text += (": " if text else "") + str(title)
+                text += (" · " if text else "") + str(title)
         href = section.get("href") or section.get("url")
         if not href and section.get("anchor"):
-            href = pdf_url + "#nameddest=" + str(section["anchor"])
+            href = _relative(section["page"], page) + "#" + section["anchor"]
     elif isinstance(section, (tuple, list)) and len(section) == 2:
         text, href = section
     else:
@@ -121,33 +125,32 @@ def _section_reference(section, pdf_url):
     text = escape(str(text))
     if href:
         text = '<a href="' + escape(str(href), quote=True) + '">' + text + '</a>'
-    return '<p class="small">Precise report location: ' + text + '.</p>'
+    return '<p class="small">' + text + '</p>'
 
 
 def citation_panel(library, title, revision, page, section=None):
     """Render a keyboard-accessible BibTeX panel using the shared copy control.
 
     ``section`` may be readable text, ``(text, href)``, or a mapping with
-    ``text`` (alternatively ``number``/``title``) and ``href`` or PDF ``anchor``.
+    ``text`` (alternatively ``number``/``title``) and ``href`` or ``page`` and ``anchor``.
     The project page passes ``library=None`` and does not need a revision.
     """
     if library is None:
         entry, target = project_bibtex(), "docs/bib/project.bib"
         summary = "Cite the LangevinLean Project"
         links = '<a href="' + PROJECT_URL + '">Project website</a>'
-        pdf_url = None
     else:
         entry = bibliography_entry(library, title, revision)
         target = f"docs/bib/{library}.bib"
-        summary = "Cite this report (BibTeX)"
-        pdf_url = _relative(f"docs/pdf/{library}/FullProof.pdf", page)
-        links = '<a href="' + escape(pdf_url, quote=True) + '">Mathematical proof report (PDF)</a>'
+        summary = "Cite this proof (BibTeX)"
+        overview = _relative(overview_page(library), page)
+        links = '<a href="' + escape(overview, quote=True) + '">Project overview</a>'
     identity = "|".join((str(page), str(library), str(section)))
     identifier = "report-bibtex-" + hashlib.sha256(identity.encode()).hexdigest()[:12]
     return (
         '<details class="section citation-panel" aria-label="Bibliographic citation">'
         '<summary>' + escape(summary) + '</summary>'
-        + (_section_reference(section, pdf_url) if section is not None else "")
+        + (_section_reference(section, page) if section is not None else "")
         + '<p>' + links + ' · <a href="' + escape(_relative(target, page), quote=True)
         + '" download>Download BibTeX</a></p>'
         + '<button class="copy" type="button" data-copy="' + identifier

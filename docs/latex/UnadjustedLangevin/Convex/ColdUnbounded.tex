@@ -1,0 +1,137 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{A fixed displacement with unbounded target scale}{A fixed displacement with unbounded target scale}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+Fix the initial point at zero and a center one unit away. For any budget and positive tolerance, a sufficiently diffuse Gaussian defeats every choice of step.
+
+
+\section{\texorpdfstring{Work with centered second moments}{Work with centered second moments}}
+
+
+A transport bound limits the difference of root mean square distances to a common center. The scalar moment recursion cannot stay in the resulting tolerance interval from a prescribed budget onward if the target radius is sufficiently large.
+
+\begin{leanbox}{Lean: \texttt{shifted\_\allowbreak{}affine\_\allowbreak{}budget}, \texttt{center\_\allowbreak{}rms\_\allowbreak{}transfer}}
+\leansource{\texttt{shifted\_\allowbreak{}affine\_\allowbreak{}budget} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUnbounded.lean, lines 17–62}
+\begin{leancode}
+\leanline{0}{private\ theorem\ shifted\_affine\_budget\ \{D\ α\ h\ ε\ b\ :\ ℝ\}\ (hD\ :\ 0\ <\ D)\ (ha\ :\ 0\ <\ α)}
+\leanline{4}{(hh\ :\ 0\ <\ h)\ (hε\ :\ 0\ <\ ε)\ (hscale\ :\ D\ =\ α\ *\ b\ \textasciicircum{}\ 2)}
+\leanline{4}{(N\ :\ ℕ)\ (hb\ :\ 4\ +\ 2\ *\ ε\ +\ 32\ *\ ε\ *\ N\ ≤\ b)}
+\leanline{4}{(m\ :\ ℕ\ →\ ℝ)\ (h0\ :\ m\ 0\ =\ 1)\ (hm\ :\ ∀\ n,\ 0\ ≤\ m\ n)}
+\leanline{4}{(hstep\ :\ ∀\ n,\ m\ (n\ +\ 1)\ =\ (1\ -\ α\ *\ h)\ \textasciicircum{}\ 2\ *\ m\ n\ +\ 2\ *\ h\ *\ D)}
+\leanline{4}{(hacc\ :\ ∀\ n\ ≥\ N,\ |Real.sqrt\ (m\ n)\ -\ b|\ ≤\ ε)\ :\ False}
+\end{leancode}
+\leansource{\texttt{center\_\allowbreak{}rms\_\allowbreak{}transfer} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUnbounded.lean, lines 68–84}
+\begin{leancode}
+\leanline{0}{theorem\ center\_rms\_transfer\ (c\ :\ H)\ \{μ\ π\ :\ Measure\ H\}\ [IsProbabilityMeasure\ μ]}
+\leanline{4}{[IsProbabilityMeasure\ π]\ (hm\ :\ MemLp\ id\ 2\ μ)\ (hp\ :\ MemLp\ id\ 2\ π)}
+\leanline{4}{\{ε\ :\ ℝ\}\ (hε\ :\ 0\ <\ ε)\ (hacc\ :\ wasserstein2\ μ\ π\ ≤\ ENNReal.ofReal\ ε)\ :}
+\leanline{4}{Real.sqrt\ (∫\ x,\ ‖x\ -\ c‖\ \textasciicircum{}\ 2\ ∂μ)\ ≤\ ε\ +\ Real.sqrt\ (∫\ x,\ ‖x\ -\ c‖\ \textasciicircum{}\ 2\ ∂π)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof applies the projected moment estimate with the identity map. It uses \texttt{affine\_\allowbreak{}variance\_\allowbreak{}ceiling} on the sequence starting at the proposed count and then bounds growth from the initial moment by induction.
+\end{leanbox}
+
+\section{\texorpdfstring{Translated spherical potentials}{Translated spherical potentials}}
+
+
+Take \(U(x)=\alpha\|x-c\|^2/2\). Its gradient is \(\alpha(x-c)\), and the partition is finite for positive precision. The second moment around \(c\) evolves by \(m_{n+1}=(1-\alpha h)^2m_n+2hd\).
+
+\begin{leanbox}{Lean: \texttt{displacedFlatPotential}, \texttt{displaced\_\allowbreak{}flat\_\allowbreak{}data\_\allowbreak{}of\_\allowbreak{}le}, \texttt{displaced\_\allowbreak{}flat\_\allowbreak{}data} and 1 more}
+\leansource{\texttt{displacedFlatPotential} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUnbounded.lean, lines 87–87}
+\begin{leancode}
+\leanline{0}{def\ displacedFlatPotential\ (α\ :\ ℝ)\ (c\ x\ :\ H)\ :\ ℝ\ :=\ α\ /\ 2\ *\ ‖x\ -\ c‖\ \textasciicircum{}\ 2}
+\end{leancode}
+\leansource{\texttt{displaced\_\allowbreak{}flat\_\allowbreak{}data\_\allowbreak{}of\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUnbounded.lean, lines 90–126}
+\begin{leancode}
+\leanline{0}{theorem\ displaced\_flat\_data\_of\_le\ \{α\ :\ ℝ\}\ \{L\ :\ ℝ≥0\}\ (ha\ :\ 0\ <\ α)\ (hle\ :\ α\ ≤\ (L\ :\ ℝ))\ (c\ :\ H)\ :}
+\leanline{4}{let\ U\ :=\ displacedFlatPotential\ α\ c}
+\leanline{4}{ConvexOn\ ℝ\ univ\ U\ ∧\ Differentiable\ ℝ\ U\ ∧\ LipschitzWith\ L\ (gradient\ U)\ ∧}
+\leanline{6}{gibbsPartition\ U\ ≠\ ⊤\ ∧\ IsMinOn\ U\ univ\ c\ ∧\ ∀\ x,\ gradient\ U\ x\ =\ α\ •\ (x\ -\ c)}
+\end{leancode}
+\leansource{\texttt{displaced\_\allowbreak{}flat\_\allowbreak{}data} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUnbounded.lean, lines 128–132}
+\begin{leancode}
+\leanline{0}{theorem\ displaced\_flat\_data\ \{α\ :\ ℝ\}\ (hα\ :\ α\ ∈\ Ioc\ (0\ :\ ℝ)\ 1)\ (c\ :\ H)\ :}
+\leanline{4}{let\ U\ :=\ displacedFlatPotential\ α\ c}
+\leanline{4}{ConvexOn\ ℝ\ univ\ U\ ∧\ Differentiable\ ℝ\ U\ ∧\ LipschitzWith\ 1\ (gradient\ U)\ ∧}
+\leanline{6}{gibbsPartition\ U\ ≠\ ⊤\ ∧\ IsMinOn\ U\ univ\ c\ ∧\ ∀\ x,\ gradient\ U\ x\ =\ α\ •\ (x\ -\ c)}
+\end{leancode}
+\leansource{\texttt{displaced\_\allowbreak{}moment\_\allowbreak{}step} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUnbounded.lean, lines 134–148}
+\begin{leancode}
+\leanline{0}{lemma\ displaced\_moment\_step\ (U\ :\ H\ →\ ℝ)\ \{L\ :\ ℝ≥0\}\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))}
+\leanline{4}{(c\ :\ H)\ (α\ :\ ℝ)\ (hg\ :\ ∀\ x,\ gradient\ U\ x\ =\ α\ •\ (x\ -\ c))\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)}
+\leanline{4}{(μ\ :\ Measure\ H)\ [IsProbabilityMeasure\ μ]\ (hμ\ :\ MemLp\ id\ 2\ μ)\ :}
+\leanline{4}{(∫\ z,\ ‖z\ -\ c‖\ \textasciicircum{}\ 2\ ∂ulaLawStep\ U\ h\ μ)\ =}
+\leanline{6}{(1\ -\ α\ *\ h)\ \textasciicircum{}\ 2\ *\ (∫\ z,\ ‖z\ -\ c‖\ \textasciicircum{}\ 2\ ∂μ)\ +\ 2\ *\ h\ *\ (Module.finrank\ ℝ\ H\ :\ ℝ)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Subtracting the center from the proposal expresses the update as an affine function of standard Gaussian noise. The lemma \texttt{ULA.\allowbreak{}LSI.\allowbreak{}integral\_\allowbreak{}norm\_\allowbreak{}sq\_\allowbreak{}affine\_\allowbreak{}std\allowbreak{}Gaussian} evaluates its second moment.
+\end{leanbox}
+
+\section{\texorpdfstring{A concrete choice of precision}{A concrete choice of precision}}
+
+
+Set \(R=4+2\varepsilon+32\varepsilon N\) and \(\alpha=R^{-2}\). Then every positive step produces an error exceeding \(\varepsilon\) at some iterate from \(N\) onward. A unit center is available in every positive dimension.
+
+\begin{leanbox}{Lean: \texttt{displaced\_\allowbreak{}flat\_\allowbreak{}exceeds\_\allowbreak{}budget}, \texttt{cold\_\allowbreak{}start\_\allowbreak{}unbounded}}
+\leansource{\texttt{displaced\_\allowbreak{}flat\_\allowbreak{}exceeds\_\allowbreak{}budget} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUnbounded.lean, lines 152–227}
+\begin{leancode}
+\leanline{0}{theorem\ displaced\_flat\_exceeds\_budget\ (hd\ :\ 0\ <\ Module.finrank\ ℝ\ H)}
+\leanline{4}{(c\ :\ H)\ (hc\ :\ ‖c‖\ =\ 1)\ (ε\ :\ ℝ)\ (hε\ :\ 0\ <\ ε)\ (N\ :\ ℕ)\ :}
+\leanline{4}{let\ R\ :=\ 4\ +\ 2\ *\ ε\ +\ 32\ *\ ε\ *\ N}
+\leanline{4}{let\ U\ :=\ displacedFlatPotential\ (1\ /\ R\ \textasciicircum{}\ 2)\ c}
+\leanline{4}{ConvexOn\ ℝ\ univ\ U\ ∧\ Differentiable\ ℝ\ U\ ∧\ LipschitzWith\ 1\ (gradient\ U)\ ∧}
+\leanline{6}{gibbsPartition\ U\ ≠\ ⊤\ ∧\ IsMinOn\ U\ univ\ c\ ∧}
+\leanline{6}{∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ ∃\ n\ ≥\ N,\ ENNReal.ofReal\ ε\ <}
+\leanline{8}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))\ (gibbsMeasure\ U)}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}start\_\allowbreak{}unbounded} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUnbounded.lean, lines 231–244}
+\begin{leancode}
+\leanline{0}{theorem\ cold\_start\_unbounded\ (d\ :\ ℕ)\ (ε\ :\ ℝ)\ (hε\ :\ 0\ <\ ε)\ (N\ :\ ℕ)\ :}
+\leanline{4}{∃\ (U\ :\ EuclideanSpace\ ℝ\ (Fin\ (d\ +\ 1))\ →\ ℝ)\ (c\ :\ EuclideanSpace\ ℝ\ (Fin\ (d\ +\ 1))),}
+\leanline{6}{ConvexOn\ ℝ\ univ\ U\ ∧\ Differentiable\ ℝ\ U\ ∧\ LipschitzWith\ 1\ (gradient\ U)\ ∧}
+\leanline{6}{gibbsPartition\ U\ ≠\ ⊤\ ∧\ IsMinOn\ U\ univ\ c\ ∧\ ‖c‖\ =\ 1\ ∧}
+\leanline{6}{∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ ∃\ n\ ≥\ N,\ ENNReal.ofReal\ ε\ <}
+\leanline{8}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))\ (gibbsMeasure\ U)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof applies the centered moment estimate in both directions to obtain an absolute error bound under the assumed accuracy. The chosen radius contradicts \texttt{shifted\_\allowbreak{}affine\_\allowbreak{}budget}.
+\end{leanbox}
+
+\end{document}

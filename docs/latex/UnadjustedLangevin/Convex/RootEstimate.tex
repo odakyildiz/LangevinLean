@@ -1,0 +1,163 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Stationary error and geometric convergence}{Stationary error and geometric convergence}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+The proof sums the stationary errors with the exact square root of the squared-distance contraction factor.
+
+
+\section{\texorpdfstring{Separate bias and transient coefficients}{Separate bias and transient coefficients}}
+
+
+For contraction factor \(q\), the stationary block error is multiplied by \(1/(1-\sqrt q)\). With squared radial moment at most \(e^4\), the lower bias coefficient is \(d^2a^3/(32L)\).
+
+\begin{leanbox}{Lean: \texttt{RootBounds}, \texttt{rootDecay}, \texttt{rootBias} and 3 more}
+\leansource{\texttt{RootBounds} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootEstimate.lean, lines 24–34}
+\begin{leancode}
+\leanline{0}{def\ RootBounds\ (U\ :\ E\ →\ ℝ)\ (x₀\ :\ E)\ (a\ c\ A\ B\ cBias\ hmax\ :\ ℝ)\ :\ Prop\ :=}
+\leanline{2}{∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ h\ ≤\ hmax\ →\ ∃\ πh\ :\ ProbabilityMeasure\ E,}
+\leanline{4}{ulaLawStep\ U\ h\ (πh\ :\ Measure\ E)\ =\ (πh\ :\ Measure\ E)\ ∧}
+\leanline{4}{(∀\ ν\ :\ ProbabilityMeasure\ E,\ ulaLawStep\ U\ h\ (ν\ :\ Measure\ E)\ =\ (ν\ :\ Measure\ E)\ →\ ν\ =\ πh)\ ∧}
+\leanline{4}{wasserstein2\ (πh\ :\ Measure\ E)\ (gibbsMeasure\ U)\ ≠\ ⊤\ ∧}
+\leanline{4}{cBias\ *\ h\ ≤\ wasserstein2Real\ (πh\ :\ Measure\ E)\ (gibbsMeasure\ U)\ ∧}
+\leanline{4}{wasserstein2Real\ (πh\ :\ Measure\ E)\ (gibbsMeasure\ U)\ ≤\ B\ *\ h\ ∧}
+\leanline{4}{(∀\ (x\ :\ E)\ (n\ :\ ℕ),}
+\leanline{6}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≠\ ⊤\ ∧}
+\leanline{6}{wasserstein2Real\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≤}
+\leanline{8}{A\ *\ Real.exp\ (a\ *\ ‖x\ -\ x₀‖)\ *\ Real.exp\ (-(c\ *\ (n\ :\ ℝ)\ *\ h))\ +\ B\ *\ h)}
+\end{leancode}
+\leansource{\texttt{rootDecay} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootEstimate.lean, lines 37–37}
+\begin{leancode}
+\leanline{0}{def\ rootDecay\ (q\ hmax\ :\ ℝ)\ :\ ℝ\ :=\ -Real.log\ (Real.sqrt\ q)\ /\ (1\ +\ hmax)}
+\end{leancode}
+\leansource{\texttt{rootBias} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootEstimate.lean, lines 40–41}
+\begin{leancode}
+\leanline{0}{def\ rootBias\ (L\ :\ ℝ≥0)\ (G\ β\ q\ M\ :\ ℝ)\ :\ ℝ\ :=}
+\leanline{2}{convexUlaBlockError\ L\ G\ β\ M\ /\ (1\ -\ Real.sqrt\ q)}
+\end{leancode}
+\leansource{\texttt{rootStart} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootEstimate.lean, lines 44–45}
+\begin{leancode}
+\leanline{0}{def\ rootStart\ (a\ β\ q\ M\ :\ ℝ)\ :\ ℝ\ :=}
+\leanline{2}{Real.sqrt\ (4\ *\ (1\ +\ β)\ /\ a\ \textasciicircum{}\ 2\ *\ (1\ +\ M))\ *\ Real.exp\ (a\ -\ Real.log\ (Real.sqrt\ q))}
+\end{leancode}
+\leansource{\texttt{rootLower} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootEstimate.lean, lines 48–50}
+\begin{leancode}
+\leanline{0}{def\ rootLower\ (d\ :\ ℕ)\ (L\ :\ ℝ≥0)\ (a\ M\ :\ ℝ)\ :\ ℝ\ :=}
+\leanline{2}{let\ S\ :=\ (2\ +\ 2\ *\ Real.exp\ (-4)\ *\ M)\ /\ a\ \textasciicircum{}\ 2}
+\leanline{2}{(d\ :\ ℝ)\ \textasciicircum{}\ 2\ /\ (4\ *\ (L\ :\ ℝ)\ *\ S\ *\ Real.sqrt\ S)}
+\end{leancode}
+\leansource{\texttt{rootLower\_\allowbreak{}eq} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootEstimate.lean, lines 52–62}
+\begin{leancode}
+\leanline{0}{theorem\ rootLower\_eq\ (d\ :\ ℕ)\ (L\ :\ ℝ≥0)\ \{a\ :\ ℝ\}\ (ha\ :\ 0\ <\ a)\ :}
+\leanline{4}{rootLower\ d\ L\ a\ (Real.exp\ 4)\ =\ (d\ :\ ℝ)\ \textasciicircum{}\ 2\ *\ a\ \textasciicircum{}\ 3\ /\ (32\ *\ (L\ :\ ℝ))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The predicate combines uniqueness, both invariant bias estimates, and the estimate from an arbitrary point. The starting prefactor and bias coefficient remain separate.
+\end{leanbox}
+
+\section{\texorpdfstring{From complete blocks to every iterate}{From complete blocks to every iterate}}
+
+
+A short block lasts at most \(1+H\), giving rate \(-\log(\sqrt q)/(1+H)\). Synchronous coupling controls the remaining steps.
+
+\begin{leanbox}{Lean: \texttt{root\_\allowbreak{}clock}, \texttt{root\_\allowbreak{}point\_\allowbreak{}mixing}, \texttt{ula\_\allowbreak{}root\_\allowbreak{}estimates}}
+\leansource{\texttt{root\_\allowbreak{}clock} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootEstimate.lean, lines 64–95}
+\begin{leancode}
+\leanline{0}{private\ theorem\ root\_clock\ \{h\ hmax\ q\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (hle\ :\ h\ ≤\ hmax)}
+\leanline{4}{(hq\ :\ 0\ <\ q)\ (hq₁\ :\ q\ <\ 1)\ (n\ :\ ℕ)\ :}
+\leanline{4}{Real.sqrt\ q\ \textasciicircum{}\ (n\ /\ convexUlaBlockLength\ h)\ ≤}
+\leanline{6}{Real.exp\ (-Real.log\ (Real.sqrt\ q))\ *}
+\leanline{8}{Real.exp\ (-(rootDecay\ q\ hmax\ *\ (n\ :\ ℝ)\ *\ h))}
+\end{leancode}
+\leansource{\texttt{root\_\allowbreak{}point\_\allowbreak{}mixing} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootEstimate.lean, lines 98–168}
+\begin{leancode}
+\leanline{0}{private\ theorem\ root\_point\_mixing\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ \{h\ hmax\ a\ β\ q\ M\ :\ ℝ\}}
+\leanline{4}{(hh\ :\ 0\ <\ h)\ (hle\ :\ h\ ≤\ hmax)\ (hStep\ :\ (L\ :\ ℝ)\ *\ h\ ≤\ 2)}
+\leanline{4}{(ha\ :\ 0\ <\ a)\ (hβ\ :\ 0\ ≤\ β)\ (hq\ :\ 0\ <\ q)\ (hq₁\ :\ q\ <\ 1)\ (hM\ :\ 0\ ≤\ M)}
+\leanline{4}{(x₀\ :\ E)\ (ν\ :\ Measure\ E)\ [IsProbabilityMeasure\ ν]}
+\leanline{4}{(hInv\ :\ ulaLawStep\ U\ h\ ν\ =\ ν)}
+\leanline{4}{(hν\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2)\ ∂ν)\ ≤\ ENNReal.ofReal\ M)}
+\leanline{4}{(hSecant\ :\ ∀\ (j\ :\ ℕ)\ (x\ y\ :\ E),}
+\leanline{6}{(∫⁻\ w,\ ENNReal.ofReal\ (‖synchronousPosition\ U\ h\ x\ w\ (convexUlaBlockLength\ h\ *\ j)\ -}
+\leanline{10}{synchronousPosition\ U\ h\ y\ w\ (convexUlaBlockLength\ h\ *\ j)‖\ \textasciicircum{}\ 2)\ ∂synchronousGaussian)\ ≤}
+\leanline{8}{ENNReal.ofReal\ (q\ \textasciicircum{}\ j\ *\ (‖x\ -\ y‖\ \textasciicircum{}\ 2\ *}
+\leanline{10}{(((1\ +\ β\ *\ harrisLyapunov\ a\ (x\ -\ x₀))\ +\ (1\ +\ β\ *\ harrisLyapunov\ a\ (y\ -\ x₀)))\ /\ 2))))}
+\leanline{4}{(x\ :\ E)\ (n\ :\ ℕ)\ :}
+\leanline{4}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ ν\ ≤}
+\leanline{6}{ENNReal.ofReal\ (rootStart\ a\ β\ q\ M\ *\ Real.exp\ (a\ *\ ‖x\ -\ x₀‖)\ *}
+\leanline{8}{Real.exp\ (-(rootDecay\ q\ hmax\ *\ (n\ :\ ℝ)\ *\ h)))}
+\end{leancode}
+\leansource{\texttt{ula\_\allowbreak{}root\_\allowbreak{}estimates} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootEstimate.lean, lines 172–284}
+\begin{leancode}
+\leanline{0}{theorem\ ula\_root\_estimates}
+\leanline{4}{(U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(x₀\ :\ E)\ (G\ a\ β\ q\ M\ hmax\ :\ ℝ)}
+\leanline{4}{(hG\ :\ stationaryBrownianDriftConstant\ U\ L\ (gibbsMeasure\ U)\ ≤\ G)\ (hcrit\ :\ gradient\ U\ x₀\ =\ 0)}
+\leanline{4}{(ha\ :\ 0\ <\ a)\ (hβ\ :\ 0\ ≤\ β)\ (hq₀\ :\ 0\ ≤\ q)\ (hq₁\ :\ q\ <\ 1)\ (hM\ :\ 0\ ≤\ M)}
+\leanline{4}{(hhmax\ :\ hmax\ ≤\ 1\ /\ 2)\ (hhmaxL\ :\ hmax\ *\ (L\ :\ ℝ)\ ≤\ 1)}
+\leanline{4}{(hπRadial\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2)\ ∂gibbsMeasure\ U)}
+\leanline{6}{≤\ ENNReal.ofReal\ M)}
+\leanline{4}{(hEulerRadial\ :\ ∀\ h,\ 0\ <\ h\ →\ h\ ≤\ hmax\ →\ ∀\ n,}
+\leanline{6}{(∫⁻\ x,\ ENNReal.ofReal\ (harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2)}
+\leanline{8}{∂((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (gibbsMeasure\ U)))\ ≤\ ENNReal.ofReal\ M)}
+\leanline{4}{(hInvariantRadial\ :\ ∀\ h,\ 0\ <\ h\ →\ h\ ≤\ hmax\ →}
+\leanline{6}{∀\ ν\ :\ ProbabilityMeasure\ E,\ ulaLawStep\ U\ h\ (ν\ :\ Measure\ E)\ =\ (ν\ :\ Measure\ E)\ →}
+\leanline{6}{(∫⁻\ x,\ ENNReal.ofReal\ (harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2)\ ∂(ν\ :\ Measure\ E))\ ≤\ ENNReal.ofReal\ M)}
+\leanline{4}{(hExists\ :\ ∀\ h,\ 0\ <\ h\ →\ h\ ≤\ hmax\ →\ ∃\ ν\ :\ ProbabilityMeasure\ E,}
+\leanline{6}{ulaLawStep\ U\ h\ (ν\ :\ Measure\ E)\ =\ (ν\ :\ Measure\ E))}
+\leanline{4}{(hSecant\ :\ ∀\ h,\ 0\ <\ h\ →\ h\ ≤\ hmax\ →\ ∀\ (j\ :\ ℕ)\ (x\ y\ :\ E),}
+\leanline{6}{(∫⁻\ w,\ ENNReal.ofReal\ (‖synchronousPosition\ U\ h\ x\ w\ (convexUlaBlockLength\ h\ *\ j)\ -}
+\leanline{10}{synchronousPosition\ U\ h\ y\ w\ (convexUlaBlockLength\ h\ *\ j)‖\ \textasciicircum{}\ 2)\ ∂synchronousGaussian)\ ≤}
+\leanline{8}{ENNReal.ofReal\ (q\ \textasciicircum{}\ j\ *\ (‖x\ -\ y‖\ \textasciicircum{}\ 2\ *}
+\leanline{10}{(((1\ +\ β\ *\ harrisLyapunov\ a\ (x\ -\ x₀))\ +\ (1\ +\ β\ *\ harrisLyapunov\ a\ (y\ -\ x₀)))\ /\ 2))))}
+\leanline{4}{(hqpos\ :\ 0\ <\ q)\ (hhpos\ :\ 0\ <\ hmax)\ :}
+\leanline{4}{0\ <\ rootDecay\ q\ hmax\ ∧\ 0\ <\ rootStart\ a\ β\ q\ M\ ∧\ 0\ <\ rootBias\ L\ G\ β\ q\ M\ ∧}
+\leanline{4}{0\ <\ rootLower\ (Module.finrank\ ℝ\ E)\ L\ a\ M\ ∧}
+\leanline{4}{RootBounds\ U\ x₀\ a\ (rootDecay\ q\ hmax)\ (rootStart\ a\ β\ q\ M)\ (rootBias\ L\ G\ β\ q\ M)}
+\leanline{6}{(rootLower\ (Module.finrank\ ℝ\ E)\ L\ a\ M)\ hmax}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Propagate the stationary error by contraction, compare with the invariant law and use the centered second moments in the lower bias inequality.
+\end{leanbox}
+
+\end{document}

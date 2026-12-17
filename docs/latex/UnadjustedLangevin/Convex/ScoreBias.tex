@@ -1,0 +1,138 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Explicit lower bounds for stationary bias and persistent accuracy}{Explicit lower bounds for stationary bias and persistent accuracy}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+For any center \(c\), define \(I=\pi\|\nabla U\|^2,\ S=\pi\|x-c\|^2\). If \(\nu\) is any invariant ULA law at step \(h > 0\), then
+\[W_2(\nu,\pi)\ge b\min(h,1/L),\qquad b=\frac{I}{\sqrt{4I+4Ld+L^2S}+L\sqrt S}.\]
+
+
+\section{\texorpdfstring{Use the exact second moment increment}{Use the exact second moment increment}}
+
+
+Let \(F_t(x)=\langle\nabla U(x),x-c\rangle-t\|\nabla U(x)\|^2/2\). One ULA update changes the second moment about \(c\) by \(2h(d-\mu F_h)\). If \(0\le t\le h\) then \(F_h\le F_t\). A uniform upper bound below \(d\) on \(\mu F_t\) at all late iterates would force unbounded second moments, contrary to persistent accuracy.
+
+\begin{leanbox}{Lean: \texttt{scoreVirial\_\allowbreak{}increment}, \texttt{convex\_\allowbreak{}ula\_\allowbreak{}score\_\allowbreak{}test}}
+\leansource{\texttt{scoreVirial\_\allowbreak{}increment} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBias.lean, lines 23–61}
+\begin{leancode}
+\leanline{0}{lemma\ scoreVirial\_increment\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))}
+\leanline{4}{(c\ :\ E)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (μ\ :\ Measure\ E)\ [IsProbabilityMeasure\ μ]}
+\leanline{4}{(hμ\ :\ MemLp\ (fun\ x\ ↦\ x\ -\ c)\ 2\ μ)\ :}
+\leanline{4}{(∫\ x,\ ‖x\ -\ c‖\ \textasciicircum{}\ 2\ ∂ulaLawStep\ U\ h\ μ)\ =\ (∫\ x,\ ‖x\ -\ c‖\ \textasciicircum{}\ 2\ ∂μ)\ +}
+\leanline{6}{2\ *\ h\ *\ ((Module.finrank\ ℝ\ E\ :\ ℝ)\ -\ scoreVirial\ U\ c\ h\ μ)}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}score\_\allowbreak{}test} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBias.lean, lines 65–108}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_score\_test\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ :\ E)\ (μ\ :\ Measure\ E)\ [IsProbabilityMeasure\ μ]\ \{h\ ε\ :\ ℝ\}}
+\leanline{4}{(hh\ :\ 0\ <\ h)\ (hε\ :\ 0\ <\ ε)\ (N\ :\ ℕ)}
+\leanline{4}{(hacc\ :\ ∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ μ)}
+\leanline{6}{(gibbsMeasure\ U)\ ≤\ ENNReal.ofReal\ ε)}
+\leanline{4}{\{t\ :\ ℝ\}\ (ht\ :\ 0\ ≤\ t)\ (hth\ :\ t\ ≤\ h)\ (htL\ :\ t\ *\ (L\ :\ ℝ)\ ≤\ 1)\ :}
+\leanline{4}{t\ *\ scoreEnergy\ U\ /\ 2\ ≤}
+\leanline{6}{scoreTest\ (Module.finrank\ ℝ\ E)\ (scoreMoment\ U\ c)\ (scoreEnergy\ U)\ L\ t\ ε}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof applies the transport inequality with \(tL\le1\). If the resulting quadratic test failed, the second moment would increase by a fixed positive amount at each late iterate.
+\end{leanbox}
+
+\section{\texorpdfstring{Solve for the error and the step}{Solve for the error and the step}}
+
+
+Take \(t=\min(h,1/L)\). Inverting the quadratic test gives both the finite root bound and the linear bound \(bt\le\varepsilon\). Since \(b > 0\), every persistent run at tolerance \(\varepsilon <  b/L\) requires \(h\le\varepsilon/b\). The stationary claim follows by using an invariant initial law.
+
+\begin{leanbox}{Lean: \texttt{scoreBiasSlope}, \texttt{scoreBiasSlope\_\allowbreak{}pos}, \texttt{convex\_\allowbreak{}ula\_\allowbreak{}score\_\allowbreak{}step} and 2 more}
+\leansource{\texttt{scoreBiasSlope} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBias.lean, lines 112–114}
+\begin{leancode}
+\leanline{0}{def\ scoreBiasSlope\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (c\ :\ E)\ :\ ℝ\ :=}
+\leanline{2}{scoreEnergy\ U\ /}
+\leanline{4}{(2\ *\ scoreLinearPart\ (Module.finrank\ ℝ\ E)\ (scoreMoment\ U\ c)\ (scoreEnergy\ U)\ L\ 0)}
+\end{leancode}
+\leansource{\texttt{scoreBiasSlope\_\allowbreak{}pos} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBias.lean, lines 118–126}
+\begin{leancode}
+\leanline{0}{lemma\ scoreBiasSlope\_pos\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (c\ :\ E)\ :}
+\leanline{4}{0\ <\ scoreBiasSlope\ U\ L\ c}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}score\_\allowbreak{}step} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBias.lean, lines 130–157}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_score\_step\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ :\ E)\ (μ\ :\ Measure\ E)\ [IsProbabilityMeasure\ μ]\ \{h\ ε\ :\ ℝ\}}
+\leanline{4}{(hh\ :\ 0\ <\ h)\ (hε\ :\ 0\ <\ ε)\ (N\ :\ ℕ)}
+\leanline{4}{(hacc\ :\ ∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ μ)}
+\leanline{6}{(gibbsMeasure\ U)\ ≤\ ENNReal.ofReal\ ε)\ :}
+\leanline{4}{let\ t\ :=\ min\ h\ (1\ /\ (L\ :\ ℝ))}
+\leanline{4}{t\ *\ scoreBiasSlope\ U\ L\ c\ ≤\ ε\ ∧}
+\leanline{6}{scoreBiasRoot\ (Module.finrank\ ℝ\ E)\ (scoreMoment\ U\ c)\ (scoreEnergy\ U)\ L\ t\ ≤\ ε}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}score\_\allowbreak{}bias} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBias.lean, lines 161–185}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_score\_bias\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ :\ E)\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (ν\ :\ Measure\ E)\ [IsProbabilityMeasure\ ν]}
+\leanline{4}{(hinv\ :\ ulaLawStep\ U\ h\ ν\ =\ ν)\ :}
+\leanline{4}{let\ t\ :=\ min\ h\ (1\ /\ (L\ :\ ℝ))}
+\leanline{4}{ENNReal.ofReal\ (max\ (t\ *\ scoreBiasSlope\ U\ L\ c)}
+\leanline{6}{(scoreBiasRoot\ (Module.finrank\ ℝ\ E)\ (scoreMoment\ U\ c)\ (scoreEnergy\ U)\ L\ t))\ ≤}
+\leanline{8}{wasserstein2\ ν\ (gibbsMeasure\ U)}
+\end{leancode}
+\leansource{\texttt{A1.\allowbreak{}ula\_\allowbreak{}score\_\allowbreak{}bounds} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBias.lean, lines 191–214}
+\begin{leancode}
+\leanline{0}{theorem\ A1.ula\_score\_bounds\ \{U\ :\ EuclideanSpace\ ℝ\ (Fin\ d)\ →\ ℝ\}\ (hU\ :\ A1\ U)\ :}
+\leanline{4}{∃\ L\ :\ ℝ≥0,\ 0\ <\ (L\ :\ ℝ)\ ∧\ LipschitzWith\ L\ (gradient\ U)\ ∧}
+\leanline{6}{∀\ c\ :\ EuclideanSpace\ ℝ\ (Fin\ d),}
+\leanline{8}{let\ b\ :=\ scoreBiasSlope\ U\ L\ c}
+\leanline{8}{0\ <\ b\ ∧\ (∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ ∀\ ν\ :\ ProbabilityMeasure\ (EuclideanSpace\ ℝ\ (Fin\ d)),}
+\leanline{10}{ulaLawStep\ U\ h\ ν\ =\ ν\ →}
+\leanline{10}{ENNReal.ofReal\ (min\ h\ (1\ /\ (L\ :\ ℝ))\ *\ b)\ ≤\ wasserstein2\ ν\ (gibbsMeasure\ U))\ ∧}
+\leanline{8}{∀\ (x\ :\ EuclideanSpace\ ℝ\ (Fin\ d))\ (h\ ε\ :\ ℝ),\ 0\ <\ h\ →\ 0\ <\ ε\ →\ ε\ <\ b\ /\ (L\ :\ ℝ)\ →}
+\leanline{10}{∀\ N\ :\ ℕ,\ (∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))}
+\leanline{12}{(gibbsMeasure\ U)\ ≤\ ENNReal.ofReal\ ε)\ →\ h\ ≤\ ε\ /\ b}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The persistent result takes any initial probability measure. The A1 statement specializes to point masses and permits every test center for the same Lipschitz constant.
+\end{leanbox}
+
+\end{document}

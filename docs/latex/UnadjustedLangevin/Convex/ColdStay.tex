@@ -1,0 +1,163 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{A short-time test at the prescribed start}{A short-time test at the prescribed start}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+A quadratic cutoff separates the target expectation from the expectation under ULA over a computable time interval.
+
+
+\section{\texorpdfstring{Choosing the radius and time}{Choosing the radius and time}}
+
+
+With maximum target density \(p\) and unit ball volume \(v_d\), take \(R^d=(d+2)/(8p v_d)\). The cutoff \((1-\|z-x\|^2/R^2)_+\) has Gibbs mean at most \(1/4\).
+
+\begin{leanbox}{Lean: \texttt{coldCutoffRadius}, \texttt{coldCutoffLip}, \texttt{coldStayTime} and 6 more}
+\leansource{\texttt{coldCutoffRadius} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 27–30}
+\begin{leancode}
+\leanline{0}{def\ coldCutoffRadius\ (U\ :\ E\ →\ ℝ)\ (c\ :\ E)\ :\ ℝ\ :=}
+\leanline{2}{let\ d\ :=\ (Fintype.card\ ι\ :\ ℝ)}
+\leanline{2}{let\ p\ :=\ (gibbsPartition\ U).toReal⁻¹\ *\ Real.exp\ (-U\ c)}
+\leanline{2}{((d\ +\ 2)\ /\ (8\ *\ p\ *\ volume.real\ (ball\ (0\ :\ E)\ 1)))\ \textasciicircum{}\ d⁻¹}
+\end{leancode}
+\leansource{\texttt{coldCutoffLip} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 32–32}
+\begin{leancode}
+\leanline{0}{def\ coldCutoffLip\ (U\ :\ E\ →\ ℝ)\ (c\ :\ E)\ :\ ℝ≥0\ :=\ (2\ /\ coldCutoffRadius\ U\ c).toNNReal}
+\end{leancode}
+\leansource{\texttt{coldStayTime} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 36–40}
+\begin{leancode}
+\leanline{0}{def\ coldStayTime\ (U\ :\ E\ →\ ℝ)\ (c\ x\ :\ E)\ :\ ℝ\ :=}
+\leanline{2}{let\ d\ :=\ (Fintype.card\ ι\ :\ ℝ)}
+\leanline{2}{let\ R\ :=\ coldCutoffRadius\ U\ c}
+\leanline{2}{let\ a\ :=\ ‖gradient\ U\ x‖}
+\leanline{2}{R\ \textasciicircum{}\ 2\ /\ (4\ *\ (d\ +\ R\ *\ a\ /\ 2\ +\ Real.sqrt\ (d\ \textasciicircum{}\ 2\ +\ d\ *\ R\ *\ a\ +\ R\ \textasciicircum{}\ 2\ /\ 4)))}
+\end{leancode}
+\leansource{\texttt{coldCap} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 42–43}
+\begin{leancode}
+\leanline{0}{private\ def\ coldCap\ (x\ :\ E)\ (R\ :\ ℝ)\ (z\ :\ E)\ :\ ℝ\ :=}
+\leanline{2}{(R\ \textasciicircum{}\ 2)⁻¹\ *\ max\ (R\ \textasciicircum{}\ 2\ -\ ‖z\ -\ x‖\ \textasciicircum{}\ 2)\ 0}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}cap\_\allowbreak{}lip\_\allowbreak{}one} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 45–69}
+\begin{leancode}
+\leanline{0}{private\ lemma\ cold\_cap\_lip\_one\ (x\ :\ E)\ \{R\ :\ ℝ\}\ (hR\ :\ 0\ <\ R)\ (z\ w\ :\ E)\ :}
+\leanline{4}{coldCap\ x\ R\ z\ -\ coldCap\ x\ R\ w\ ≤\ 2\ /\ R\ *\ ‖z\ -\ w‖}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}cap\_\allowbreak{}lip} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 71–84}
+\begin{leancode}
+\leanline{0}{private\ lemma\ cold\_cap\_lip\ (x\ :\ E)\ \{R\ :\ ℝ\}\ (hR\ :\ 0\ <\ R)\ :}
+\leanline{4}{LipschitzWith\ (2\ /\ R).toNNReal\ (coldCap\ x\ R)\ ∧\ ∀\ z,\ ‖coldCap\ x\ R\ z‖\ ≤\ 1}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}cap\_\allowbreak{}mass} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 86–115}
+\begin{leancode}
+\leanline{0}{private\ lemma\ cold\_cap\_mass\ [Nonempty\ ι]\ (U\ :\ E\ →\ ℝ)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (x\ c\ :\ E)\ (hm\ :\ IsMinOn\ U\ univ\ c)\ :}
+\leanline{4}{let\ R\ :=\ coldCutoffRadius\ U\ c}
+\leanline{4}{0\ <\ R\ ∧\ (∫\ z,\ coldCap\ x\ R\ z\ ∂gibbsMeasure\ U)\ ≤\ 1\ /\ 4}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}stay\_\allowbreak{}time\_\allowbreak{}exact} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 117–144}
+\begin{leancode}
+\leanline{0}{private\ lemma\ cold\_stay\_time\_exact\ \{R\ d\ a\ :\ ℝ\}\ (hR\ :\ 0\ <\ R)\ (hd\ :\ 0\ <\ d)\ (ha\ :\ 0\ ≤\ a)\ :}
+\leanline{4}{let\ s\ :=\ R\ \textasciicircum{}\ 2\ /\ (4\ *\ (d\ +\ R\ *\ a\ /\ 2\ +\ Real.sqrt\ (d\ \textasciicircum{}\ 2\ +\ d\ *\ R\ *\ a\ +\ R\ \textasciicircum{}\ 2\ /\ 4)))}
+\leanline{4}{0\ <\ s\ ∧\ 0\ <\ R\ /\ 2\ -\ s\ *\ a\ ∧\ s\ \textasciicircum{}\ 2\ +\ 2\ *\ s\ *\ d\ =\ (R\ /\ 2\ -\ s\ *\ a)\ \textasciicircum{}\ 2}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}cap\_\allowbreak{}stay} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 146–171}
+\begin{leancode}
+\leanline{0}{private\ lemma\ cold\_cap\_stay\ (μ\ :\ Measure\ E)\ [IsProbabilityMeasure\ μ]}
+\leanline{4}{(x\ y\ :\ E)\ \{b\ R\ :\ ℝ\}\ (hR\ :\ 0\ <\ R)\ (hb\ :\ 0\ <\ b)\ (hb'\ :\ b\ ≤\ R\ /\ 2)}
+\leanline{4}{(hy\ :\ ‖y\ -\ x‖\ ≤\ R\ /\ 2\ -\ b)\ (hm\ :\ MemLp\ (fun\ a\ ↦\ a\ -\ y)\ 2\ μ)}
+\leanline{4}{(hQ\ :\ (∫\ a,\ ‖a\ -\ y‖\ \textasciicircum{}\ 2\ ∂μ)\ ≤\ b\ \textasciicircum{}\ 2)\ :}
+\leanline{4}{3\ /\ 4\ ≤\ ∫\ z,\ coldCap\ x\ R\ z\ ∂μ}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Radial integration controls the mass. The explicit time \(s\) solves \(s\|\nabla U(x)\|+\sqrt{s^2+2ds}=R/2\).
+\end{leanbox}
+
+\section{\texorpdfstring{Tracking deterministic Euler steps}{Tracking deterministic Euler steps}}
+
+
+If \(hL\le1\), \(nh\le s\) and \(\|z-x\|\le s\), the cutoff expectation after \(n\) steps from \(z\) is at least \(3/4\).
+
+\begin{leanbox}{Lean: \texttt{cold\_\allowbreak{}tracking\_\allowbreak{}step}, \texttt{cold\_\allowbreak{}tracking}, \texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}stay\_\allowbreak{}explicit} and 1 more}
+\leansource{\texttt{cold\_\allowbreak{}tracking\_\allowbreak{}step} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 173–202}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_tracking\_step\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (hstep\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 1)}
+\leanline{4}{(μ\ :\ Measure\ E)\ [IsProbabilityMeasure\ μ]\ (y\ :\ E)}
+\leanline{4}{(hm\ :\ MemLp\ (fun\ z\ ↦\ z\ -\ y)\ 2\ μ)\ :}
+\leanline{4}{(∫\ z,\ ‖z\ -\ (y\ -\ h\ •\ gradient\ U\ y)‖\ \textasciicircum{}\ 2\ ∂ulaLawStep\ U\ h\ μ)\ ≤}
+\leanline{6}{(∫\ z,\ ‖z\ -\ y‖\ \textasciicircum{}\ 2\ ∂μ)\ +\ 2\ *\ h\ *\ (Module.finrank\ ℝ\ E\ :\ ℝ)}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}tracking} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 205–239}
+\begin{leancode}
+\leanline{0}{theorem\ cold\_tracking\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (hstep\ :\ h\ *\ (L\ :\ ℝ)\ ≤\ 1)}
+\leanline{4}{(x\ z\ :\ E)\ (n\ :\ ℕ)\ :}
+\leanline{4}{let\ μ\ :=\ (ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ z)}
+\leanline{4}{∃\ y\ :\ E,\ MemLp\ (fun\ a\ ↦\ a\ -\ y)\ 2\ μ\ ∧\ ‖y\ -\ x‖\ ≤\ n\ *\ h\ *\ ‖gradient\ U\ x‖\ ∧}
+\leanline{6}{(∫\ a,\ ‖a\ -\ y‖\ \textasciicircum{}\ 2\ ∂μ)\ ≤\ ‖z\ -\ x‖\ \textasciicircum{}\ 2\ +\ 2\ *\ (n\ *\ h)\ *\ (Module.finrank\ ℝ\ E\ :\ ℝ)}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}stay\_\allowbreak{}explicit} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 243–278}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gibbs\_ula\_cold\_stay\_explicit\ [Nonempty\ ι]\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (x\ c\ :\ E)}
+\leanline{4}{(hm\ :\ IsMinOn\ U\ univ\ c)\ :}
+\leanline{4}{let\ B\ :=\ coldCutoffLip\ U\ c}
+\leanline{4}{let\ s\ :=\ coldStayTime\ U\ c\ x}
+\leanline{4}{∃\ g\ :\ E\ →\ ℝ,\ 0\ <\ s\ ∧\ LipschitzWith\ B\ g\ ∧}
+\leanline{6}{(∀\ z,\ ‖g\ z‖\ ≤\ 1)\ ∧\ (∫\ z,\ g\ z\ ∂gibbsMeasure\ U)\ ≤\ 1\ /\ 4\ ∧}
+\leanline{6}{∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ h\ *\ (L\ :\ ℝ)\ ≤\ 1\ →\ ∀\ n\ :\ ℕ,\ n\ *\ h\ ≤\ s\ →\ ∀\ z\ :\ E,\ ‖z\ -\ x‖\ ≤\ s\ →}
+\leanline{8}{(3\ :\ ℝ)\ /\ 4\ ≤\ ∫\ a,\ g\ a\ ∂((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ z))}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}stay} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdStay.lean, lines 283–293}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gibbs\_ula\_cold\_stay\ [Nonempty\ ι]\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (x\ :\ E)\ :}
+\leanline{4}{∃\ (g\ :\ E\ →\ ℝ)\ (B\ :\ ℝ≥0)\ (s\ :\ ℝ),\ 0\ <\ s\ ∧\ LipschitzWith\ B\ g\ ∧}
+\leanline{6}{(∀\ z,\ ‖g\ z‖\ ≤\ 1)\ ∧\ (∫\ z,\ g\ z\ ∂gibbsMeasure\ U)\ ≤\ 1\ /\ 4\ ∧}
+\leanline{6}{∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ h\ *\ (L\ :\ ℝ)\ ≤\ 1\ →\ ∀\ n\ :\ ℕ,\ n\ *\ h\ ≤\ s\ →\ ∀\ z\ :\ E,\ ‖z\ -\ x‖\ ≤\ s\ →}
+\leanline{8}{(3\ :\ ℝ)\ /\ 4\ ≤\ ∫\ a,\ g\ a\ ∂((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ z))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Nonexpansivity bounds the mean squared distance to the deterministic trajectory by \(\|z-x\|^2+2dnh\). Add the deterministic displacement before applying the cutoff.
+\end{leanbox}
+
+\end{document}

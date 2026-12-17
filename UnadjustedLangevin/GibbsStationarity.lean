@@ -131,15 +131,18 @@ theorem brownianEulerNoise_vectorGaussian
   exact ⟨gaussianInnovations_vectorIndependent P _ hW hc hind,
     gaussianInnovations_vectorLaw P _ hW hc hind⟩
 
-/-- Every continuous `L²` integral solution driven by ordinary independent
-Brownian Euler innovations preserves its initial Gibbs law. The two noise
-independence premises describe only the supplied Brownian realization; they
-are proved automatically on the canonical initial/Brownian product space.
-There is no invariance, forward-equation, or moment hypothesis. -/
-theorem lp_langevin_gibbs_stationary
-    (U : EuclideanSpace ℝ ι → ℝ) (m : ℝ) (L : ℝ≥0) (hm : 0 < m)
-    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
-    (hLip : LipschitzWith L (gradient U))
+/-- The Metropolis approximation gives stationarity from nonexpansive
+proposals and the cubic Gibbs moment that controls rejections. -/
+theorem lp_langevin_gibbs_stationary_of_nonexpansive
+    (U : EuclideanSpace ℝ ι → ℝ) (L : ℝ≥0)
+    [IsProbabilityMeasure (gibbsMeasure U)]
+    (hdiff : Differentiable ℝ U) (hLip : LipschitzWith L (gradient U))
+    (hCube : Integrable
+      (fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦ malaAmplitude U p.1 p.2 ^ 3)
+      (malaPairMeasure U))
+    (δ : ℝ) (hδ : 0 < δ)
+    (hProposal : ∀ h : ℝ, 0 ≤ h → h ≤ δ → ∀ x y ξ,
+      ‖malaProposal U h x ξ - malaProposal U h y ξ‖ ≤ ‖x - y‖)
     (initial : Lp (EuclideanSpace ℝ ι) 2 P)
     (hinitial : P.map initial = gibbsMeasure U)
     (B : ι → ℝ≥0 → Ω → ℝ) (hB : ∀ i, IsPreBrownianReal (B i) P)
@@ -160,18 +163,16 @@ theorem lp_langevin_gibbs_stationary
         brownianLangevinNoise_zero, add_zero, sub_eq_zero] using hYe 0 ⟨le_rfl, le_rfl⟩
     rw [hY0, hinitial]
   have hTpos : 0 < T := lt_of_le_of_ne hT (Ne.symm hTzero)
-  have hπ := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
   have hmesh : Tendsto (fun n : ℕ ↦ T / ((n + 1 : ℕ) : ℝ)) atTop (𝓝 0) :=
     (tendsto_add_atTop_iff_nat 1).mpr (tendsto_const_div_atTop_nhds_zero_nat T)
-  have hmL : 0 < m + (L : ℝ) := add_pos_of_pos_of_nonneg hm L.coe_nonneg
-  have hsmallpos : 0 < min (1 : ℝ) (2 / (m + (L : ℝ))) := by positivity
+  have hsmallpos : 0 < min (1 : ℝ) δ := lt_min (by norm_num) hδ
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hmesh.eventually (gt_mem_nhds hsmallpos))
   let step : ℕ → ℝ := fun n ↦ T / ((n + N + 1 : ℕ) : ℝ)
   have hstep (n : ℕ) : 0 < step n := by dsimp [step]; positivity
-  have hsmall (n : ℕ) : step n ≤ min (1 : ℝ) (2 / (m + (L : ℝ))) :=
+  have hsmall (n : ℕ) : step n ≤ min (1 : ℝ) (δ) :=
     (hN (n + N) (by omega)).le
   have h1 (n : ℕ) : step n ≤ 1 := (hsmall n).trans (min_le_left _ _)
-  have hstable (n : ℕ) : step n ≤ 2 / (m + (L : ℝ)) :=
+  have hstable (n : ℕ) : step n ≤ δ :=
     (hsmall n).trans (min_le_right _ _)
   have hstationary (n : ℕ) : malaOneStep U (step n) (gibbsMeasure U) = gibbsMeasure U :=
     malaOneStep_gibbs_invariant U (step n) L (hstep n) hdiff hLip
@@ -202,18 +203,18 @@ theorem lp_langevin_gibbs_stationary
   have hsnd (n : ℕ) : (ρ n).map Prod.snd = gibbsMeasure U :=
     malaCoupledChain_snd U (step n) L hdiff hLip (gibbsMeasure U)
       (hstationary n) (n + N + 1)
+  have hdistance (n : ℕ) := malaCoupledChain_distance_of_nonexpansive U (step n) L
+    (hstep n) (h1 n) hdiff hLip hCube (hProposal _ (hstep n).le (hstable n))
+    (hstationary n) (n + N + 1)
   have hint (n : ℕ) : Integrable (fun p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
-      ‖p.1 - p.2‖) (ρ n) :=
-    malaCoupledChain_distance_integrable U m (step n) L hm (hstep n) (h1 n)
-      (hstable n) hdiff hsc hLip (hstationary n) (n + N + 1)
+      ‖p.1 - p.2‖) (ρ n) := (hdistance n).1
   have hbound (n : ℕ) :
       (∫ p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι, ‖p.1 - p.2‖ ∂ρ n) ≤
         (T * malaRejectionConstant U L) * Real.sqrt (step n) := by
     calc
       _ ≤ ((n + N + 1 : ℕ) : ℝ) * malaRejectionConstant U L * step n *
           Real.sqrt (step n) :=
-        malaCoupledChain_distance_integral_le U m (step n) L hm (hstep n) (h1 n)
-          (hstable n) hdiff hsc hLip (hstationary n) (n + N + 1)
+        (hdistance n).2
       _ = _ := by dsimp [step]; field_simp
   have hstepzero : Tendsto step atTop (𝓝 0) := hmesh.comp (tendsto_add_atTop_nat N)
   have hcost : Tendsto (fun n ↦ ∫ p : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι,
@@ -223,6 +224,36 @@ theorem lp_langevin_gibbs_stationary
       ((Real.continuous_sqrt.tendsto 0).comp hstepzero).const_mul (T * malaRejectionConstant U L)
   exact measure_map_Lp_eq_of_coupling_cost_tendsto P Xn (Y T) (gibbsMeasure U) ρ
     hX hfst hsnd hint hcost
+
+/-- Every continuous `L²` integral solution driven by ordinary independent
+Brownian Euler innovations preserves its initial Gibbs law. The two noise
+independence premises describe only the supplied Brownian realization; they
+are proved automatically on the canonical initial/Brownian product space.
+There is no invariance, forward-equation, or moment hypothesis. -/
+theorem lp_langevin_gibbs_stationary
+    (U : EuclideanSpace ℝ ι → ℝ) (m : ℝ) (L : ℝ≥0) (hm : 0 < m)
+    (hdiff : Differentiable ℝ U) (hsc : StrongConvexOn Set.univ m U)
+    (hLip : LipschitzWith L (gradient U))
+    (initial : Lp (EuclideanSpace ℝ ι) 2 P)
+    (hinitial : P.map initial = gibbsMeasure U)
+    (B : ι → ℝ≥0 → Ω → ℝ) (hB : ∀ i, IsPreBrownianReal (B i) P)
+    (hscalar : ∀ h : ℝ, 0 < h → iIndepFun (fun p : ℕ × ι ↦ fun ω ↦
+      Hilbert.brownianEulerNoise P B hB h p.1 ω p.2) P)
+    (hind : ∀ h : ℝ, 0 < h → IndepFun initial
+      (fun ω n ↦ Hilbert.brownianEulerNoise P B hB h n ω) P)
+    (Y : ℝ → Lp (EuclideanSpace ℝ ι) 2 P) (hY : Continuous Y)
+    (T : ℝ) (hT : 0 ≤ T)
+    (hYe : ∀ t ∈ Icc 0 T, Y t - initial =
+      -(∫ s in 0..t, lpDrift P (gradient U) hLip (Y s)) +
+        brownianLangevinNoise P B hB 0 t) :
+    P.map (Y T) = gibbsMeasure U := by
+  letI := isProbabilityMeasure_gibbsMeasure U m hm hdiff hsc
+  have hmL : 0 < m + (L : ℝ) := add_pos_of_pos_of_nonneg hm L.coe_nonneg
+  exact lp_langevin_gibbs_stationary_of_nonexpansive P U L hdiff hLip
+    (malaAmplitude_cube_integrable U m L hm hdiff hsc hLip) (2 / (m + (L : ℝ)))
+    (by positivity) (fun h hh hsmall ↦
+      malaProposal_nonexpansive U m h L hm hh hsmall hdiff hsc hLip)
+    initial hinitial B hB hscalar hind Y hY T hT hYe
 
 end Brownian
 end ULA

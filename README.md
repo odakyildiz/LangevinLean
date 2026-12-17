@@ -12,10 +12,13 @@ The shared theory is organized for reuse by further methods.
 
 Open the [documentation homepage](index.html), then choose strongly convex ULA,
 ULA under LSI, strongly convex IPLA, proximal algorithms, kinetic Langevin,
-KIPLMC, PBGSO, latent diffusion, average-smoothness LMC, or Wasserstein mixing.
-The ten contribution overviews pair mathematical results with Lean,
+KIPLMC, PBGSO, latent diffusion, average-smoothness LMC, Wasserstein mixing,
+or convex ULA. The contribution overviews pair mathematical results with Lean,
 verification commands, and proof diagrams linking to detailed HTML proof pages.
-They have module pages and downloadable LaTeX expositions. PBGSO's main page
+Cross-project citations open the relevant proof step with its mathematics and
+Lean code side by side. Each project offers LaTeX sources. Project 11 also has
+a [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf).
+PBGSO's main page
 pairs its four main paper theorems and final discretisation bounds New A and
 New B with exact Lean statements. A1–A5, Extra A1–Extra A5 and the numerical initialization conditions are
 stated separately using the paper’s notation. The page expands all numerical
@@ -24,6 +27,17 @@ and ends with a linked roadmap. Its separate technical catalog retains the
 source-based declaration pages and exact assumption notes.
 Relative links and bundled mathematical typesetting work offline after cloning;
 no website account or documentation build is needed to read the pages.
+
+The [convex ULA theorem](UnadjustedLangevin/exposition/convex.html#main-results)
+assumes convexity, a Lipschitz gradient and a finite Gibbs partition function.
+Its [Lean proof](UnadjustedLangevin/Convex/ColdTheorem.lean) gives upper and
+lower bounds on the stationary bias, the error from any prescribed point $x$
+and the least number of gradient evaluations. For fixed dimension, target and start,
+fixed-step ULA needs $\Theta_{d,U,x}(\varepsilon^{-1}\log(1/\varepsilon))$
+evaluations as $\varepsilon\downarrow0$ to reach and maintain absolute Euclidean
+$W_2$ error at most $\varepsilon$. The
+[Gaussian examples](UnadjustedLangevin/exposition/convex.html#gaussian)
+show why the constants depend on the target.
 
 ## Clone and compile
 
@@ -87,6 +101,10 @@ HTML includes the offline fonts, formula rendering, and source viewers.
 - **ULA under Strong Convexity:** [theorem, workflow, and proof diagram](UnadjustedLangevin/exposition/index.html),
   [library guide](UnadjustedLangevin/README.md), and
   [convergence theorem](UnadjustedLangevin/CanonicalULA.lean).
+- **ULA under Convexity:** [preprint theorem and proof](UnadjustedLangevin/exposition/convex.html),
+  [exact Lean statements and assumptions](UnadjustedLangevin/exposition/convex.html#lean-statements),
+  [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf),
+  and [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex).
 - **ULA under LSI:** [detailed mathematical argument, Lean scope, and proof diagram](UnadjustedLangevin/LSI/exposition/index.html),
   with a downloadable LaTeX proof and [source-by-source archive](UnadjustedLangevin/LSI/exposition/proof.html).
 - **IPLA under Strong Convexity:** [theorem, workflow, and proof diagram](IPLA/exposition/index.html),
@@ -295,8 +313,8 @@ prepared in a new directory outside the checkout:
 python3 scripts/prepare-publication.py /tmp/langevin-publication-review
 ```
 
-This exports committed files with `papers/` excluded. It never changes a branch
-or publishes a site. Publication retains the documented initialization, dimension,
+The export omits `papers/` and links manuscript sources to the corresponding
+GitHub commit. It leaves both branches untouched. Publication retains the documented initialization, dimension,
 continuous-model, and full-paper coverage qualifications.
 
 ## Regenerate and verify documentation

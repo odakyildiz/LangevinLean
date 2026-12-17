@@ -1,0 +1,144 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{From finite differences to the derivative of the radial test}{From finite differences to the derivative of the radial test}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+A penalty for long displacements gives a global difference estimate whose leading coefficient converges to the derivative norm. This only requires a Lipschitz gradient.
+
+
+\section{\texorpdfstring{Penalize long displacements}{Penalize long displacements}}
+
+
+Suppose \(|f(y+v)-f(y)|\le(B(y)+L\|v\|)\|v\|\) with \(B\ge0\). For \(K\ge L\), let \(M_K(y)\) be the supremum of zero and the numbers
+\[\frac{|f(y+v)-f(y)|}{\|v\|}-K\|v\|,\qquad v\ne0.\]
+Then \(0\le M_K\le B\). At a differentiability point, arbitrarily small displacements test the derivative in each direction. Outside any fixed neighborhood the penalty eventually dominates the upper bound. Hence \(M_{L+n}(y)\to\|Df(y)\|\).
+
+\begin{leanbox}{Lean: \texttt{scoreSecant}, \texttt{secant\_\allowbreak{}bdd}, \texttt{secant\_\allowbreak{}finite} and 2 more}
+\leansource{\texttt{scoreSecant} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 27–28}
+\begin{leancode}
+\leanline{0}{def\ scoreSecant\ (f\ :\ E\ →\ ℝ)\ (K\ :\ ℝ)\ (y\ :\ E)\ :\ ℝ\ :=}
+\leanline{2}{{\leanfallback ⨆}\ v\ :\ E,\ ‖f\ (y\ +\ v)\ -\ f\ y‖\ /\ ‖v‖\ -\ K\ *\ ‖v‖}
+\end{leancode}
+\leansource{\texttt{secant\_\allowbreak{}bdd} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 30–38}
+\begin{leancode}
+\leanline{0}{private\ lemma\ secant\_bdd\ (hb\ :\ ∀\ y,\ 0\ ≤\ B\ y)}
+\leanline{4}{(hs\ :\ ∀\ y\ v,\ ‖f\ (y\ +\ v)\ -\ f\ y‖\ ≤\ (B\ y\ +\ L\ *\ ‖v‖)\ *\ ‖v‖)}
+\leanline{4}{\{K\ :\ ℝ\}\ (hk\ :\ L\ ≤\ K)\ (y\ v\ :\ E)\ :}
+\leanline{4}{‖f\ (y\ +\ v)\ -\ f\ y‖\ /\ ‖v‖\ -\ K\ *\ ‖v‖\ ≤\ B\ y}
+\end{leancode}
+\leansource{\texttt{secant\_\allowbreak{}finite} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 40–44}
+\begin{leancode}
+\leanline{0}{private\ lemma\ secant\_finite\ (hb\ :\ ∀\ y,\ 0\ ≤\ B\ y)}
+\leanline{4}{(hs\ :\ ∀\ y\ v,\ ‖f\ (y\ +\ v)\ -\ f\ y‖\ ≤\ (B\ y\ +\ L\ *\ ‖v‖)\ *\ ‖v‖)}
+\leanline{4}{\{K\ :\ ℝ\}\ (hk\ :\ L\ ≤\ K)\ (y\ :\ E)\ :}
+\leanline{4}{BddAbove\ (range\ fun\ v\ :\ E\ ↦\ ‖f\ (y\ +\ v)\ -\ f\ y‖\ /\ ‖v‖\ -\ K\ *\ ‖v‖)}
+\end{leancode}
+\leansource{\texttt{scoreSecant\_\allowbreak{}spec} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 46–59}
+\begin{leancode}
+\leanline{0}{lemma\ scoreSecant\_spec\ (hb\ :\ ∀\ y,\ 0\ ≤\ B\ y)}
+\leanline{4}{(hs\ :\ ∀\ y\ v,\ ‖f\ (y\ +\ v)\ -\ f\ y‖\ ≤\ (B\ y\ +\ L\ *\ ‖v‖)\ *\ ‖v‖)}
+\leanline{4}{\{K\ :\ ℝ\}\ (hk\ :\ L\ ≤\ K)\ (y\ :\ E)\ :}
+\leanline{4}{0\ ≤\ scoreSecant\ f\ K\ y\ ∧\ scoreSecant\ f\ K\ y\ ≤\ B\ y\ ∧}
+\leanline{4}{∀\ x,\ ‖f\ x\ -\ f\ y‖\ ≤\ (scoreSecant\ f\ K\ y\ +\ K\ *\ ‖x\ -\ y‖)\ *\ ‖x\ -\ y‖}
+\end{leancode}
+\leansource{\texttt{scoreSecant\_\allowbreak{}tendsto} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 61–97}
+\begin{leancode}
+\leanline{0}{theorem\ scoreSecant\_tendsto\ [NormedSpace\ ℝ\ E]\ (hL\ :\ 0\ ≤\ L)\ (hb\ :\ ∀\ y,\ 0\ ≤\ B\ y)}
+\leanline{4}{(hs\ :\ ∀\ y\ v,\ ‖f\ (y\ +\ v)\ -\ f\ y‖\ ≤\ (B\ y\ +\ L\ *\ ‖v‖)\ *\ ‖v‖)}
+\leanline{4}{(y\ :\ E)\ (hd\ :\ DifferentiableAt\ ℝ\ f\ y)\ :}
+\leanline{4}{Tendsto\ (fun\ n\ :\ ℕ\ ↦\ scoreSecant\ f\ (L\ +\ n)\ y)\ atTop\ ({\leanfallback 𝓝}\ ‖fderiv\ ℝ\ f\ y‖)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The supremum includes the zero displacement. The derivative estimate on a small ball and the global estimate outside it give the upper limit.
+\end{leanbox}
+
+\section{\texorpdfstring{Pass to the Gibbs mean square}{Pass to the Gibbs mean square}}
+
+
+For \(g(y)=\langle\nabla U(y),y-c\rangle\), take \(B(y)=\|\nabla U(y)\|+L\|y-c\|\). This majorant is square integrable. The gradient is differentiable almost everywhere by Rademacher's theorem, and the Gibbs law is absolutely continuous. Dominated convergence gives
+\[J_{L+n}\to J,\qquad J_K=\sqrt{\pi M_K^2},\quad J=\sqrt{\pi\|Dg\|^2}.\]
+
+\begin{leanbox}{Lean: \texttt{scoreRadial}, \texttt{scoreMajorant}, \texttt{scoreMajorant\_\allowbreak{}bound} and 4 more}
+\leansource{\texttt{scoreRadial} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 105–105}
+\begin{leancode}
+\leanline{0}{def\ scoreRadial\ (U\ :\ E\ →\ ℝ)\ (c\ y\ :\ E)\ :=\ {\leanfallback ⟪}gradient\ U\ y,\ y\ -\ c{\leanfallback ⟫}}
+\end{leancode}
+\leansource{\texttt{scoreMajorant} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 108–109}
+\begin{leancode}
+\leanline{0}{def\ scoreMajorant\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (c\ y\ :\ E)\ :=}
+\leanline{2}{‖gradient\ U\ y‖\ +\ (L\ :\ ℝ)\ *\ ‖y\ -\ c‖}
+\end{leancode}
+\leansource{\texttt{scoreMajorant\_\allowbreak{}bound} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 111–130}
+\begin{leancode}
+\leanline{0}{lemma\ scoreMajorant\_bound\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))}
+\leanline{4}{(c\ y\ v\ :\ E)\ :\ ‖scoreRadial\ U\ c\ (y\ +\ v)\ -\ scoreRadial\ U\ c\ y‖\ ≤}
+\leanline{6}{(scoreMajorant\ U\ L\ c\ y\ +\ (L\ :\ ℝ)\ *\ ‖v‖)\ *\ ‖v‖}
+\end{leancode}
+\leansource{\texttt{scoreSecantRMS} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 133–134}
+\begin{leancode}
+\leanline{0}{def\ scoreSecantRMS\ (U\ :\ E\ →\ ℝ)\ (c\ :\ E)\ (K\ :\ ℝ)\ :\ ℝ\ :=}
+\leanline{2}{Real.sqrt\ (∫\ y,\ scoreSecant\ (scoreRadial\ U\ c)\ K\ y\ \textasciicircum{}\ 2\ ∂gibbsMeasure\ U)}
+\end{leancode}
+\leansource{\texttt{scoreDerivativeRMS} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 137–138}
+\begin{leancode}
+\leanline{0}{def\ scoreDerivativeRMS\ (U\ :\ E\ →\ ℝ)\ (c\ :\ E)\ :\ ℝ\ :=}
+\leanline{2}{Real.sqrt\ (∫\ y,\ ‖fderiv\ ℝ\ (scoreRadial\ U\ c)\ y‖\ \textasciicircum{}\ 2\ ∂gibbsMeasure\ U)}
+\end{leancode}
+\leansource{\texttt{scoreSecant\_\allowbreak{}mem} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 140–162}
+\begin{leancode}
+\leanline{0}{lemma\ scoreSecant\_mem\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ :\ E)\ \{K\ :\ ℝ\}\ (hk\ :\ (L\ :\ ℝ)\ ≤\ K)\ :}
+\leanline{4}{MemLp\ (scoreSecant\ (scoreRadial\ U\ c)\ K)\ 2\ (gibbsMeasure\ U)}
+\end{leancode}
+\leansource{\texttt{scoreSecantRMS\_\allowbreak{}tendsto} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ScoreBiasEnvelope.lean, lines 164–195}
+\begin{leancode}
+\leanline{0}{theorem\ scoreSecantRMS\_tendsto\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ :\ E)\ :}
+\leanline{4}{Tendsto\ (fun\ n\ :\ ℕ\ ↦\ scoreSecantRMS\ U\ c\ ((L\ :\ ℝ)\ +\ n))\ atTop}
+\leanline{6}{({\leanfallback 𝓝}\ (scoreDerivativeRMS\ U\ c))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The bound on the radial difference follows by expanding its inner product. The convergence argument applies to squares and then uses continuity of the square root.
+\end{leanbox}
+
+\end{document}

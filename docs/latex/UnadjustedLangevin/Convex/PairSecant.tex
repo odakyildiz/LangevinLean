@@ -1,0 +1,92 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Contraction at every block length}{Contraction at every block length}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+A long period consists of several shorter blocks. The proof estimates a trajectory stopped partway through a period.
+
+
+\section{\texorpdfstring{Pay for an unfinished period}{Pay for an unfinished period}}
+
+
+The comparison of the pair weight with the average of the two endpoint weights supplies a factor \(3/4\). This absorbs the rounding when counting complete periods.
+
+\begin{leanbox}{Lean: \texttt{pair\_\allowbreak{}rounding}, \texttt{pair\_\allowbreak{}weight\_\allowbreak{}rounding}}
+\leansource{\texttt{pair\_\allowbreak{}rounding} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}PairSecant.lean, lines 19–50}
+\begin{leancode}
+\leanline{0}{private\ theorem\ pair\_rounding\ \{P\ :\ ℝ\}\ (hP\ :\ 10000\ ≤\ P)\ \{B\ :\ ℕ\}}
+\leanline{4}{(hB\ :\ 0\ <\ B)\ (hb\ :\ (B\ :\ ℝ)\ ≤\ 2\ *\ P\ \textasciicircum{}\ 24)\ (j\ :\ ℕ)\ :}
+\leanline{4}{(1\ -\ (P\ \textasciicircum{}\ 26)⁻¹\ /\ 4)\ \textasciicircum{}\ (j\ /\ B)\ *\ (3\ /\ 4)\ ≤\ (1\ -\ (P\ \textasciicircum{}\ 51)⁻¹)\ \textasciicircum{}\ j}
+\end{leancode}
+\leansource{\texttt{pair\_\allowbreak{}weight\_\allowbreak{}rounding} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}PairSecant.lean, lines 52–65}
+\begin{leancode}
+\leanline{0}{private\ theorem\ pair\_weight\_rounding\ \{P\ :\ ℝ\}\ (hP\ :\ 10000\ ≤\ P)\ (c\ x\ y\ :\ E)\ :}
+\leanline{4}{pairWeight\ P\ c\ x\ y\ ≤\ (3\ /\ 4)\ *}
+\leanline{6}{(((1\ +\ 1\ *\ pairRadial\ P\ c\ x)\ +\ (1\ +\ 1\ *\ pairRadial\ P\ c\ y))\ /\ 2)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof uses \texttt{one\_\allowbreak{}add\_\allowbreak{}mul\_\allowbreak{}le\_\allowbreak{}pow} to compare one period with a power of the block factor. The weight comparison supplies room for one additional period.
+\end{leanbox}
+
+\section{\texorpdfstring{Obtain a uniform contraction rate}{Obtain a uniform contraction rate}}
+
+
+Combining long-period contraction with nonexpansivity for the remaining steps gives the factor \((1-P^{-51})^j\) for \(j\) blocks.
+
+\begin{leanbox}{Lean: \texttt{convex\_\allowbreak{}ula\_\allowbreak{}pair\_\allowbreak{}secant}}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}pair\_\allowbreak{}secant} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}PairSecant.lean, lines 69–132}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_pair\_secant\ (U\ :\ E\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hL\ :\ 0\ <\ (L\ :\ ℝ))}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (c\ :\ E)\ (hm\ :\ IsMinOn\ U\ univ\ c)}
+\leanline{4}{(P\ :\ ℝ)\ (hP\ :\ 10000\ ≤\ P)\ (hLP\ :\ (L\ :\ ℝ)\ ≤\ P)}
+\leanline{4}{(he\ :\ Real.exp\ (Module.finrank\ ℝ\ E\ :\ ℝ)\ ≤\ P)}
+\leanline{4}{(htail\ :\ ∀\ y,\ P⁻¹\ *\ ‖y\ -\ c‖\ -\ 1\ ≤\ U\ y\ -\ U\ c)}
+\leanline{4}{(h\ :\ ℝ)\ (hh\ :\ 0\ <\ h)\ (hh'\ :\ h\ ≤\ convexUlaMaxStep\ L\ P⁻¹)}
+\leanline{4}{(j\ :\ ℕ)\ (x\ y\ :\ E)\ :}
+\leanline{4}{(∫⁻\ w,\ ENNReal.ofReal\ (‖synchronousPosition\ U\ h\ x\ w\ (convexUlaBlockLength\ h\ *\ j)\ -}
+\leanline{6}{synchronousPosition\ U\ h\ y\ w\ (convexUlaBlockLength\ h\ *\ j)‖\ \textasciicircum{}\ 2)\ ∂synchronousGaussian)\ ≤}
+\leanline{4}{ENNReal.ofReal\ ((1\ -\ (P\ \textasciicircum{}\ 51)⁻¹)\ \textasciicircum{}\ j\ *\ (‖x\ -\ y‖\ \textasciicircum{}\ 2\ *}
+\leanline{6}{(((1\ +\ 1\ *\ pairRadial\ P\ c\ x)\ +\ (1\ +\ 1\ *\ pairRadial\ P\ c\ y))\ /\ 2)))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The integer quotient counts the periods covered by \texttt{ula\_\allowbreak{}pair\_\allowbreak{}iterate}. The proof bounds the distance at the requested time by the distance at the last complete period before applying \texttt{pair\_\allowbreak{}rounding}.
+\end{leanbox}
+
+\end{document}

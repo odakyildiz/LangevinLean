@@ -1,0 +1,398 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Invariant laws and weighted coupling propagation for convex ULA}{Invariant laws and weighted coupling propagation for convex ULA}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+The actual Gaussian ULA kernel has an invariant law with an exponential radial moment for every sufficiently small positive step size under the base convex Gibbs assumptions. Bounded radial moments and geometrically decaying gaps also construct a quadratic Wasserstein limit. A pairwise propagation estimate gives attraction and uniqueness in the bounded-moment class.
+
+
+\section{\texorpdfstring{Weak limits of couplings}{Weak limits of couplings}}
+
+
+A sequence of couplings with tight marginals is tight. Along a weakly convergent subsequence, projecting preserves the two marginals and the quadratic displacement integral is lower semicontinuous. A coupling with zero displacement identifies its two marginals.
+
+\begin{leanbox}{Lean: \texttt{exists\_\allowbreak{}weak\_\allowbreak{}subsequence}, \texttt{weak\_\allowbreak{}limit\_\allowbreak{}tight}, \texttt{couplingCost\_\allowbreak{}eq\_\allowbreak{}squared\_\allowbreak{}lintegral} and 3 more}
+\leansource{\texttt{exists\_\allowbreak{}weak\_\allowbreak{}subsequence} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 22–35}
+\begin{leancode}
+\leanline{0}{private\ theorem\ exists\_weak\_subsequence\ \{E\ :\ Type*\}\ [MetricSpace\ E]\ [MeasurableSpace\ E]}
+\leanline{4}{[BorelSpace\ E]\ [CompleteSpace\ E]\ [SecondCountableTopology\ E]}
+\leanline{4}{(μ\ :\ ℕ\ →\ ProbabilityMeasure\ E)}
+\leanline{4}{(hμ\ :\ IsTightMeasureSet\ (range\ fun\ n\ ↦\ (μ\ n\ :\ Measure\ E)))\ :}
+\leanline{4}{∃\ (ν\ :\ ProbabilityMeasure\ E)\ (φ\ :\ ℕ\ →\ ℕ),\ StrictMono\ φ\ ∧}
+\leanline{6}{Tendsto\ (μ\ ∘\ φ)\ atTop\ ({\leanfallback 𝓝}\ ν)}
+\end{leancode}
+\leansource{\texttt{weak\_\allowbreak{}limit\_\allowbreak{}tight} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 37–46}
+\begin{leancode}
+\leanline{0}{private\ theorem\ weak\_limit\_tight\ \{E\ :\ Type*\}\ [MetricSpace\ E]\ [MeasurableSpace\ E]}
+\leanline{4}{[BorelSpace\ E]\ [CompleteSpace\ E]\ [SecondCountableTopology\ E]}
+\leanline{4}{\{μ\ :\ ℕ\ →\ ProbabilityMeasure\ E\}\ \{ν\ :\ ProbabilityMeasure\ E\}}
+\leanline{4}{(hμ\ :\ Tendsto\ μ\ atTop\ ({\leanfallback 𝓝}\ ν))\ :}
+\leanline{4}{IsTightMeasureSet\ (range\ fun\ n\ ↦\ (μ\ n\ :\ Measure\ E))}
+\end{leancode}
+\leansource{\texttt{couplingCost\_\allowbreak{}eq\_\allowbreak{}squared\_\allowbreak{}lintegral} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 49–55}
+\begin{leancode}
+\leanline{0}{private\ theorem\ couplingCost\_eq\_squared\_lintegral\ (γ\ :\ Measure\ (H\ ×\ H))\ :}
+\leanline{4}{couplingCost\ γ\ =}
+\leanline{6}{(∫⁻\ z,\ ENNReal.ofReal\ (‖z.1\ -\ z.2‖\ \textasciicircum{}\ 2)\ ∂γ)\ \textasciicircum{}\ (1\ /\ 2\ :\ ℝ)}
+\end{leancode}
+\leansource{\texttt{exists\_\allowbreak{}weak\_\allowbreak{}limit\_\allowbreak{}coupling} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 59–117}
+\begin{leancode}
+\leanline{0}{theorem\ exists\_weak\_limit\_coupling\ (μs\ νs\ :\ ℕ\ →\ ProbabilityMeasure\ H)}
+\leanline{4}{(μ\ ν\ :\ ProbabilityMeasure\ H)\ (hμ\ :\ Tendsto\ μs\ atTop\ ({\leanfallback 𝓝}\ μ))}
+\leanline{4}{(hν\ :\ Tendsto\ νs\ atTop\ ({\leanfallback 𝓝}\ ν))}
+\leanline{4}{(cs\ :\ ∀\ n,\ Coupling\ (μs\ n\ :\ Measure\ H)\ (νs\ n\ :\ Measure\ H))}
+\leanline{4}{(C\ :\ ℝ≥0∞)}
+\leanline{4}{(hcost\ :\ ∀\ b\ >\ C,\ ∀ᶠ\ n\ in\ atTop,\ couplingCost\ (cs\ n).joint\ ≤\ b)\ :}
+\leanline{4}{∃\ c\ :\ Coupling\ (μ\ :\ Measure\ H)\ (ν\ :\ Measure\ H),\ couplingCost\ c.joint\ ≤\ C}
+\end{leancode}
+\leansource{\texttt{wasserstein2\_\allowbreak{}le\_\allowbreak{}of\_\allowbreak{}weak\_\allowbreak{}limits} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 120–138}
+\begin{leancode}
+\leanline{0}{theorem\ wasserstein2\_le\_of\_weak\_limits\ (μs\ νs\ :\ ℕ\ →\ ProbabilityMeasure\ H)}
+\leanline{4}{(μ\ ν\ :\ ProbabilityMeasure\ H)\ (hμ\ :\ Tendsto\ μs\ atTop\ ({\leanfallback 𝓝}\ μ))}
+\leanline{4}{(hν\ :\ Tendsto\ νs\ atTop\ ({\leanfallback 𝓝}\ ν))\ (C\ :\ ℝ≥0∞)}
+\leanline{4}{(hcost\ :\ ∀ᶠ\ n\ in\ atTop,\ wasserstein2\ (μs\ n\ :\ Measure\ H)\ (νs\ n\ :\ Measure\ H)\ ≤\ C)\ :}
+\leanline{4}{wasserstein2\ (μ\ :\ Measure\ H)\ (ν\ :\ Measure\ H)\ ≤\ C}
+\end{leancode}
+\leansource{\texttt{eq\_\allowbreak{}of\_\allowbreak{}wasserstein2\_\allowbreak{}eq\_\allowbreak{}zero} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 141–167}
+\begin{leancode}
+\leanline{0}{theorem\ eq\_of\_wasserstein2\_eq\_zero\ (μ\ ν\ :\ ProbabilityMeasure\ H)}
+\leanline{4}{(h\ :\ wasserstein2\ (μ\ :\ Measure\ H)\ (ν\ :\ Measure\ H)\ =\ 0)\ :\ μ\ =\ ν}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+Prokhorov compactness and Portmanteau lower semicontinuity apply to the existing extended Wasserstein coupling cost. Approximating the infimum only requires choosing couplings with cost below an arbitrarily larger number.
+\end{leanbox}
+
+\section{\texorpdfstring{Convergence and invariant law}{Convergence and invariant law}}
+
+
+Radial moment control gives compact containment. Geometric gaps control the distance from each block law to the weak subsequential limit. Nonexpansivity gives block invariance, and a geometric distance bound for pairs of moment-bounded laws gives uniqueness in that class. The one-step pushforward of the limit has the same block invariance and moment bound.
+
+\begin{leanbox}{Lean: \texttt{exists\_\allowbreak{}wasserstein2\_\allowbreak{}limit\_\allowbreak{}of\_\allowbreak{}tight}, \texttt{wasserstein2\_\allowbreak{}subsequence\_\allowbreak{}tail\_\allowbreak{}le}, \texttt{exists\_\allowbreak{}wasserstein2\_\allowbreak{}limit\_\allowbreak{}of\_\allowbreak{}geometric\_\allowbreak{}gaps} and 8 more}
+\leansource{\texttt{exists\_\allowbreak{}wasserstein2\_\allowbreak{}limit\_\allowbreak{}of\_\allowbreak{}tight} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 171–187}
+\begin{leancode}
+\leanline{0}{theorem\ exists\_wasserstein2\_limit\_of\_tight\ (μs\ :\ ℕ\ →\ ProbabilityMeasure\ H)}
+\leanline{4}{(htight\ :\ IsTightMeasureSet\ (range\ fun\ n\ ↦\ (μs\ n\ :\ Measure\ H)))}
+\leanline{4}{(B\ :\ ℕ\ →\ ℝ≥0∞)\ (hB\ :\ Tendsto\ B\ atTop\ ({\leanfallback 𝓝}\ 0))}
+\leanline{4}{(hbound\ :\ ∀\ n\ m,\ n\ ≤\ m\ →}
+\leanline{6}{wasserstein2\ (μs\ n\ :\ Measure\ H)\ (μs\ m\ :\ Measure\ H)\ ≤\ B\ n)\ :}
+\leanline{4}{∃\ ν\ :\ ProbabilityMeasure\ H,}
+\leanline{6}{(∀\ n,\ wasserstein2\ (μs\ n\ :\ Measure\ H)\ (ν\ :\ Measure\ H)\ ≤\ B\ n)\ ∧}
+\leanline{6}{Tendsto\ (fun\ n\ ↦\ wasserstein2\ (μs\ n\ :\ Measure\ H)\ (ν\ :\ Measure\ H))\ atTop\ ({\leanfallback 𝓝}\ 0)\ ∧}
+\leanline{6}{(∃\ φ\ :\ ℕ\ →\ ℕ,\ StrictMono\ φ\ ∧\ Tendsto\ (μs\ ∘\ φ)\ atTop\ ({\leanfallback 𝓝}\ ν))}
+\end{leancode}
+\leansource{\texttt{wasserstein2\_\allowbreak{}subsequence\_\allowbreak{}tail\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 190–221}
+\begin{leancode}
+\leanline{0}{private\ theorem\ wasserstein2\_subsequence\_tail\_le\ (μs\ :\ ℕ\ →\ ProbabilityMeasure\ H)}
+\leanline{4}{(A\ r\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hr\ :\ 0\ ≤\ r)\ (hr₁\ :\ r\ <\ 1)}
+\leanline{4}{(hGap\ :\ ∀\ n,\ wasserstein2\ (μs\ n\ :\ Measure\ H)\ (μs\ (n\ +\ 1)\ :\ Measure\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (A\ *\ r\ \textasciicircum{}\ n))\ (n\ m\ :\ ℕ)\ :}
+\leanline{4}{wasserstein2\ (μs\ n\ :\ Measure\ H)\ (μs\ (n\ +\ m)\ :\ Measure\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (A\ /\ (1\ -\ r)\ *\ r\ \textasciicircum{}\ n)}
+\end{leancode}
+\leansource{\texttt{exists\_\allowbreak{}wasserstein2\_\allowbreak{}limit\_\allowbreak{}of\_\allowbreak{}geometric\_\allowbreak{}gaps} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 225–243}
+\begin{leancode}
+\leanline{0}{theorem\ exists\_wasserstein2\_limit\_of\_geometric\_gaps\ (μs\ :\ ℕ\ →\ ProbabilityMeasure\ H)}
+\leanline{4}{(htight\ :\ IsTightMeasureSet\ (range\ fun\ n\ ↦\ (μs\ n\ :\ Measure\ H)))}
+\leanline{4}{(A\ r\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hr\ :\ 0\ ≤\ r)\ (hr₁\ :\ r\ <\ 1)}
+\leanline{4}{(hGap\ :\ ∀\ n,\ wasserstein2\ (μs\ n\ :\ Measure\ H)\ (μs\ (n\ +\ 1)\ :\ Measure\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (A\ *\ r\ \textasciicircum{}\ n))\ :}
+\leanline{4}{∃\ ν\ :\ ProbabilityMeasure\ H,}
+\leanline{6}{(∀\ n,\ wasserstein2\ (μs\ n\ :\ Measure\ H)\ (ν\ :\ Measure\ H)\ ≤}
+\leanline{8}{ENNReal.ofReal\ (A\ /\ (1\ -\ r)\ *\ r\ \textasciicircum{}\ n))\ ∧}
+\leanline{6}{Tendsto\ (fun\ n\ ↦\ wasserstein2\ (μs\ n\ :\ Measure\ H)\ (ν\ :\ Measure\ H))\ atTop\ ({\leanfallback 𝓝}\ 0)\ ∧}
+\leanline{6}{(∃\ φ\ :\ ℕ\ →\ ℕ,\ StrictMono\ φ\ ∧\ Tendsto\ (μs\ ∘\ φ)\ atTop\ ({\leanfallback 𝓝}\ ν))}
+\end{leancode}
+\leansource{\texttt{isTightMeasureSet\_\allowbreak{}of\_\allowbreak{}uniform\_\allowbreak{}radial\_\allowbreak{}moment} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 248–283}
+\begin{leancode}
+\leanline{0}{theorem\ isTightMeasureSet\_of\_uniform\_radial\_moment\ (μs\ :\ ℕ\ →\ ProbabilityMeasure\ H)}
+\leanline{4}{(x₀\ :\ H)\ (V\ :\ H\ →\ ℝ)\ (hV\ :\ Continuous\ V)\ (a\ M\ :\ ℝ)\ (ha\ :\ 0\ <\ a)\ (hM\ :\ 0\ ≤\ M)}
+\leanline{4}{(hVnorm\ :\ ∀\ x,\ a\ *\ ‖x\ -\ x₀‖\ ≤\ V\ x)}
+\leanline{4}{(hMoment\ :\ ∀\ n,\ (∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(μs\ n\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M)\ :}
+\leanline{4}{IsTightMeasureSet\ (range\ fun\ n\ ↦\ (μs\ n\ :\ Measure\ H))}
+\end{leancode}
+\leansource{\texttt{ulaLawStep\_\allowbreak{}radial\_\allowbreak{}moment\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 287–306}
+\begin{leancode}
+\leanline{0}{theorem\ ulaLawStep\_radial\_moment\_le\ (U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (h\ :\ ℝ)}
+\leanline{4}{(V\ :\ H\ →\ ℝ)\ (hV\ :\ Continuous\ V)\ (hV₀\ :\ 0\ ≤\ V)}
+\leanline{4}{(A\ B\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hB\ :\ 0\ ≤\ B)}
+\leanline{4}{(hDrift\ :\ ∀\ x,\ (∫⁻\ ξ,\ ENNReal.ofReal\ (V\ (malaProposal\ U\ h\ x\ ξ))\ ∂stdGaussian\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (A\ *\ V\ x\ +\ B))\ (μ\ :\ Measure\ H)\ [IsProbabilityMeasure\ μ]\ :}
+\leanline{4}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂ulaLawStep\ U\ h\ μ)\ ≤}
+\leanline{6}{ENNReal.ofReal\ A\ *\ (∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂μ)\ +\ ENNReal.ofReal\ B}
+\end{leancode}
+\leansource{\texttt{ulaLawStep\_\allowbreak{}iterate\_\allowbreak{}radial\_\allowbreak{}moment\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 309–323}
+\begin{leancode}
+\leanline{0}{theorem\ ulaLawStep\_iterate\_radial\_moment\_le\ (U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (h\ :\ ℝ)}
+\leanline{4}{(V\ :\ H\ →\ ℝ)\ (hV\ :\ Continuous\ V)\ (hV₀\ :\ 0\ ≤\ V)}
+\leanline{4}{(A\ B\ M\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hB\ :\ 0\ ≤\ B)\ (hM\ :\ 0\ ≤\ M)\ (hAM\ :\ A\ *\ M\ +\ B\ ≤\ M)}
+\leanline{4}{(hDrift\ :\ ∀\ x,\ (∫⁻\ ξ,\ ENNReal.ofReal\ (V\ (malaProposal\ U\ h\ x\ ξ))\ ∂stdGaussian\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (A\ *\ V\ x\ +\ B))\ (μ\ :\ Measure\ H)\ [IsProbabilityMeasure\ μ]}
+\leanline{4}{(hInit\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂μ)\ ≤\ ENNReal.ofReal\ M)\ (n\ :\ ℕ)\ :}
+\leanline{4}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂((ulaLawStep\ U\ h)\textasciicircum{}[n]\ μ))\ ≤\ ENNReal.ofReal\ M}
+\end{leancode}
+\leansource{\texttt{fixed\_\allowbreak{}of\_\allowbreak{}wasserstein2\_\allowbreak{}iterate\_\allowbreak{}limit} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 326–342}
+\begin{leancode}
+\leanline{0}{theorem\ fixed\_of\_wasserstein2\_iterate\_limit\ (K\ :\ ProbabilityMeasure\ H\ →\ ProbabilityMeasure\ H)}
+\leanline{4}{(hK\ :\ ∀\ μ\ ν,\ wasserstein2\ (K\ μ\ :\ Measure\ H)\ (K\ ν\ :\ Measure\ H)\ ≤}
+\leanline{6}{wasserstein2\ (μ\ :\ Measure\ H)\ (ν\ :\ Measure\ H))}
+\leanline{4}{(μ\ ν\ :\ ProbabilityMeasure\ H)\ (hlim\ :}
+\leanline{6}{Tendsto\ (fun\ n\ ↦\ wasserstein2\ ((K\textasciicircum{}[n]\ μ\ :\ ProbabilityMeasure\ H)\ :\ Measure\ H)}
+\leanline{8}{(ν\ :\ Measure\ H))\ atTop\ ({\leanfallback 𝓝}\ 0))\ :}
+\leanline{4}{K\ ν\ =\ ν}
+\end{leancode}
+\leansource{\texttt{ulaProbabilityStep} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 345–347}
+\begin{leancode}
+\leanline{0}{def\ ulaProbabilityStep\ (U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))}
+\leanline{4}{(h\ :\ ℝ)\ (μ\ :\ ProbabilityMeasure\ H)\ :\ ProbabilityMeasure\ H\ :=}
+\leanline{2}{⟨ulaLawStep\ U\ h\ μ,\ ulaLawStep\_iterate\_isProbability\ U\ L\ hLip\ h\ μ\ 1⟩}
+\end{leancode}
+\leansource{\texttt{ulaProbabilityStep\_\allowbreak{}iterate\_\allowbreak{}toMeasure} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 349–358}
+\begin{leancode}
+\leanline{0}{@[simp]\ theorem\ ulaProbabilityStep\_iterate\_toMeasure\ (U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (h\ :\ ℝ)\ (μ\ :\ ProbabilityMeasure\ H)\ (n\ :\ ℕ)\ :}
+\leanline{4}{((ulaProbabilityStep\ U\ L\ hLip\ h)\textasciicircum{}[n]\ μ\ :\ Measure\ H)\ =}
+\leanline{6}{(ulaLawStep\ U\ h)\textasciicircum{}[n]\ (μ\ :\ Measure\ H)}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}exists\_\allowbreak{}block\_\allowbreak{}invariant\_\allowbreak{}of\_\allowbreak{}moments\_\allowbreak{}and\_\allowbreak{}gaps} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 363–414}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_exists\_block\_invariant\_of\_moments\_and\_gaps}
+\leanline{4}{(U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ ≤\ h)}
+\leanline{4}{(hStep\ :\ (L\ :\ ℝ)\ *\ h\ ≤\ 2)\ (π\ :\ ProbabilityMeasure\ H)\ (m\ :\ ℕ)}
+\leanline{4}{(x₀\ :\ H)\ (V\ :\ H\ →\ ℝ)\ (hV\ :\ Continuous\ V)\ (a\ M\ :\ ℝ)\ (ha\ :\ 0\ <\ a)\ (hM\ :\ 0\ ≤\ M)}
+\leanline{4}{(hVnorm\ :\ ∀\ x,\ a\ *\ ‖x\ -\ x₀‖\ ≤\ V\ x)}
+\leanline{4}{(hMoment\ :\ ∀\ n,\ (∫⁻\ x,\ ENNReal.ofReal\ (V\ x)}
+\leanline{8}{∂((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (π\ :\ Measure\ H)))\ ≤\ ENNReal.ofReal\ M)}
+\leanline{4}{(A\ r\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hr\ :\ 0\ ≤\ r)\ (hr₁\ :\ r\ <\ 1)}
+\leanline{4}{(hGap\ :\ ∀\ n,}
+\leanline{6}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ (n\ +\ 1)]\ (π\ :\ Measure\ H))}
+\leanline{8}{((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (π\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ (A\ *\ r\ \textasciicircum{}\ n))\ :}
+\leanline{4}{∃\ πh\ :\ ProbabilityMeasure\ H,}
+\leanline{6}{(ulaLawStep\ U\ h)\textasciicircum{}[m]\ (πh\ :\ Measure\ H)\ =\ (πh\ :\ Measure\ H)\ ∧}
+\leanline{6}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(πh\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M\ ∧}
+\leanline{6}{(∀\ n,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (π\ :\ Measure\ H))\ (πh\ :\ Measure\ H)\ ≤}
+\leanline{8}{ENNReal.ofReal\ (A\ /\ (1\ -\ r)\ *\ r\ \textasciicircum{}\ n))\ ∧}
+\leanline{6}{Tendsto\ (fun\ n\ ↦\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (π\ :\ Measure\ H))}
+\leanline{8}{(πh\ :\ Measure\ H))\ atTop\ ({\leanfallback 𝓝}\ 0)}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}ula\_\allowbreak{}exists\_\allowbreak{}invariant\_\allowbreak{}of\_\allowbreak{}moment\_\allowbreak{}drift\_\allowbreak{}and\_\allowbreak{}geometric\_\allowbreak{}gaps} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 419–485}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_ula\_exists\_invariant\_of\_moment\_drift\_and\_geometric\_gaps}
+\leanline{4}{(U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ \{h\ :\ ℝ\}\ (hh\ :\ 0\ ≤\ h)}
+\leanline{4}{(hStep\ :\ (L\ :\ ℝ)\ *\ h\ ≤\ 2)\ (π\ :\ ProbabilityMeasure\ H)\ (m\ :\ ℕ)}
+\leanline{4}{(x₀\ :\ H)\ (V\ :\ H\ →\ ℝ)\ (hV\ :\ Continuous\ V)\ (a\ M\ :\ ℝ)\ (ha\ :\ 0\ <\ a)\ (hM\ :\ 0\ ≤\ M)}
+\leanline{4}{(hVnorm\ :\ ∀\ x,\ a\ *\ ‖x\ -\ x₀‖\ ≤\ V\ x)}
+\leanline{4}{(A\ B\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hB\ :\ 0\ ≤\ B)\ (hAM\ :\ A\ *\ M\ +\ B\ ≤\ M)}
+\leanline{4}{(hDrift\ :\ ∀\ x,\ (∫⁻\ ξ,\ ENNReal.ofReal\ (V\ (malaProposal\ U\ h\ x\ ξ))\ ∂stdGaussian\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (A\ *\ V\ x\ +\ B))}
+\leanline{4}{(hInit\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(π\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M)}
+\leanline{4}{(D\ C\ r\ :\ ℝ)\ (hD\ :\ 0\ ≤\ D)\ (hr\ :\ 0\ ≤\ r)\ (hr₁\ :\ r\ <\ 1)}
+\leanline{4}{(hGap\ :\ ∀\ n,}
+\leanline{6}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ (n\ +\ 1)]\ (π\ :\ Measure\ H))}
+\leanline{8}{((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (π\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ (D\ *\ r\ \textasciicircum{}\ n))}
+\leanline{4}{(hMix\ :\ ∀\ (μ\ ν\ :\ ProbabilityMeasure\ H),}
+\leanline{6}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(μ\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M\ →}
+\leanline{6}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(ν\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M\ →}
+\leanline{6}{∀\ n,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (μ\ :\ Measure\ H))}
+\leanline{8}{((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (ν\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ (C\ *\ r\ \textasciicircum{}\ n))\ :}
+\leanline{4}{∃\ πh\ :\ ProbabilityMeasure\ H,}
+\leanline{6}{ulaLawStep\ U\ h\ (πh\ :\ Measure\ H)\ =\ (πh\ :\ Measure\ H)\ ∧}
+\leanline{6}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(πh\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M\ ∧}
+\leanline{6}{(∀\ n,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (π\ :\ Measure\ H))\ (πh\ :\ Measure\ H)\ ≤}
+\leanline{8}{ENNReal.ofReal\ (D\ /\ (1\ -\ r)\ *\ r\ \textasciicircum{}\ n))\ ∧}
+\leanline{6}{Tendsto\ (fun\ n\ ↦\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (π\ :\ Measure\ H))}
+\leanline{8}{(πh\ :\ Measure\ H))\ atTop\ ({\leanfallback 𝓝}\ 0)\ ∧}
+\leanline{6}{(∀\ (μ\ :\ ProbabilityMeasure\ H),}
+\leanline{8}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(μ\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M\ →}
+\leanline{8}{∀\ n,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[m\ *\ n]\ (μ\ :\ Measure\ H))\ (πh\ :\ Measure\ H)\ ≤}
+\leanline{10}{ENNReal.ofReal\ (C\ *\ r\ \textasciicircum{}\ n))\ ∧}
+\leanline{6}{(∀\ (μ\ :\ ProbabilityMeasure\ H),}
+\leanline{8}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(μ\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M\ →}
+\leanline{8}{(ulaLawStep\ U\ h)\textasciicircum{}[m]\ (μ\ :\ Measure\ H)\ =\ (μ\ :\ Measure\ H)\ →\ μ\ =\ πh)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The law is constructed and its moment bound follows by lower semicontinuity. The pointwise Gaussian drift, geometric gap estimate, and pairwise propagation estimate are explicit inputs.
+\end{leanbox}
+
+\section{\texorpdfstring{Propagating an arbitrary coupling}{Propagating an arbitrary coupling}}
+
+
+Apply the same independent noise to the two samples of any initial coupling. A pointwise terminal secant estimate bounds the transportation cost by the integrated weighted initial distance. Squared radial moments of the two marginals bound that weighted distance.
+
+\begin{leanbox}{Lean: \texttt{wasserstein2\_\allowbreak{}le\_\allowbreak{}weighted\_\allowbreak{}synchronous\_\allowbreak{}endpoint}, \texttt{harris\_\allowbreak{}weighted\_\allowbreak{}secant\_\allowbreak{}cost\_\allowbreak{}le}, \texttt{lintegral\_\allowbreak{}harris\_\allowbreak{}weighted\_\allowbreak{}secant\_\allowbreak{}cost\_\allowbreak{}le}}
+\leansource{\texttt{wasserstein2\_\allowbreak{}le\_\allowbreak{}weighted\_\allowbreak{}synchronous\_\allowbreak{}endpoint} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 492–531}
+\begin{leancode}
+\leanline{0}{theorem\ wasserstein2\_le\_weighted\_synchronous\_endpoint\ \{Ω\ :\ Type*\}\ [MeasurableSpace\ Ω]}
+\leanline{4}{(η\ :\ Measure\ Ω)\ [SFinite\ η]\ \{μ\ ν\ :\ Measure\ H\}\ [IsProbabilityMeasure\ μ]\ (γ\ :\ Coupling\ μ\ ν)}
+\leanline{4}{(Φ\ :\ H\ ×\ Ω\ →\ H)\ (hΦ\ :\ Measurable\ Φ)\ (w\ :\ H\ →\ ℝ)\ (hw\ :\ Measurable\ w)\ (r\ :\ ℝ≥0∞)}
+\leanline{4}{(hsecant\ :\ ∀\ x\ y,\ (∫⁻\ ω,\ ENNReal.ofReal\ (‖Φ\ (x,\ ω)\ -\ Φ\ (y,\ ω)‖\ \textasciicircum{}\ 2)\ ∂η)\ ≤}
+\leanline{6}{r\ *\ ENNReal.ofReal\ (‖x\ -\ y‖\ \textasciicircum{}\ 2\ *\ ((w\ x\ +\ w\ y)\ /\ 2)))\ :}
+\leanline{4}{wasserstein2\ ((μ.prod\ η).map\ Φ)\ ((ν.prod\ η).map\ Φ)\ ≤}
+\leanline{6}{(r\ *\ (∫⁻\ z\ :\ H\ ×\ H,\ ENNReal.ofReal\ (‖z.1\ -\ z.2‖\ \textasciicircum{}\ 2\ *\ ((w\ z.1\ +\ w\ z.2)\ /\ 2))}
+\leanline{8}{∂γ.joint))\ \textasciicircum{}\ (1\ /\ 2\ :\ ℝ)}
+\end{leancode}
+\leansource{\texttt{harris\_\allowbreak{}weighted\_\allowbreak{}secant\_\allowbreak{}cost\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 537–582}
+\begin{leancode}
+\leanline{0}{theorem\ harris\_weighted\_secant\_cost\_le\ (a\ β\ :\ ℝ)\ (ha\ :\ 0\ <\ a)\ (hβ\ :\ 0\ ≤\ β)}
+\leanline{4}{(x₀\ x\ y\ :\ H)\ :}
+\leanline{4}{‖x\ -\ y‖\ \textasciicircum{}\ 2\ *\ (((1\ +\ β\ *\ harrisLyapunov\ a\ (x\ -\ x₀))\ +}
+\leanline{6}{(1\ +\ β\ *\ harrisLyapunov\ a\ (y\ -\ x₀)))\ /\ 2)\ ≤}
+\leanline{6}{(4\ *\ (1\ +\ β)\ /\ a\ \textasciicircum{}\ 2)\ *}
+\leanline{8}{(harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2\ +\ harrisLyapunov\ a\ (y\ -\ x₀)\ \textasciicircum{}\ 2)}
+\end{leancode}
+\leansource{\texttt{lintegral\_\allowbreak{}harris\_\allowbreak{}weighted\_\allowbreak{}secant\_\allowbreak{}cost\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 587–610}
+\begin{leancode}
+\leanline{0}{theorem\ lintegral\_harris\_weighted\_secant\_cost\_le\ \{μ\ ν\ :\ Measure\ H\}\ (γ\ :\ Coupling\ μ\ ν)}
+\leanline{4}{(a\ β\ :\ ℝ)\ (ha\ :\ 0\ <\ a)\ (hβ\ :\ 0\ ≤\ β)\ (x₀\ :\ H)\ :}
+\leanline{4}{(∫⁻\ z\ :\ H\ ×\ H,\ ENNReal.ofReal\ (‖z.1\ -\ z.2‖\ \textasciicircum{}\ 2\ *}
+\leanline{6}{(((1\ +\ β\ *\ harrisLyapunov\ a\ (z.1\ -\ x₀))\ +}
+\leanline{8}{(1\ +\ β\ *\ harrisLyapunov\ a\ (z.2\ -\ x₀)))\ /\ 2))\ ∂γ.joint)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (4\ *\ (1\ +\ β)\ /\ a\ \textasciicircum{}\ 2)\ *}
+\leanline{8}{((∫⁻\ x,\ ENNReal.ofReal\ (harrisLyapunov\ a\ (x\ -\ x₀)\ \textasciicircum{}\ 2)\ ∂μ)\ +}
+\leanline{9}{(∫⁻\ y,\ ENNReal.ofReal\ (harrisLyapunov\ a\ (y\ -\ x₀)\ \textasciicircum{}\ 2)\ ∂ν))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The new coupling is the pushforward of the product of the initial joint law and the noise law. The proof identifies its marginals by their map formulas and integrates the pointwise bound by Tonelli's theorem.
+\end{leanbox}
+
+\section{\texorpdfstring{Existence under the base convex Gibbs assumptions}{Existence under the base convex Gibbs assumptions}}
+
+
+The Gaussian radial drift controls moments uniformly in time from a point initialization. The Cesàro averages of the laws are tight. Gaussian ULA is Feller, and shifting the averages by one step changes the integral against any bounded continuous function by two boundary terms divided by the number of iterates. Every weak subsequential limit of the averages is therefore invariant and inherits the radial moment bound.
+
+\begin{leanbox}{Lean: \texttt{continuous\_\allowbreak{}ulaProbabilityStep}, \texttt{probabilityCesaroAverage}, \texttt{probabilityCesaroAverage\_\allowbreak{}lintegral} and 5 more}
+\leansource{\texttt{continuous\_\allowbreak{}ulaProbabilityStep} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 613–630}
+\begin{leancode}
+\leanline{0}{theorem\ continuous\_ulaProbabilityStep\ (U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (h\ :\ ℝ)\ :}
+\leanline{4}{Continuous\ (ulaProbabilityStep\ U\ L\ hLip\ h)}
+\end{leancode}
+\leansource{\texttt{probabilityCesaroAverage} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 633–638}
+\begin{leancode}
+\leanline{0}{private\ def\ probabilityCesaroAverage\ (μs\ :\ ℕ\ →\ ProbabilityMeasure\ H)\ (n\ :\ ℕ)\ :}
+\leanline{4}{ProbabilityMeasure\ H\ :=\ by}
+\leanline{2}{refine\ ⟨((↑(n\ +\ 1)\ :\ ℝ≥0∞)⁻¹\ •\ ∑\ i\ ∈\ Finset.range\ (n\ +\ 1),\ (μs\ i\ :\ Measure\ H)),\ ⟨?\_⟩⟩}
+\leanline{2}{rw\ [Measure.smul\_apply,\ Measure.finsetSum\_apply]}
+\leanline{2}{simp\ only\ [smul\_eq\_mul,\ measure\_univ,\ Finset.sum\_const,\ Finset.card\_range,\ nsmul\_one]}
+\leanline{2}{exact\ ENNReal.inv\_mul\_cancel\ (by\ positivity)\ (by\ simp)}
+\end{leancode}
+\leansource{\texttt{probabilityCesaroAverage\_\allowbreak{}lintegral} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 642–649}
+\begin{leancode}
+\leanline{0}{private\ theorem\ probabilityCesaroAverage\_lintegral\ (μs\ :\ ℕ\ →\ ProbabilityMeasure\ H)}
+\leanline{4}{(f\ :\ H\ →\ ℝ≥0∞)\ (n\ :\ ℕ)\ :}
+\leanline{4}{(∫⁻\ x,\ f\ x\ ∂(probabilityCesaroAverage\ μs\ n\ :\ Measure\ H))\ =}
+\leanline{6}{(↑(n\ +\ 1)\ :\ ℝ≥0∞)⁻¹\ *\ ∑\ i\ ∈\ Finset.range\ (n\ +\ 1),\ ∫⁻\ x,\ f\ x\ ∂(μs\ i\ :\ Measure\ H)}
+\end{leancode}
+\leansource{\texttt{probabilityCesaroAverage\_\allowbreak{}integral} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 652–660}
+\begin{leancode}
+\leanline{0}{private\ theorem\ probabilityCesaroAverage\_integral\ (μs\ :\ ℕ\ →\ ProbabilityMeasure\ H)}
+\leanline{4}{(f\ :\ BoundedContinuousFunction\ H\ ℝ)\ (n\ :\ ℕ)\ :}
+\leanline{4}{(∫\ x,\ f\ x\ ∂(probabilityCesaroAverage\ μs\ n\ :\ Measure\ H))\ =}
+\leanline{6}{((n\ :\ ℝ)\ +\ 1)⁻¹\ *\ ∑\ i\ ∈\ Finset.range\ (n\ +\ 1),\ ∫\ x,\ f\ x\ ∂(μs\ i\ :\ Measure\ H)}
+\end{leancode}
+\leansource{\texttt{ulaProbabilityStep\_\allowbreak{}probabilityCesaroAverage} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 662–679}
+\begin{leancode}
+\leanline{0}{private\ theorem\ ulaProbabilityStep\_probabilityCesaroAverage\ (U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (h\ :\ ℝ)\ (μs\ :\ ℕ\ →\ ProbabilityMeasure\ H)\ (n\ :\ ℕ)\ :}
+\leanline{4}{ulaProbabilityStep\ U\ L\ hLip\ h\ (probabilityCesaroAverage\ μs\ n)\ =}
+\leanline{6}{probabilityCesaroAverage\ (fun\ i\ ↦\ ulaProbabilityStep\ U\ L\ hLip\ h\ (μs\ i))\ n}
+\end{leancode}
+\leansource{\texttt{ulaProbabilityStep\_\allowbreak{}cesaro\_\allowbreak{}integral\_\allowbreak{}difference\_\allowbreak{}tendsto} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 683–722}
+\begin{leancode}
+\leanline{0}{private\ theorem\ ulaProbabilityStep\_cesaro\_integral\_difference\_tendsto}
+\leanline{4}{(U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (h\ :\ ℝ)}
+\leanline{4}{(μ\ :\ ProbabilityMeasure\ H)\ (f\ :\ BoundedContinuousFunction\ H\ ℝ)\ :}
+\leanline{4}{let\ S\ :=\ ulaProbabilityStep\ U\ L\ hLip\ h}
+\leanline{4}{let\ ζ\ n\ :=\ probabilityCesaroAverage\ (fun\ i\ ↦\ S\textasciicircum{}[i]\ μ)\ n}
+\leanline{4}{Tendsto\ (fun\ n\ ↦}
+\leanline{6}{(∫\ x,\ f\ x\ ∂(S\ (ζ\ n)\ :\ Measure\ H))\ -\ ∫\ x,\ f\ x\ ∂(ζ\ n\ :\ Measure\ H))\ atTop\ ({\leanfallback 𝓝}\ 0)}
+\end{leancode}
+\leansource{\texttt{ula\_\allowbreak{}exists\_\allowbreak{}invariant\_\allowbreak{}of\_\allowbreak{}radial\_\allowbreak{}drift} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 726–775}
+\begin{leancode}
+\leanline{0}{theorem\ ula\_exists\_invariant\_of\_radial\_drift}
+\leanline{4}{(U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (h\ :\ ℝ)}
+\leanline{4}{(μ\ :\ ProbabilityMeasure\ H)\ (x₀\ :\ H)\ (V\ :\ H\ →\ ℝ)\ (hV\ :\ Continuous\ V)}
+\leanline{4}{(a\ M\ :\ ℝ)\ (ha\ :\ 0\ <\ a)\ (hM\ :\ 0\ ≤\ M)\ (hVnorm\ :\ ∀\ x,\ a\ *\ ‖x\ -\ x₀‖\ ≤\ V\ x)}
+\leanline{4}{(A\ B\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hB\ :\ 0\ ≤\ B)\ (hAM\ :\ A\ *\ M\ +\ B\ ≤\ M)}
+\leanline{4}{(hDrift\ :\ ∀\ x,\ (∫⁻\ ξ,\ ENNReal.ofReal\ (V\ (malaProposal\ U\ h\ x\ ξ))\ ∂stdGaussian\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (A\ *\ V\ x\ +\ B))}
+\leanline{4}{(hInit\ :\ (∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(μ\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M)\ :}
+\leanline{4}{∃\ ν\ :\ ProbabilityMeasure\ H,}
+\leanline{6}{ulaLawStep\ U\ h\ (ν\ :\ Measure\ H)\ =\ (ν\ :\ Measure\ H)\ ∧}
+\leanline{6}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂(ν\ :\ Measure\ H))\ ≤\ ENNReal.ofReal\ M}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}exists\_\allowbreak{}invariant} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 780–825}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gibbs\_ula\_exists\_invariant\ (U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ :}
+\leanline{4}{∃\ x₀\ :\ H,\ ∃\ a\ hmax\ :\ ℝ,\ 0\ <\ a\ ∧\ 0\ <\ hmax\ ∧}
+\leanline{6}{∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ h\ ≤\ hmax\ →\ ∃\ ν\ :\ ProbabilityMeasure\ H,}
+\leanline{8}{ulaLawStep\ U\ h\ (ν\ :\ Measure\ H)\ =\ (ν\ :\ Measure\ H)\ ∧}
+\leanline{8}{(∫⁻\ x,\ ENNReal.ofReal\ (harrisLyapunov\ a\ (x\ -\ x₀))\ ∂(ν\ :\ Measure\ H))\ <\ ⊤}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The final existence theorem uses convexity, differentiability, the Lipschitz gradient bound, and a finite Gibbs partition. It supplies the invariant law without assuming a stationary block comparison, geometric contraction, or that the iterates themselves converge.
+\end{leanbox}
+
+\section{\texorpdfstring{Moments of every invariant law}{Moments of every invariant law}}
+
+
+Test invariance with the radial Lyapunov function truncated at a finite level. The affine drift bounds its updated integral. Cancelling the bounded truncated term and increasing the cutoff gives the same moment bound for every invariant probability.
+
+\begin{leanbox}{Lean: \texttt{ula\_\allowbreak{}invariant\_\allowbreak{}radial\_\allowbreak{}moment\_\allowbreak{}le}}
+\leansource{\texttt{ula\_\allowbreak{}invariant\_\allowbreak{}radial\_\allowbreak{}moment\_\allowbreak{}le} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}Invariant.lean, lines 830–923}
+\begin{leancode}
+\leanline{0}{theorem\ ula\_invariant\_radial\_moment\_le}
+\leanline{4}{(U\ :\ H\ →\ ℝ)\ (L\ :\ ℝ≥0)\ (hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (h\ :\ ℝ)}
+\leanline{4}{(V\ :\ H\ →\ ℝ)\ (hV\ :\ Continuous\ V)\ (hV₀\ :\ 0\ ≤\ V)}
+\leanline{4}{(A\ B\ :\ ℝ)\ (hA\ :\ 0\ ≤\ A)\ (hA₁\ :\ A\ <\ 1)\ (hB\ :\ 0\ ≤\ B)}
+\leanline{4}{(hDrift\ :\ ∀\ x,\ (∫⁻\ ξ,\ ENNReal.ofReal\ (V\ (malaProposal\ U\ h\ x\ ξ))\ ∂stdGaussian\ H)\ ≤}
+\leanline{6}{ENNReal.ofReal\ (A\ *\ V\ x\ +\ B))}
+\leanline{4}{(μ\ :\ Measure\ H)\ [IsProbabilityMeasure\ μ]\ (hInv\ :\ ulaLawStep\ U\ h\ μ\ =\ μ)\ :}
+\leanline{4}{(∫⁻\ x,\ ENNReal.ofReal\ (V\ x)\ ∂μ)\ ≤\ ENNReal.ofReal\ (B\ /\ (1\ -\ A))}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The argument does not assume an invariant law already has a finite radial moment. The bound by the affine drift equilibrium follows by monotone convergence.
+\end{leanbox}
+
+\end{document}

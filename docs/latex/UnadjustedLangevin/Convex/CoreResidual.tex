@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{A certified gradient error on the cold orbit}{A certified gradient error on the cold orbit}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+The gradient can differ by an unbounded amount in the tails while retaining a small mean square error.
+
+
+\section{\texorpdfstring{Integrate a two-sided exponential bound}{Integrate a two-sided exponential bound}}
+
+
+For \(u\ge0\) one has \(u^2\le0.03e^{5u}\). Apply this to the excess beyond radius ten on either side. The two moment estimates bound the squared residual in expectation by \(0.06e^{-25}\le10^{-12}\).
+
+\begin{leanbox}{Lean: \texttt{unit\_\allowbreak{}tail\_\allowbreak{}square}, \texttt{unit\_\allowbreak{}residual\_\allowbreak{}sq}, \texttt{unit\_\allowbreak{}residual\_\allowbreak{}numeric} and 1 more}
+\leansource{\texttt{unit\_\allowbreak{}tail\_\allowbreak{}square} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}CoreResidual.lean, lines 12–21}
+\begin{leancode}
+\leanline{0}{private\ lemma\ unit\_tail\_square\ \{u\ :\ ℝ\}\ (hu\ :\ 0\ ≤\ u)\ :}
+\leanline{4}{u\ \textasciicircum{}\ 2\ ≤\ 0.03\ *\ Real.exp\ (5\ *\ u)}
+\end{leancode}
+\leansource{\texttt{unit\_\allowbreak{}residual\_\allowbreak{}sq} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}CoreResidual.lean, lines 23–40}
+\begin{leancode}
+\leanline{0}{private\ lemma\ unit\_residual\_sq\ \{t\ g\ :\ ℝ\}\ (h\ :\ min\ t\ 10\ ≤\ g\ ∧\ g\ ≤\ max\ t\ (-10))\ :}
+\leanline{4}{(t\ -\ g)\textasciicircum{}2\ ≤\ 0.03\ *\ Real.exp\ (-50)\ *\ (Real.exp\ (5\ *\ t)\ +\ Real.exp\ (5\ *\ (-t)))}
+\end{leancode}
+\leansource{\texttt{unit\_\allowbreak{}residual\_\allowbreak{}numeric} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}CoreResidual.lean, lines 42–49}
+\begin{leancode}
+\leanline{0}{private\ lemma\ unit\_residual\_numeric\ :}
+\leanline{4}{0.03\ *\ Real.exp\ (-50)\ *\ (Real.exp\ 25\ +\ Real.exp\ 25)\ ≤\ (0.000001\ :\ ℝ)\textasciicircum{}2}
+\end{leancode}
+\leansource{\texttt{UnitCore.\allowbreak{}rms} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}CoreResidual.lean, lines 53–91}
+\begin{leancode}
+\leanline{0}{theorem\ UnitCore.rms\ \{U\ :\ E\ →\ ℝ\}\ \{c\ x\ :\ E\}\ (hc\ :\ UnitCore\ U\ c)}
+\leanline{4}{\{L\ :\ ℝ≥0\}\ (hl\ :\ LipschitzWith\ L\ (gradient\ U))\ (hx\ :\ ‖x\ -\ c‖\ ≤\ 5)}
+\leanline{4}{\{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (hh'\ :\ h\ ≤\ 3\ /\ 4)\ (n\ :\ ℕ)\ :}
+\leanline{4}{eLpNorm\ (fun\ z\ ↦\ (z\ -\ c)\ -\ gradient\ U\ z)\ 2}
+\leanline{6}{((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ ≤\ ENNReal.ofReal\ 0.000001}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The squared residual vanishes in the core and is bounded on each tail by its corresponding exponential. Adding the two moment estimates and taking a square root gives the required root mean square bound.
+\end{leanbox}
+
+\end{document}

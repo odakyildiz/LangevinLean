@@ -9,7 +9,7 @@
  * The script starts a loopback-only static server, blocks every external page
  * request, checks desktop and 375/320px mobile layouts, and repeats a local-file
  * smoke test in a browser context with network access disabled. Screenshots,
- * downloaded TeX/PDF examples, and a JSON report are saved outside the repository.
+ * downloaded TeX/BibTeX examples, and a JSON report are saved outside the repository.
  *
  * Optional environment variables:
  *   PLAYWRIGHT_EXECUTABLE_PATH  Explicit Chromium/Chrome executable.
@@ -228,6 +228,7 @@ async function mathematicalPage(page, item) {
   check(await page.locator('.breadcrumb a').first().evaluate(element => new URL(element.href).pathname === '/index.html'),
     'The home breadcrumb points to the repository home');
   if (item.kind === 'module') {
+    check(await page.locator('#proof').count() === 1, 'The module has a proof destination');
     check(await page.locator('.proof-step').count() > 0, 'Expected substantive module proof steps');
     check(await page.locator('.lean-code[data-role="declaration"]').count() > 0,
       'Expected complete declarations in module proof');
@@ -237,6 +238,9 @@ async function mathematicalPage(page, item) {
     check(source.includes('import ') && source.includes('theorem ') && source.includes(':='),
       'Complete module source includes imports, theorem statements, and proof bodies');
   } else {
+    check(await page.locator('#mathematical-proof .proof-step .math-pane').count() > 0 &&
+      await page.locator('#mathematical-proof .proof-step .lean-pane').count() > 0,
+      'The overview pairs the mathematical argument with its Lean proof');
     const expectedHeaders = reportPlans[item.library.key].results
       .filter(result => result.configuration === item.library.key)
       .map(result => result.file + ':' + result.name).sort();
@@ -334,41 +338,18 @@ async function latexDownload(page, item, viewport, link, suffix) {
   downloads.push(destination);
 }
 
-async function pdfDownload(page, item, viewport, texLink, suffix) {
-  const texHref = await texLink.getAttribute('href');
-  const href = texHref.replace(/(^|\/)latex\//, '$1pdf/').replace(/\.tex$/, '.pdf');
-  const link = page.locator('a[download][href="' + href + '"]');
-  if (!check(await link.count() === 1, 'Each full proof export offers one matching PDF download',
-    { latex: texHref, pdf: href })) return;
-  const url = new URL(href, page.url());
-  expectedDownloadURLs.add(url.href);
-  const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
-  check(download.suggestedFilename().endsWith('.pdf'), 'PDF download has a PDF filename');
-  const destination = path.join(outputDir, 'downloads', viewport.label + '-' + item.label + suffix + '.pdf');
-  await download.saveAs(destination);
-  check(await download.failure() === null, 'PDF download succeeds');
-  const bytes = await fsp.readFile(destination);
-  check(bytes.subarray(0, 5).toString('ascii') === '%PDF-', 'Downloaded proof has a PDF header');
-  check(bytes.subarray(-1024).toString('latin1').trimEnd().endsWith('%%EOF'),
-    'Downloaded proof has a complete PDF trailer');
-  const source = path.resolve(ROOT, '.' + decodeURIComponent(url.pathname));
-  if (check(source.startsWith(ROOT + path.sep), 'PDF export belongs to this repository', href)) {
-    check(bytes.equals(await fsp.readFile(source)), 'Downloaded PDF matches its repository companion exactly');
-  }
-  downloads.push(destination);
-}
-
 async function proofDownloads(page, item, viewport) {
   const links = page.locator('a[download][href$=".tex"]');
   const count = await links.count();
+  check(await page.locator('a[href*="FullProof.pdf"]').count() === 0,
+    'Proof links point to webpages or LaTeX source');
+  if (item.kind === 'home') check(await page.locator('a[download][href$="/FullProof.tex"]').count() === 1,
+    'The overview offers a full LaTeX proof');
   if (item.kind === 'module') check(count > 0, 'The module offers a LaTeX proof export');
   for (let index = 0; index < count; index++) {
     const link = links.nth(index);
     const suffix = count > 1 ? '-' + (index + 1) : '';
     await latexDownload(page, item, viewport, link, suffix);
-    if (/(^|\/)FullProof\.tex$/.test(await link.getAttribute('href'))) {
-      await pdfDownload(page, item, viewport, link, suffix);
-    }
   }
 }
 
@@ -401,6 +382,11 @@ async function bibliographyCitation(page, item, viewport) {
     const displayed = await code.textContent();
     check(displayed === expectedBytes.toString('utf8'),
       'The displayed citation matches its repository BibTeX entry exactly');
+    if (plan) {
+      const url = displayed.match(/^\s*url\s*=\s*\{([^}]+)\}/mi)?.[1];
+      check(url && new URL(url).pathname.endsWith('/' + plan.page),
+        'The BibTeX citation points to the project webpage', url);
+    }
     await page.evaluate(() => navigator.clipboard.writeText('browser-qa-before-copy'));
     await panel.getByRole('button', { name: 'Copy BibTeX citation', exact: true }).click();
     await page.waitForFunction(() =>
@@ -432,12 +418,17 @@ async function bibliographyCitation(page, item, viewport) {
       const source = item.file.replace(/^docs\/modules\//, '').replace(/\.html$/, '.lean');
       const location = plan.module_details[source];
       if (location) {
-        const section = panel.locator('.small a[href*="#nameddest="]');
-        if (check(await section.count() === 1, 'The module citation links its precise report section')) {
+        const steps = await page.locator('#proof .proof-step').evaluateAll(nodes => nodes.map(node => node.id));
+        check(steps.length === location.steps.length && location.steps.every((step, index) =>
+          step.page === item.file && step.anchor === steps[index]),
+        'The module exposes all registered proof step destinations', item.file);
+        const section = panel.locator('.small a[href$="#proof"]');
+        if (check(await section.count() === 1, 'The module citation links to the proof on this page')) {
           const url = new URL(await section.getAttribute('href'), page.url());
-          check(decodeURIComponent(url.pathname) === '/' + plan.pdf &&
-            url.hash === '#nameddest=' + location.anchor,
-          'The module citation targets its owning report and exact PDF destination', url.href);
+          check(url.origin === origin && decodeURIComponent(url.pathname) === '/' + location.page &&
+            location.page === item.file && url.hash === '#' + location.anchor &&
+            await page.locator('#proof').count() === 1,
+          'The module citation targets the correct HTML proof', url.href);
           check((await section.textContent()).includes('Section ' + location.section),
             'The precise report citation displays its section number');
         }
@@ -475,17 +466,22 @@ async function projectLinks(page, viewport) {
   const destination = path.join(outputDir, 'project-home-' + page.viewportSize().width + '.png');
   await page.screenshot({ path: destination, fullPage: true, animations: 'disabled' });
   screenshots.push(destination);
-  check(await page.locator('.landing-card').count() === 10, 'Project home has ten contribution cards');
+  check(await page.locator('.landing-card').count() === 11, 'Project home has eleven contribution cards');
   check(await page.locator('nav.top-nav, .site-nav, .global-nav').count() === 0, 'Project home has no global top menu');
-  const coreFields = await page.locator('.landing-card').evaluateAll(cards => cards.map(card => [
+  const coreFields = await page.locator('.landing-card:not(#convex-ula)').evaluateAll(cards => cards.map(card => [
     ':scope > .entry-index', ':scope > .entry-main', ':scope > .entry-main > .eyebrow',
     ':scope > .entry-main > h2 > a', ':scope > .entry-main > p', ':scope > .entry-meta',
     ':scope > .entry-meta > .entry-source > a', ':scope > .entry-meta > .card-scope',
-    ':scope > .entry-meta > p > a[href$="FullProof.pdf"]',
+    ':scope > .entry-meta > p > a[href$="#mathematical-proof"]',
   ].map(selector => card.querySelectorAll(selector).length)));
   check(coreFields.every(fields => fields.every(count => count === 1)),
-    'Every homepage entry has exactly one of each shared core field; optional assumption paragraphs may vary', coreFields);
-  check(await page.locator('.landing-card a[href$="FullProof.pdf"]').count() === 10, 'Every homepage entry offers a complete proof PDF');
+    'Each formalized development has the shared homepage fields', coreFields);
+  const proofLinks = await page.locator('.landing-card').evaluateAll(cards => cards.map(card => {
+    const heading = card.querySelector('h2 a');
+    const proof = card.querySelector('.entry-meta a[href$="#mathematical-proof"]');
+    return heading && proof && proof.href === heading.href + '#mathematical-proof';
+  }));
+  check(proofLinks.every(Boolean), 'Every card links directly to its own mathematical proof', proofLinks);
   check((await page.locator('.landing-card h2').allTextContents()).includes('Unadjusted Langevin under Strong Convexity'),
     'ULA card states the strong convexity assumption');
   check((await page.locator('.landing-card h2').allTextContents()).includes('Interacting Particle Langevin under Strong Convexity'),
@@ -507,6 +503,27 @@ async function projectLinks(page, viewport) {
     await mixingCard.locator('.card-extra-assumptions').count() === 0,
     'Wasserstein mixing is contribution 10 with proved original-Hessian scope and no extra assumptions',
     { scope: mixingScope });
+  const convexPage = 'UnadjustedLangevin/exposition/convex.html';
+  const convexCard = page.locator('#convex-ula');
+  check((await convexCard.locator('.entry-index').textContent()).trim() === '11' &&
+    await convexCard.locator('a[href="UnadjustedLangevin/exposition/preprint/convex-ula.pdf"]').count() === 1 &&
+    await convexCard.locator('a[href="' + convexPage + '#mathematical-proof"]').count() === 1,
+    'Convex ULA is contribution 11 and links directly to its proof and preprint');
+  await convexCard.locator('h2 a').click();
+  await page.waitForURL(url => url.pathname === '/' + convexPage);
+  check(await page.locator('#main-results').count() === 1 &&
+    await page.locator('#mathematical-proof').count() === 1 &&
+    await page.locator('.katex-display').count() > 0,
+    'Convex ULA opens the theorem and the mathematical proof with offline formulas');
+  const convexTheorem = page.locator('#lean-first-order');
+  check(await page.locator('a[href="preprint/convex-ula.pdf"]').count() === 1,
+    'Project 11 retains its preprint PDF');
+  check(await convexTheorem.locator('.math-pane').count() === 1 &&
+    await convexTheorem.locator('pre[data-declaration="A1.ula_bounds"]').count() === 1,
+    'Convex ULA places the exact Lean theorem next to its mathematical statement');
+  await noPageOverflow(page);
+  await page.locator('.breadcrumb a').first().click();
+  await page.waitForURL(url => url.pathname === '/index.html');
   for (const library of LIBRARIES.filter(library => library.key !== 'IPLA/LSI')) {
     const relative = library.key + '/exposition/index.html';
     await page.locator('.landing-card a[href="' + relative + '"]').click();
@@ -654,7 +671,6 @@ async function main() {
     }
     console.log(JSON.stringify({ result: report.browserQA, checkedCases: checked.length,
       screenshots: screenshots.length, latexDownloads: downloads.filter(file => file.endsWith('.tex')).length,
-      pdfDownloads: downloads.filter(file => file.endsWith('.pdf')).length,
       bibtexDownloads: downloads.filter(file => file.endsWith('.bib')).length, failures: failures.length }, null, 2));
     process.exitCode = failures.length ? 1 : 0;
   }

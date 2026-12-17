@@ -127,15 +127,14 @@ class ReportCatalog:
             raise ValueError(f'Unknown precise report citation: {path}: {declaration}') from None
 
     def url(self, location):
-        return (PROJECT_URL + self.plans[location['library']]['pdf']
-                + '#nameddest=' + location['anchor'])
+        return PROJECT_URL + location['page'] + '#' + location['anchor']
 
     def html_citation(self, path, declaration=None, page=None):
         location = self.location(path, declaration)
         library = location['library']
         if page:
             from build_site import relative
-            url = relative(self.plans[library]['pdf'], page) + '#nameddest=' + location['anchor']
+            url = relative(location['page'], page) + '#' + location['anchor']
         else:
             url = self.url(location)
         text = REPORTS[library]['short'] + ', Section ' + location['section']
@@ -151,8 +150,9 @@ class ReportCatalog:
             label = (step_label(path, location['index']) if declaration
                      else 'proof-module-' + re.sub(r'[^A-Za-z0-9-]', '-', path))
             return r'Section~\ref{' + label + '}'
-        return (r'\cite[Section~' + location['section'] + ']{'
-                + REPORTS[location['library']]['key'] + '}')
+        url = self.url(location).replace('#', r'\#')
+        return (r'\cite{' + REPORTS[location['library']]['key'] + r'}, \href{'
+                + url + '}{Section~' + location['section'] + '}')
 
     def resolve_html(self, value, page):
         return CITE.sub(lambda match: self.html_citation(*citation_target(match), page=page), value)
@@ -214,6 +214,6 @@ class ReportCatalog:
                          + r'LangevinLean Project. \emph{' + tex_escape(plan['title']) + '}. '
                          + report['number'] + ', 2026. Draft report, content revision '
                          + plan['revision'] + '. '
-                         + r'\url{' + PROJECT_URL + plan['pdf'] + '}.\n')
+                         + r'\url{' + PROJECT_URL + plan['page'] + '}.\n')
         parts.append(r'\end{thebibliography}' + '\n')
         return ''.join(parts)

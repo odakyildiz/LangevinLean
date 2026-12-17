@@ -1,0 +1,95 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Gaussian comparisons at a common scale}{Gaussian comparisons at a common scale}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+For a Gaussian family in dimension \(d=k+2\), both upper estimates use the same smoothness and the same scale. Success means that one fixed step works from zero at every later iterate.
+
+
+\section{\texorpdfstring{Compare with the compact-set bound}{Compare with the compact-set bound}}
+
+
+The least count is at least \(4^d/(32\varepsilon)\). The original upper bound applies to the same family with dimension base \(10\,000\).
+
+\begin{leanbox}{Lean: \texttt{coldUlaAccurateBy}, \texttt{gaussian\_\allowbreak{}dimension\_\allowbreak{}base}, \texttt{coldGaussian\_\allowbreak{}dimension\_\allowbreak{}comparison}}
+\leansource{\texttt{coldUlaAccurateBy} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DimensionGaussian.lean, lines 17–19}
+\begin{leancode}
+\leanline{0}{def\ coldUlaAccurateBy\ \{d\ :\ ℕ\}\ (U\ :\ EuclideanSpace\ ℝ\ (Fin\ d)\ →\ ℝ)\ (ε\ :\ ℝ)\ (N\ :\ ℕ)\ :\ Prop\ :=}
+\leanline{2}{∃\ h\ :\ ℝ,\ 0\ <\ h\ ∧\ ∀\ n\ ≥\ N,\ wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ 0))}
+\leanline{4}{(gibbsMeasure\ U)\ ≤\ ENNReal.ofReal\ ε}
+\end{leancode}
+\leansource{\texttt{gaussian\_\allowbreak{}dimension\_\allowbreak{}base} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DimensionGaussian.lean, lines 21–38}
+\begin{leancode}
+\leanline{0}{private\ theorem\ gaussian\_dimension\_base\ :}
+\leanline{4}{convexUlaDimensionBase\ 1\ (2\ *\ Real.sqrt\ (2\ *\ Real.pi))\ =\ 10000}
+\end{leancode}
+\leansource{\texttt{coldGaussian\_\allowbreak{}dimension\_\allowbreak{}comparison} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DimensionGaussian.lean, lines 43–71}
+\begin{leancode}
+\leanline{0}{theorem\ coldGaussian\_dimension\_comparison\ (k\ :\ ℕ)\ \{ε\ :\ ℝ\}\ (hε\ :\ 0\ <\ ε)\ (hε₁\ :\ ε\ ≤\ 1)\ :}
+\leanline{4}{∃\ N\ :\ ℕ,\ IsLeast\ \{n\ |\ coldUlaAccurateBy\ (coldGaussianPotential\ k)\ ε\ n\}\ N\ ∧}
+\leanline{6}{(4\ :\ ℝ)\ \textasciicircum{}\ (k\ +\ 2)\ /\ (32\ *\ ε)\ ≤\ (N\ :\ ℝ)\ ∧}
+\leanline{6}{N\ ≤\ convexUlaDimensionCount\ 10000\ (k\ +\ 2)\ ε}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The upper estimate gives a witness for \texttt{Nat.\allowbreak{}find}. Its minimality supplies the upper bound, while the witnessing step lets \texttt{cold\allowbreak{}Gaussian\_\allowbreak{}exponential\_\allowbreak{}count} supply the lower bound.
+\end{leanbox}
+
+\section{\texorpdfstring{Compare with the single exponential bound}{Compare with the single exponential bound}}
+
+
+The refined radius estimate gives the same base \(10\,000\). The corresponding count gives a smaller upper bound on the same least count for \(0<\varepsilon\le 1\).
+
+\begin{leanbox}{Lean: \texttt{gaussian\_\allowbreak{}single\_\allowbreak{}exp\_\allowbreak{}base}, \texttt{coldGaussian\_\allowbreak{}single\_\allowbreak{}exp\_\allowbreak{}comparison}}
+\leansource{\texttt{gaussian\_\allowbreak{}single\_\allowbreak{}exp\_\allowbreak{}base} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DimensionGaussian.lean, lines 73–90}
+\begin{leancode}
+\leanline{0}{theorem\ gaussian\_single\_exp\_base\ :}
+\leanline{4}{convexUlaSingleExpBase\ 1\ (2\ *\ Real.sqrt\ (2\ *\ Real.pi))\ =\ 10000}
+\end{leancode}
+\leansource{\texttt{coldGaussian\_\allowbreak{}single\_\allowbreak{}exp\_\allowbreak{}comparison} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}DimensionGaussian.lean, lines 96–120}
+\begin{leancode}
+\leanline{0}{theorem\ coldGaussian\_single\_exp\_comparison\ (k\ :\ ℕ)\ \{ε\ :\ ℝ\}\ (hε\ :\ 0\ <\ ε)\ (hε₁\ :\ ε\ ≤\ 1)\ :}
+\leanline{4}{∃\ N\ :\ ℕ,\ IsLeast\ \{n\ |\ coldUlaAccurateBy\ (coldGaussianPotential\ k)\ ε\ n\}\ N\ ∧}
+\leanline{6}{(4\ :\ ℝ)\ \textasciicircum{}\ (k\ +\ 2)\ /\ (32\ *\ ε)\ ≤\ (N\ :\ ℝ)\ ∧}
+\leanline{6}{N\ ≤\ singleExpCount\ ((10000\ :\ ℝ)\ \textasciicircum{}\ (k\ +\ 2))\ ε}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The lemma \texttt{gaussian\_\allowbreak{}single\_\allowbreak{}exp\_\allowbreak{}base} simplifies the refined scale using explicit bounds on \(\pi\) and \(e\). The proof compares the least feasible index with the resulting single exponential count.
+\end{leanbox}
+
+\end{document}

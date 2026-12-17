@@ -1,0 +1,71 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{One upper coefficient on an accuracy interval}{One upper coefficient on an accuracy interval}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+The step respects the ceiling \(H\) while reserving a fraction of the tolerance for the transient.
+
+
+\section{\texorpdfstring{Count and round on the whole interval}{Count and round on the whole interval}}
+
+
+For \(0<\varepsilon\le s\le1\), take \(D_+=\max\{s/H,B/\theta\}\), \(h=\varepsilon/D_+\), and \(\ell(s)=1+\log(1/s)\). The coefficient \(s/\ell(s)+(D_+/r)\max\{1,\log(A/((1-\theta)s))/\ell(s)\}\) includes the cost of rounding the count up to an integer.
+
+\begin{leanbox}{Lean: \texttt{coldUpper}, \texttt{RootControl.\allowbreak{}uniform}}
+\leansource{\texttt{coldUpper} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUpper.lean, lines 13–17}
+\begin{leancode}
+\leanline{0}{def\ coldUpper\ (A\ B\ r\ H\ e\ θ\ :\ ℝ)\ :\ ℝ\ :=}
+\leanline{2}{let\ l\ :=\ 1\ +\ Real.log\ (1\ /\ e)}
+\leanline{2}{let\ D\ :=\ max\ (e\ /\ H)\ (B\ /\ θ)}
+\leanline{2}{let\ k\ :=\ max\ 1\ (Real.log\ (A\ /\ ((1\ -\ θ)\ *\ e))\ /\ l)}
+\leanline{2}{e\ /\ l\ +\ D\ *\ k\ /\ r}
+\end{leancode}
+\leansource{\texttt{RootControl.\allowbreak{}uniform} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdUpper.lean, lines 23–84}
+\begin{leancode}
+\leanline{0}{theorem\ RootControl.uniform\ (ctrl\ :\ RootControl\ U\ x\ A\ B\ r\ H)}
+\leanline{4}{(he\ :\ 0\ <\ e)\ (he₁\ :\ e\ ≤\ 1)\ (ht\ :\ 0\ <\ θ)\ (ht₁\ :\ θ\ <\ 1)\ :}
+\leanline{4}{0\ <\ coldUpper\ A\ B\ r\ H\ e\ θ\ ∧\ ∀\ ε\ :\ ℝ,\ 0\ <\ ε\ →\ ε\ ≤\ e\ →}
+\leanline{6}{∃\ n\ ∈\ coldUlaCounts\ U\ x\ ε,\ (n\ :\ ℝ)\ ≤\ coldUpper\ A\ B\ r\ H\ e\ θ\ *}
+\leanline{8}{(1\ +\ Real.log\ (1\ /\ ε))\ /\ ε}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof bounds the required time throughout the accuracy interval, then applies \texttt{Nat.\allowbreak{}ceil\_\allowbreak{}mono} and \texttt{Nat.\allowbreak{}ceil\_\allowbreak{}lt\_\allowbreak{}add\_\allowbreak{}one} to account for rounding.
+\end{leanbox}
+
+\end{document}

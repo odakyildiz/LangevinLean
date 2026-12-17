@@ -164,9 +164,8 @@ def home_document(lib, config, notes, sources, parsed, math, catalog=None):
           + reference_notice(lib)
           + (f'<p class="status">{config["top_notice"]}</p>' if config.get('top_notice') else '')
           + f'<p class="status">{config["status"]}</p></header>')
-    proof_library=lib
-    body+=('<p class="proof-download"><a href="'+relative('docs/pdf/'+proof_library+'/FullProof.pdf',page)+'" download>Download full proof (PDF)</a> · '
-           '<a href="'+relative('docs/latex/'+proof_library+'/FullProof.tex',page)+'" download>Download full proof (LaTeX)</a></p>')
+    body+=('<p class="proof-download"><a href="'+relative('docs/latex/'+lib+'/FullProof.tex',page)
+           +'" download>Download full proof (LaTeX)</a></p>')
     body+=('<nav class="jump-nav" aria-label="On this page"><a href="#paper-correspondence">Paper correspondence</a>'
            '<a href="#paper-assumptions">Paper assumptions</a><a href="#extra-assumptions">Extra assumptions</a>'
            '<a href="#main-results">Paper results</a>')
@@ -237,10 +236,11 @@ def home_document(lib, config, notes, sources, parsed, math, catalog=None):
                 body+=f'<p class="small"><a href="{relative(module_page(path),page)}#{anchor(name)}">Detailed explanation in {E(Path(path).name)} →</a></p>'
             body+='</div></div></article>'
         body+='</section>'
-    body+='<section class="section" id="modules"><h2>Supporting proofs</h2><p class="section-intro">Browse the definitions and lemmas used in this development. Each page pairs the mathematical statement and proof with the corresponding Lean declarations. The report gives the supporting proofs for this development and cites earlier reports by precise section number.</p>'
+    body+='<section class="section" id="modules"><h2>Supporting proofs</h2><p class="section-intro">Browse the definitions and lemmas used in this development. Each page pairs the mathematical statement and proof with the corresponding Lean declarations. Citations to other projects open the relevant proof or step on its webpage.</p>'
     body+='<div class="toolbar"><div><label for="module-search">Find a proof </label><input class="search" id="module-search" type="search" placeholder="Name, topic, or source file" aria-controls="module-directory"></div><span class="small" id="module-count" aria-live="polite"></span></div><div id="module-directory">'
     groups={}
     for path,note in sorted(notes.items()):
+        if note.get('overview', page) != page: continue
         if not (path.startswith(lib+'/') or path==lib+'.lean'):continue
         if not entropy and '/LSI/' in path:continue
         group='Analysis foundations' if '/Analysis/' in path else 'Proof library'
@@ -279,20 +279,22 @@ def verification_section(lib, page, extra='', note=''):
             f'<code>lake env lean {lib}/Check.lean</code> prints the axioms on which the main theorems depend; only '
             '<code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code> appear. '
             + note + 'The local check script also verifies that every displayed Lean excerpt matches the source and '
-            'that these pages and the PDF regenerate exactly; regenerating them requires Python 3 and Node.js.</p>'
+            'that the webpages and LaTeX files regenerate exactly. Regeneration requires Python 3 and Node.js.</p>'
             f'<p><a href="{relative("README.md",page)}">Complete installation and update instructions</a> · '
             f'<a href="{relative("docs/README.md",page)}">Regenerate the exposition</a></p></div></div></section>')
 
 
 def project_document(notes, catalog=None):
+    from convex_ula_content import CONVEX_ULA_PAGE
+
     page='index.html'
     body=('<header class="hero project-hero">'
           '<h1>Langevin algorithms in Lean</h1>'
           '<p class="subtitle">Formalization of Langevin-based stochastic algorithms and their convergence bounds for sampling and particle methods, with mathematical proofs alongside Lean. '
           'These pages are prepared by <a href="https://odakyildiz.com/">Omer Deniz Akyildiz</a> with AI assistance as part of an ongoing effort to formalize Langevin algorithms comprehensively. '
           'This is draft work, and the pages may contain mistakes.</p></header>'
-          '<section class="cards" id="developments" aria-label="Formalized developments">')
-    # One record per development; every entry is rendered with the same fields.
+          '<section class="cards" id="developments" aria-label="Langevin developments">')
+    # Each card links to the source paper and the mathematical argument.
     cards=[('UnadjustedLangevin','Wasserstein distance',
             'Wasserstein error bounds for Gaussian ULA in both stable step-size regimes.',
             'Published bounds; Gibbs stationarity proved.',
@@ -350,12 +352,20 @@ def project_document(notes, catalog=None):
                f'<p class="entry-source">Source: <a href="{E(paper["url"])}">{E(source_label)}</a>.</p>'
                f'<p class="card-scope">{E(scope)}</p>'
                + extra_notice +
-               f'<p><a href="docs/pdf/{key}/FullProof.pdf">Full proof (PDF)</a></p>'
+               f'<p><a href="{key}/exposition/index.html#mathematical-proof">Read the proof</a></p>'
                + ('<p><a href="WassersteinMixing/exposition/ipla.html">Application to IPLA</a></p>'
                   if key == 'WassersteinMixing' else '') +
                '</div></article>')
-    body+=('</section><section class="section reading-guide" aria-label="Reading and verification">'
-           '<div class="reading-note"><h2>Read the proofs</h2><p>Each development has one PDF with its theorem statements, the mathematical argument and the supporting proofs. After every step, the PDF gives the exact Lean statement and explains how the Lean proof follows the mathematics. On the web pages, each step of the proof roadmap opens the same mathematics beside the complete Lean code.</p></div>'
+    body+=(f'<article class="landing-card" id="convex-ula"><span class="entry-index" aria-hidden="true">{len(cards) + 1:02}</span>'
+           '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
+           f'<h2><a href="{CONVEX_ULA_PAGE}">Unadjusted Langevin under Convexity</a></h2>'
+           '<p>Matching cold-start bounds for fixed-step ULA, with an exact iteration count for a target with linear tails.</p></div>'
+           '<div class="entry-meta"><p class="entry-source"><a href="UnadjustedLangevin/exposition/preprint/convex-ula.pdf">Preprint (PDF)</a></p>'
+           '<p class="card-scope">The theorem assumes convexity, a Lipschitz gradient, and a normalizable Gibbs target.</p>'
+           f'<p><a href="{CONVEX_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
+           f'<a href="{CONVEX_ULA_PAGE}#lean-first-order">Exact Lean statement</a></p></div></article>'
+           '</section><section class="section reading-guide" aria-label="Reading and verification">'
+           '<div class="reading-note"><h2>Read the proofs</h2><p>Open a project title for the assumptions and theorem statements, or choose “Read the proof” to go straight to the mathematical argument. Follow the links in each step to see the supporting mathematics alongside the Lean code.</p></div>'
            '<div class="verification-summary"><h2>Verify locally</h2><p>After installation and cloning:</p>')
     body+=commands('lake exe cache get\nbash scripts/check-local.sh','project-commands')
     body+='<p class="small"><a href="README.md">Installation and verification instructions</a></p></div></section>'

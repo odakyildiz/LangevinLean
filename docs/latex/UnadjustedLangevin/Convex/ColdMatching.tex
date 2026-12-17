@@ -1,0 +1,123 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{The optimal count from a prescribed point}{The optimal count from a prescribed point}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+The count is the least number of iterations after which a single positive step gives \(W_2\) error at most \(\varepsilon\) at every later iterate, including the stated one.
+
+
+\section{\texorpdfstring{Define the optimum and show attainment}{Define the optimum and show attainment}}
+
+
+A constructive upper bound makes the set of feasible counts nonempty for every positive tolerance. Its infimum in the natural numbers is therefore a feasible least element.
+
+\begin{leanbox}{Lean: \texttt{coldUlaCounts}, \texttt{coldUlaOptimalCount}, \texttt{cold\_\allowbreak{}count\_\allowbreak{}upper} and 1 more}
+\leansource{\texttt{coldUlaCounts} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdMatching.lean, lines 23–25}
+\begin{leancode}
+\leanline{0}{def\ coldUlaCounts\ \{d\ :\ ℕ\}\ (U\ :\ E\ d\ →\ ℝ)\ (x\ :\ E\ d)\ (ε\ :\ ℝ)\ :\ Set\ ℕ\ :=}
+\leanline{2}{\{N\ :\ ℕ\ |\ ∃\ h\ :\ ℝ,\ 0\ <\ h\ ∧\ ∀\ n\ ≥\ N,}
+\leanline{4}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≤\ ENNReal.ofReal\ ε\}}
+\end{leancode}
+\leansource{\texttt{coldUlaOptimalCount} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdMatching.lean, lines 29–30}
+\begin{leancode}
+\leanline{0}{def\ coldUlaOptimalCount\ \{d\ :\ ℕ\}\ (U\ :\ E\ d\ →\ ℝ)\ (x\ :\ E\ d)\ (ε\ :\ ℝ)\ :\ ℕ\ :=}
+\leanline{2}{sInf\ (coldUlaCounts\ U\ x\ ε)}
+\end{leancode}
+\leansource{\texttt{cold\_\allowbreak{}count\_\allowbreak{}upper} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdMatching.lean, lines 32–56}
+\begin{leancode}
+\leanline{0}{private\ theorem\ cold\_count\_upper\ (d\ :\ ℕ)\ [NeZero\ d]\ (U\ :\ E\ d\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hL\ :\ 0\ <\ (L\ :\ ℝ))\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (x\ :\ E\ d)\ :}
+\leanline{4}{∃\ C\ :\ ℝ,\ 0\ <\ C\ ∧\ ∀\ ε\ :\ ℝ,\ 0\ <\ ε\ →\ ε\ ≤\ 1\ →}
+\leanline{6}{∃\ N\ ∈\ coldUlaCounts\ U\ x\ ε,\ (N\ :\ ℝ)\ ≤\ C\ *\ (1\ +\ Real.log\ (1\ /\ ε))\ /\ ε}
+\end{leancode}
+\leansource{\texttt{coldUlaOptimalCount\_\allowbreak{}isLeast} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdMatching.lean, lines 59–67}
+\begin{leancode}
+\leanline{0}{theorem\ coldUlaOptimalCount\_isLeast\ (d\ :\ ℕ)\ [NeZero\ d]\ (U\ :\ E\ d\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hL\ :\ 0\ <\ (L\ :\ ℝ))\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (x\ :\ E\ d)}
+\leanline{4}{\{ε\ :\ ℝ\}\ (hε\ :\ 0\ <\ ε)\ :}
+\leanline{4}{IsLeast\ (coldUlaCounts\ U\ x\ ε)\ (coldUlaOptimalCount\ U\ x\ ε)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The proof constructs a feasible count at the smaller of the requested tolerance and one. This supplies the nonemptiness needed for \texttt{Nat.\allowbreak{}s\allowbreak{}Inf\_\allowbreak{}mem}, while \texttt{Nat.\allowbreak{}s\allowbreak{}Inf\_\allowbreak{}le} gives minimality.
+\end{leanbox}
+
+\section{\texorpdfstring{Two-sided complexity}{Two-sided complexity}}
+
+
+Every admissible step with enough room for bias supplies an explicit upper count. Apply the universal lower bound to the least feasible count. For each fixed target and start, the two bounds give order \(\log(1/\varepsilon)/\varepsilon\) as \(\varepsilon\) decreases to zero.
+
+\begin{leanbox}{Lean: \texttt{coldUlaOptimalCount\_\allowbreak{}le\_\allowbreak{}rootCount}, \texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}matching}, \texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}isTheta}}
+\leansource{\texttt{coldUlaOptimalCount\_\allowbreak{}le\_\allowbreak{}rootCount} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdMatching.lean, lines 71–82}
+\begin{leancode}
+\leanline{0}{theorem\ coldUlaOptimalCount\_le\_rootCount\ (d\ :\ ℕ)\ [NeZero\ d]\ (U\ :\ E\ d\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hL\ :\ 0\ <\ (L\ :\ ℝ))\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)}
+\leanline{4}{(c\ x\ :\ E\ d)\ (hm\ :\ IsMinOn\ U\ univ\ c)\ (b\ :\ ℝ)\ (hb\ :\ 0\ <\ b)\ (ε\ :\ ℝ)\ (hε\ :\ 0\ <\ ε)\ :}
+\leanline{4}{let\ p\ :=\ sublevelData\ U\ L\ c\ b}
+\leanline{4}{∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ h\ ≤\ p.H\ →\ p.bias\ *\ h\ <\ ε\ →}
+\leanline{6}{coldUlaOptimalCount\ U\ x\ ε\ ≤}
+\leanline{8}{rootCount\ (rootMixStart\ p.a\ c\ x)\ p.bias\ (rootMixRate\ p.a\ p.H)\ ε\ h}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}matching} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdMatching.lean, lines 87–105}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gibbs\_ula\_cold\_matching\ (d\ :\ ℕ)\ [NeZero\ d]\ (U\ :\ E\ d\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hL\ :\ 0\ <\ (L\ :\ ℝ))\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (x\ :\ E\ d)\ :}
+\leanline{4}{∃\ c\ C\ ε₀\ :\ ℝ,\ 0\ <\ c\ ∧\ 0\ <\ C\ ∧\ 0\ <\ ε₀\ ∧\ ε₀\ ≤\ 1\ ∧}
+\leanline{6}{∀\ ε\ :\ ℝ,\ 0\ <\ ε\ →\ ε\ ≤\ ε₀\ →\ ∃\ N\ :\ ℕ,}
+\leanline{8}{IsLeast\ \{M\ :\ ℕ\ |\ ∃\ h\ :\ ℝ,\ 0\ <\ h\ ∧\ ∀\ n\ ≥\ M,}
+\leanline{10}{wasserstein2\ ((ulaLawStep\ U\ h)\textasciicircum{}[n]\ (Measure.dirac\ x))\ (gibbsMeasure\ U)\ ≤}
+\leanline{12}{ENNReal.ofReal\ ε\}\ N\ ∧}
+\leanline{8}{c\ *\ (1\ +\ Real.log\ (1\ /\ ε))\ /\ ε\ ≤\ (N\ :\ ℝ)\ ∧}
+\leanline{8}{(N\ :\ ℝ)\ ≤\ C\ *\ (1\ +\ Real.log\ (1\ /\ ε))\ /\ ε}
+\end{leancode}
+\leansource{\texttt{convex\_\allowbreak{}gibbs\_\allowbreak{}ula\_\allowbreak{}cold\_\allowbreak{}isTheta} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}ColdMatching.lean, lines 109–141}
+\begin{leancode}
+\leanline{0}{theorem\ convex\_gibbs\_ula\_cold\_isTheta\ (d\ :\ ℕ)\ [NeZero\ d]\ (U\ :\ E\ d\ →\ ℝ)\ (L\ :\ ℝ≥0)}
+\leanline{4}{(hL\ :\ 0\ <\ (L\ :\ ℝ))\ (hconv\ :\ ConvexOn\ ℝ\ univ\ U)\ (hU\ :\ Differentiable\ ℝ\ U)}
+\leanline{4}{(hLip\ :\ LipschitzWith\ L\ (gradient\ U))\ (hZ\ :\ gibbsPartition\ U\ ≠\ ⊤)\ (x\ :\ E\ d)\ :}
+\leanline{4}{(fun\ ε\ ↦\ (coldUlaOptimalCount\ U\ x\ ε\ :\ ℝ))\ =Θ[{\leanfallback 𝓝}[>]\ 0]\ (fun\ ε\ ↦\ Real.log\ (1\ /\ ε)\ /\ ε)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The least-element proof supplies a step for the necessary bound and compares the optimum with a constructed feasible count. The final argument converts the inequalities into two eventual big-O bounds as the tolerance decreases to zero.
+\end{leanbox}
+
+\end{document}

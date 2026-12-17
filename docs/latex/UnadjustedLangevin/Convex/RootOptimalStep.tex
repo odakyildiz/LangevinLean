@@ -1,0 +1,117 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,amsthm,microtype}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{mathrsfs}
+\providecommand{\lt}{<}
+\providecommand{\gt}{>}
+\setmonofont{DejaVuSansMono.ttf}[BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.86]
+\newfontfamily\leanfallback{STIXTwoMath-Regular.otf}[Scale=0.86]
+\definecolor{leanrule}{gray}{0.62}
+\definecolor{leanback}{gray}{0.962}
+\definecolor{leantitle}{gray}{0.22}
+\definecolor{leanmuted}{gray}{0.38}
+\newtcolorbox{leanbox}[1]{enhanced,breakable,colback=leanback,colframe=leanrule,
+  boxrule=0.4pt,arc=0.6mm,left=2.4mm,right=2.4mm,top=1.8mm,bottom=1.8mm,
+  before skip=0.8em,after skip=1em,fonttitle=\small\bfseries,coltitle=leantitle,
+  colbacktitle=leanback,titlerule=0.3pt,title={#1}}
+\newlength{\leancharwidth}
+\newenvironment{leancode}{\par\smallskip\begingroup\ttfamily\footnotesize\raggedright
+  \settowidth{\leancharwidth}{M}\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+  \frenchspacing}{\par\endgroup\smallskip}
+\newcommand{\leanline}[2]{\hangindent=\dimexpr#1\leancharwidth+4\leancharwidth\relax
+  \hangafter=1\noindent\hspace*{#1\leancharwidth}#2\par}
+\newcommand{\leansource}[1]{\par{\footnotesize\color{leanmuted}#1}\par}
+\newcommand{\leanlabel}[1]{\par\smallskip\noindent{\small\bfseries #1}\par}
+\usepackage[margin=25mm]{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdfauthor={LangevinLean Project}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{\texorpdfstring{Optimal step for a two-term error bound}{Optimal step for a two-term error bound}}
+\author{LangevinLean Project}
+\date{}
+\begin{document}\maketitle
+Draft mathematical exposition; these notes may contain mistakes.
+
+
+The sufficient count for \(A e^{-cnh}+Bh\le\varepsilon\) can be minimized exactly over \(0<h\le H\) when \(0<\varepsilon<A\).
+
+
+\section{\texorpdfstring{Inverting the error bound}{Inverting the error bound}}
+
+
+For \(Bh<\varepsilon\), the count is the natural-number ceiling of \(\log(A/(\varepsilon-Bh))/(ch)\).
+
+\begin{leanbox}{Lean: \texttt{rootClock}, \texttt{rootCount}, \texttt{rootCount\_\allowbreak{}le\_\allowbreak{}iff}}
+\leansource{\texttt{rootClock} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootOptimalStep.lean, lines 23–23}
+\begin{leancode}
+\leanline{0}{def\ rootClock\ (A\ B\ c\ ε\ h\ :\ ℝ)\ :\ ℝ\ :=\ Real.log\ (A\ /\ (ε\ -\ B\ *\ h))\ /\ (c\ *\ h)}
+\end{leancode}
+\leansource{\texttt{rootCount} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootOptimalStep.lean, lines 26–26}
+\begin{leancode}
+\leanline{0}{def\ rootCount\ (A\ B\ c\ ε\ h\ :\ ℝ)\ :\ ℕ\ :=\ ⌈rootClock\ A\ B\ c\ ε\ h⌉₊}
+\end{leancode}
+\leansource{\texttt{rootCount\_\allowbreak{}le\_\allowbreak{}iff} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootOptimalStep.lean, lines 29–36}
+\begin{leancode}
+\leanline{0}{theorem\ rootCount\_le\_iff\ \{A\ B\ c\ ε\ h\ :\ ℝ\}\ (hA\ :\ 0\ <\ A)\ (hc\ :\ 0\ <\ c)\ (hh\ :\ 0\ <\ h)}
+\leanline{4}{(hBε\ :\ B\ *\ h\ <\ ε)\ (n\ :\ ℕ)\ :}
+\leanline{4}{rootCount\ A\ B\ c\ ε\ h\ ≤\ n\ ↔\ A\ *\ Real.exp\ (-(c\ *\ (n\ :\ ℝ)\ *\ h))\ +\ B\ *\ h\ ≤\ ε}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The ceiling inequality is equivalent to the original certificate at that integer, including a possible count of zero.
+\end{leanbox}
+
+\section{\texorpdfstring{The stationary equation and the step ceiling}{The stationary equation and the step ceiling}}
+
+
+Find \(t\in(0,\varepsilon/B)\) satisfying \(\log(A/(\varepsilon-Bt))=Bt/(\varepsilon-Bt)\). The step \(s=\min\{H,t\}\) minimizes the sufficient count.
+
+\begin{leanbox}{Lean: \texttt{root\_\allowbreak{}ratio}, \texttt{root\_\allowbreak{}stationary\_\allowbreak{}step}, \texttt{root\_\allowbreak{}tangent} and 2 more}
+\leansource{\texttt{root\_\allowbreak{}ratio} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootOptimalStep.lean, lines 38–56}
+\begin{leancode}
+\leanline{0}{private\ theorem\ root\_ratio\ (a\ :\ ℝ)\ (ha\ :\ 0\ <\ a)\ :}
+\leanline{4}{∃\ x\ :\ ℝ,\ 1\ <\ x\ ∧\ x\ -\ 1\ -\ Real.log\ x\ =\ a}
+\end{leancode}
+\leansource{\texttt{root\_\allowbreak{}stationary\_\allowbreak{}step} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootOptimalStep.lean, lines 58–75}
+\begin{leancode}
+\leanline{0}{private\ theorem\ root\_stationary\_step\ \{A\ B\ ε\ :\ ℝ\}\ (hA\ :\ 0\ <\ A)}
+\leanline{4}{(hB\ :\ 0\ <\ B)\ (hε\ :\ 0\ <\ ε)\ (hεA\ :\ ε\ <\ A)\ :}
+\leanline{4}{∃\ t\ :\ ℝ,\ 0\ <\ t\ ∧\ t\ <\ ε\ /\ B\ ∧\ Real.log\ (A\ /\ (ε\ -\ B\ *\ t))\ =\ B\ *\ t\ /\ (ε\ -\ B\ *\ t)}
+\end{leancode}
+\leansource{\texttt{root\_\allowbreak{}tangent} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootOptimalStep.lean, lines 76–88}
+\begin{leancode}
+\leanline{0}{private\ theorem\ root\_tangent\ \{A\ B\ ε\ s\ h\ :\ ℝ\}\ (hA\ :\ 0\ <\ A)\ (hs\ :\ B\ *\ s\ <\ ε)\ (hh\ :\ B\ *\ h\ <\ ε)\ :}
+\leanline{4}{Real.log\ (A\ /\ (ε\ -\ B\ *\ s))\ +\ B\ *\ (h\ -\ s)\ /\ (ε\ -\ B\ *\ s)\ ≤}
+\leanline{6}{Real.log\ (A\ /\ (ε\ -\ B\ *\ h))}
+\end{leancode}
+\leansource{\texttt{root\_\allowbreak{}clock\_\allowbreak{}optimal} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootOptimalStep.lean, lines 89–116}
+\begin{leancode}
+\leanline{0}{private\ theorem\ root\_clock\_optimal\ \{A\ B\ c\ H\ ε\ t\ :\ ℝ\}}
+\leanline{4}{(hA\ :\ 0\ <\ A)\ (hB\ :\ 0\ <\ B)\ (hc\ :\ 0\ <\ c)\ (hH\ :\ 0\ <\ H)}
+\leanline{4}{(ht\ :\ 0\ <\ t)\ (ht'\ :\ B\ *\ t\ <\ ε)}
+\leanline{4}{(he\ :\ Real.log\ (A\ /\ (ε\ -\ B\ *\ t))\ =\ B\ *\ t\ /\ (ε\ -\ B\ *\ t))}
+\leanline{4}{\{h\ :\ ℝ\}\ (hh\ :\ 0\ <\ h)\ (hle\ :\ h\ ≤\ H)\ (hh'\ :\ B\ *\ h\ <\ ε)\ :}
+\leanline{4}{rootClock\ A\ B\ c\ ε\ (min\ H\ t)\ ≤\ rootClock\ A\ B\ c\ ε\ h}
+\end{leancode}
+\leansource{\texttt{ula\_\allowbreak{}root\_\allowbreak{}optimal\_\allowbreak{}step} \quad UnadjustedLangevin/\allowbreak{}Convex/\allowbreak{}RootOptimalStep.lean, lines 121–141}
+\begin{leancode}
+\leanline{0}{theorem\ ula\_root\_optimal\_step\ (A\ B\ c\ H\ ε\ :\ ℝ)}
+\leanline{4}{(hA\ :\ 0\ <\ A)\ (hB\ :\ 0\ <\ B)\ (hc\ :\ 0\ <\ c)\ (hH\ :\ 0\ <\ H)\ (hε\ :\ 0\ <\ ε)\ (hεA\ :\ ε\ <\ A)\ :}
+\leanline{4}{∃\ t\ :\ ℝ,\ 0\ <\ t\ ∧\ t\ <\ ε\ /\ B\ ∧\ Real.log\ (A\ /\ (ε\ -\ B\ *\ t))\ =\ B\ *\ t\ /\ (ε\ -\ B\ *\ t)\ ∧}
+\leanline{6}{let\ s\ :=\ min\ H\ t}
+\leanline{6}{0\ <\ s\ ∧\ B\ *\ s\ <\ ε\ ∧}
+\leanline{6}{(∀\ h\ :\ ℝ,\ 0\ <\ h\ →\ h\ ≤\ H\ →\ B\ *\ h\ <\ ε\ →\ rootClock\ A\ B\ c\ ε\ s\ ≤\ rootClock\ A\ B\ c\ ε\ h)\ ∧}
+\leanline{6}{(∀\ n\ :\ ℕ,\ rootCount\ A\ B\ c\ ε\ s\ ≤\ n\ →\ A\ *\ Real.exp\ (-(c\ *\ (n\ :\ ℝ)\ *\ s))\ +\ B\ *\ s\ ≤\ ε)\ ∧}
+\leanline{6}{(∀\ (h\ :\ ℝ)\ (n\ :\ ℕ),\ 0\ <\ h\ →\ h\ ≤\ H\ →\ A\ *\ Real.exp\ (-(c\ *\ (n\ :\ ℝ)\ *\ h))\ +\ B\ *\ h\ ≤\ ε\ →}
+\leanline{8}{rootCount\ A\ B\ c\ ε\ s\ ≤\ n)}
+\end{leancode}
+\leanlabel{How the Lean proof follows the argument}
+The intermediate value theorem gives the scalar solution. A tangent inequality proves optimality of the real bound, and taking ceilings preserves the minimum.
+\end{leanbox}
+
+\end{document}
