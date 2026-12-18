@@ -16,9 +16,14 @@ KIPLMC, PBGSO, latent diffusion, average-smoothness LMC, Wasserstein mixing,
 convex ULA, or strictly convex ULA. The contribution overviews pair mathematical results with Lean,
 verification commands, and proof diagrams linking to detailed HTML proof pages.
 Cross-project citations open the relevant proof step with its mathematics and
-Lean code side by side. The proofs are published as HTML. Project 11 also provides
-the [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
-and its [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex).
+Lean code side by side. The proofs are published as HTML. Two preprints are
+also available with their LaTeX sources.
+
+- Project 11, convex ULA · [PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
+  · [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex)
+- Project 12, strictly convex ULA · [PDF](UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf)
+  · [LaTeX source](UnadjustedLangevin/exposition/preprint/strict-convex-ula.tex)
+
 PBGSO's main page
 pairs its four main paper theorems and final discretisation bounds New A and
 New B with exact Lean statements. A1–A5, Extra A1–Extra A5 and the numerical initialization conditions are
@@ -119,7 +124,9 @@ HTML includes the offline fonts, formula rendering, and source viewers.
   and [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex).
 - **ULA under Strict Convexity** · [results and proof](UnadjustedLangevin/exposition/strict-convex.html),
   [step and count](UnadjustedLangevin/exposition/strict-convex.html#constants),
-  and [Lean theorems](UnadjustedLangevin/StrictConvex/Theorem.lean).
+  [Lean theorems](UnadjustedLangevin/StrictConvex/Theorem.lean),
+  [preprint PDF](UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf),
+  and [LaTeX source](UnadjustedLangevin/exposition/preprint/strict-convex-ula.tex).
 - **ULA under LSI:** [detailed mathematical argument, Lean scope, and proof diagram](UnadjustedLangevin/LSI/exposition/index.html),
   with a [source-by-source archive](UnadjustedLangevin/LSI/exposition/proof.html).
 - **IPLA under Strong Convexity:** [theorem, workflow, and proof diagram](IPLA/exposition/index.html),
@@ -338,7 +345,7 @@ The hand-authored `exposition/module_notes.json` files explain every native
 declaration and probability instance. The common builder rejects missing
 modules, missing explanations, and malformed formulas. The verifier compares
 all excerpts against Lean, checks source/input/output hashes, validates local
-HTML links and diagram destinations, and checks the Project 11 preprint. See the
+HTML links and diagram destinations, and checks both ULA preprints. See the
 [documentation guide](docs/README.md) for the file structure and reading controls.
 
 To regenerate the extended teaching documents, reference audits, and standalone

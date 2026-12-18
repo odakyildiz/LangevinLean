@@ -9,7 +9,7 @@
  * The script starts a loopback-only static server, blocks every external page
  * request, checks desktop and 375/320px mobile layouts, and repeats a local-file
  * smoke test in a browser context with network access disabled. Screenshots,
- * the preprint source, BibTeX examples, and a JSON report are saved outside the repository.
+ * the preprint sources, BibTeX examples, and a JSON report are saved outside the repository.
  *
  * Optional environment variables:
  *   PLAYWRIGHT_EXECUTABLE_PATH  Explicit Chromium/Chrome executable.
@@ -25,7 +25,10 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(process.env.BROWSER_QA_ROOT || path.join(__dirname, '..'));
-const PREPRINT_TEX = 'UnadjustedLangevin/exposition/preprint/convex-ula.tex';
+const PREPRINTS = {
+  11: 'UnadjustedLangevin/exposition/preprint/convex-ula',
+  12: 'UnadjustedLangevin/exposition/preprint/strict-convex-ula',
+};
 const LIBRARIES = [
   { key: 'UnadjustedLangevin', label: 'ula', search: 'CanonicalULA.lean',
     legacy: 'UnadjustedLangevin/exposition/dist/index.html',
@@ -321,24 +324,32 @@ async function diagramNavigation(page, item) {
 }
 
 async function checkProofLinks(page) {
-  const retired = await page.locator('a[href]').evaluateAll((links, preprint) => links
+  const retired = await page.locator('a[href]').evaluateAll((links, sources) => links
     .map(link => new URL(link.getAttribute('href'), document.baseURI))
-    .filter(url => url.href !== preprint && /(?:\.tex|\/FullProof\.pdf)$/i.test(url.pathname))
-    .map(url => url.href), origin + '/' + PREPRINT_TEX);
+    .filter(url => !sources.includes(url.href) && /(?:\.tex|\/FullProof\.pdf)$/i.test(url.pathname))
+    .map(url => url.href), Object.values(PREPRINTS).map(base => origin + '/' + base + '.tex'));
   check(retired.length === 0, 'No links to retired proof downloads', retired);
 }
 
-async function preprintSource(page, viewport) {
-  const link = page.locator('.hero a[download][href="preprint/convex-ula.tex"]');
-  if (!check(await link.count() === 1, 'Project 11 offers one preprint source download')) return;
-  expectedDownloadURLs.add(origin + '/' + PREPRINT_TEX);
+async function verifyPreprint(page, viewport, project) {
+  const base = PREPRINTS[project];
+  const name = path.basename(base);
+  const pdf = page.locator('.hero a[href="preprint/' + name + '.pdf"]');
+  check(await pdf.count() === 1, 'Project ' + project + ' offers its preprint PDF');
+  const response = await page.request.get(origin + '/' + base + '.pdf');
+  check(response.ok() && (await response.body()).equals(await fsp.readFile(path.join(ROOT, base + '.pdf'))),
+    'Project ' + project + ' serves the exact preprint PDF');
+  const filename = name + '.tex';
+  const link = page.locator('.hero a[download][href="preprint/' + filename + '"]');
+  if (!check(await link.count() === 1, 'Project ' + project + ' offers one preprint source download')) return;
+  expectedDownloadURLs.add(origin + '/' + base + '.tex');
   const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
-  check(download.suggestedFilename() === 'convex-ula.tex', 'Preprint source has the correct filename');
-  const destination = path.join(outputDir, 'downloads', viewport.label + '-convex-ula.tex');
+  check(download.suggestedFilename() === filename, 'Preprint source has the correct filename');
+  const destination = path.join(outputDir, 'downloads', viewport.label + '-' + filename);
   await download.saveAs(destination);
   check(await download.failure() === null, 'Preprint source download succeeds');
   const source = await fsp.readFile(destination);
-  check(source.equals(await fsp.readFile(path.join(ROOT, PREPRINT_TEX))),
+  check(source.equals(await fsp.readFile(path.join(ROOT, base + '.tex'))),
     'Downloaded preprint source matches the repository bytes exactly');
   downloads.push(destination);
 }
@@ -497,9 +508,10 @@ async function projectLinks(page, viewport) {
   const strictPage = 'UnadjustedLangevin/exposition/strict-convex.html';
   const strictCard = page.locator('#strict-convex-ula');
   check((await strictCard.locator('.entry-index').textContent()).trim() === '12' &&
+    await strictCard.locator('a[href="' + PREPRINTS[12] + '.pdf"]').count() === 1 &&
     await strictCard.locator('a[href="' + strictPage + '#matching"]').count() === 1 &&
     await strictCard.locator('a[href="' + strictPage + '#obstruction"]').count() === 1,
-    'Strictly convex ULA is contribution 12 and links to the matching bounds and counterexample');
+    'Strictly convex ULA is contribution 12 and links to its preprint, matching bounds and counterexample');
   await strictCard.locator('h2 a').click();
   await page.waitForURL(url => url.pathname === '/' + strictPage);
   check(await page.locator('#matching pre[data-declaration="matching"]').count() === 1 &&
@@ -507,13 +519,16 @@ async function projectLinks(page, viewport) {
     await page.locator('#mathematical-proof .katex-display').count() > 0,
     'Project 12 pairs both results with their exact Lean statements and renders offline formulas');
   await checkProofLinks(page);
+  await verifyPreprint(page, viewport, 12);
+  check(await page.locator('.hero a[href="preprint/strict-convex-ula.pdf#nameddest=theorem.1"]').count() === 1,
+    'Project 12 links directly to Theorem 1 in the PDF');
   await noPageOverflow(page);
   await page.locator('.breadcrumb a').first().click();
   await page.waitForURL(url => url.pathname === '/index.html');
   const convexPage = 'UnadjustedLangevin/exposition/convex.html';
   const convexCard = page.locator('#convex-ula');
   check((await convexCard.locator('.entry-index').textContent()).trim() === '11' &&
-    await convexCard.locator('a[href="UnadjustedLangevin/exposition/preprint/convex-ula.pdf"]').count() === 1 &&
+    await convexCard.locator('a[href="' + PREPRINTS[11] + '.pdf"]').count() === 1 &&
     await convexCard.locator('a[href="' + convexPage + '#mathematical-proof"]').count() === 1,
     'Convex ULA is contribution 11 and links directly to its proof and preprint');
   await convexCard.locator('h2 a').click();
@@ -523,10 +538,8 @@ async function projectLinks(page, viewport) {
     await page.locator('.katex-display').count() > 0,
     'Convex ULA opens the theorem and the mathematical proof with offline formulas');
   await checkProofLinks(page);
-  await preprintSource(page, viewport);
+  await verifyPreprint(page, viewport, 11);
   const convexTheorem = page.locator('#lean-first-order');
-  check(await page.locator('a[href="preprint/convex-ula.pdf"]').count() === 1,
-    'Project 11 retains its preprint PDF');
   check(await convexTheorem.locator('.math-pane').count() === 1 &&
     await convexTheorem.locator('pre[data-declaration="A1.ula_bounds"]').count() === 1,
     'Convex ULA places the exact Lean theorem next to its mathematical statement');
@@ -593,7 +606,8 @@ async function projectLinks(page, viewport) {
 }
 
 async function main() {
-  const required = [PREPRINT_TEX, 'index.html', 'docs/assets/site.css', 'docs/assets/site.js', 'docs/full_proofs.json',
+  const required = [...Object.values(PREPRINTS).flatMap(base => [base + '.tex', base + '.pdf']),
+    'index.html', 'docs/assets/site.css', 'docs/assets/site.js', 'docs/full_proofs.json',
     'docs/bib/project.bib', ...LIBRARIES.map(library => 'docs/bib/' + library.key + '.bib'),
     ...CASES.map(item => item.file), ...LIBRARIES.map(library => library.legacy).filter(Boolean)];
   for (const file of required) {

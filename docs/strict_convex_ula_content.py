@@ -20,6 +20,9 @@ INTRO = r"""
   \[\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right).\]
   <p>The lower example has zero curvature in one direction at its minimum.
   In each dimension \(d\ge2\), the same example works for every tolerance up to \(\sqrt d/32\).</p>
+  <p class="small">Preprint by Omer Deniz Akyildiz · <a href="preprint/strict-convex-ula.pdf">PDF</a>
+  · <a href="preprint/strict-convex-ula.tex" download>LaTeX source</a>
+  · <a href="preprint/strict-convex-ula.pdf#nameddest=theorem.1">Main result (Theorem 1)</a></p>
 </header>
 <nav class="jump-nav" aria-label="On this page">
   <a href="#main-results">Assumptions and results</a>
