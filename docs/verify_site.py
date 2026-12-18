@@ -193,13 +193,13 @@ def verify():
         elif path == CONVEX_ULA_PAGE:
             verify_convex_ula_page(doc)
         elif path == STRICT_ULA_PAGE:
-            verify_preprint_links(doc, 12, {'theorem.1'})
+            verify_preprint_links(doc, 12, {'theorem.1', 'subsection.6.3'})
             assert {'main-results', 'lean-statements', 'mathematical-proof', 'proof-map',
                     'constants', 'verification'} <= set(doc.ids), 'Missing strict convexity section'
-            verify_proof_panels(doc, {'one-scale', 'matching', 'bias', 'necessary', 'obstruction'}, path)
+            verify_proof_panels(doc, {'one-scale', 'matching', 'flat-mode', 'bias', 'necessary', 'obstruction'}, path)
             statements = [block['data-declaration'] for block in doc.blocks if block['data-role'] == 'statement']
-            assert statements == ['one_scale', 'matching', 'Regular.bounds', 'Regular.count_lower',
-                                  'flatAxis_matching'], f'Unexpected Project 12 statements: {statements}'
+            assert statements == ['one_scale_from_point', 'matching_from_point', 'data',
+                                  'Regular.point_bounds', 'Regular.count_lower', 'flatAxis_matching'], f'Unexpected Project 12 statements: {statements}'
         elif overview:
             assert relative(overview, path) in doc.links, f'Missing independent proof overview: {path}'
             assert not doc.references, f'Unexpected inherited reference notice: {path}'
