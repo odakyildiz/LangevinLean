@@ -48,19 +48,23 @@ INTRO = r"""
   <p>The tolerance is absolute Euclidean distance. A single early crossing does
   not suffice. For a <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#step-1">fixed target and point</a>,
   the count is \(\Theta_{d,U,x}(\varepsilon^{-1}\log(1/\varepsilon))\) as
-  \(\varepsilon\downarrow0\). To compare dimensions, put \(t=\sqrt d/\varepsilon\)
-  and hold the indicated constants fixed.</p>
+  \(\varepsilon\downarrow0\). To compare dimensions, hold the indicated constants fixed.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Class</th><th>Start</th><th>Dependence on dimension and error</th></tr></thead>
     <tbody>
       <tr><td><a href="../../WassersteinMixing/exposition/index.html#main-results">Project 10</a> · \(C^2\) with \(\alpha I\preceq\nabla^2 U\preceq\beta I\) for fixed \(0\lt\alpha\le\beta\)</td>
-        <td>\(W_2(\delta_x,\pi)=O(\sqrt d)\)</td><td>\(O(t\log t)\) for \(t\ge32\)</td></tr>
+        <td>\(W_2(\delta_x,\pi)=O(\sqrt d)\)</td>
+        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)\)
+        for \(0\lt\varepsilon\le\sqrt d/32\)</td></tr>
       <tr><td>Strict convexity alone, \(L\le1\)</td><td>\(x=c\)</td>
         <td><a href="#obstruction">Unbounded</a> even at fixed \(d,\varepsilon\)</td></tr>
       <tr><td>Strict convexity with a uniform midpoint gap at one distance</td>
-        <td>\(\|x-c\|\le K\sqrt d\)</td><td>\(O(t(1+\log t))\) for \(t\ge1\)</td></tr>
+        <td>\(\|x-c\|\le K\sqrt d\)</td>
+        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\left(1+\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)\right)\)
+        for \(0\lt\varepsilon\le\sqrt d\)</td></tr>
       <tr><td>One flat direction and \(d-1\) Gaussian coordinates</td><td>\(x=c=0\)</td>
-        <td>\(\Theta(t\log t)\) for \(d\ge2,\ t\ge32\)</td></tr>
+        <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)\)
+        for \(d\ge2,\ 0\lt\varepsilon\le\sqrt d/32\)</td></tr>
     </tbody>
   </table></div>
   <p class="small">The comparison concerns powers and logarithms of dimension and accuracy.
@@ -80,7 +84,8 @@ at all locations and in all directions at distance \(R\).</p>
 \[\|x-y\|=R\quad\Longrightarrow\quad
 \frac{U(x)+U(y)}2-U\!\left(\frac{x+y}2\right)\ge\frac{\mu R^2}{4}.\]
 <p>For \(\|x-c\|\le K\sqrt d\) and \(0\lt\varepsilon\le\sqrt d\),</p>
-\[N_{U,x}(\varepsilon)\le C(L,\mu/2,R,K)\,t(1+\log t).\]
+\[N_{U,x}(\varepsilon)\le C(L,\mu/2,R,K)\frac{\sqrt d}{\varepsilon}
+\left(1+\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right).\]
 <p>The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Gap.html">gap implies a gradient bound</a>
 with \(m=\mu/2\). For every \(\|u-v\|\ge R\),</p>
 \[\langle\nabla U(u)-\nabla U(v),u-v\rangle\ge m\|u-v\|^2.\]
@@ -90,10 +95,14 @@ satisfy the initial assumptions and this condition with \(m\gt0,\ R\ge0\).
 Conversely, it gives midpoint parameter \(m/4\) at distance \(2R\) when \(R\gt0\).</p>
 """),
     ('matching', 'Matching worst-case counts', 'Theorem', 'matching', r"""
-<p>Take \(d\ge2\), \(L=1,\ m=1/2,\ R=4,\ K=1\). For \(t\ge32\), the supremum over
-regular targets and starts within \(\sqrt d\) of their modes satisfies</p>
-\[\frac{t\log t}{128}\le\sup_{U,x} N_{U,x}(\varepsilon)
-\le 2C(1,1/2,4,1)\,t\log t.\]
+<p>Take \(d\ge2\), \(L=1,\ m=1/2,\ R=4,\ K=1\). For \(0\lt\varepsilon\le\sqrt d/32\),
+the supremum over regular targets and starts within \(\sqrt d\) of their modes satisfies</p>
+\[\begin{aligned}
+\sup_{U,x} N_{U,x}(\varepsilon)&\ge\frac{\sqrt d}{128\varepsilon}
+\log\!\left(\frac{\sqrt d}{\varepsilon}\right),\\
+\sup_{U,x} N_{U,x}(\varepsilon)&\le 2C(1,1/2,4,1)\frac{\sqrt d}{\varepsilon}
+\log\!\left(\frac{\sqrt d}{\varepsilon}\right).
+\end{aligned}\]
 <p>One <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Witness.html">lower example</a>
 works for every such tolerance. With coordinates indexed from zero it is</p>
 \[V(z)=\tfrac12\|z\|^2-\sqrt{1+z_0^2}+1,\qquad x=0.\]
@@ -127,7 +136,7 @@ accuracy must satisfy \(h\le D\varepsilon/\sqrt d\).</p>
 <p>For any deterministic starting point, if</p>
 \[\frac{\varepsilon}{\sqrt d}\le
  \min\!\left(1,\frac{1}{LD},\frac{1}{2\sqrt L}\right),\]
-<p>then \(N_{U,x}(\varepsilon)\ge t/(8LD)\).
+<p>then \(N_{U,x}(\varepsilon)\ge\frac{\sqrt d}{8LD\varepsilon}\).
 This lower bound is uniform over the class. The extra logarithm in the
 <a href="#matching">sharp worst-case bound</a> comes from an explicit example.</p>
 """),
@@ -151,10 +160,10 @@ even from the minimizer under a unit smoothness ceiling.</p>
 CONSTANTS = r"""
 <section class="section" id="constants">
 <h2>Choosing a step and a count</h2>
-<p>Set \(u=\varepsilon/\sqrt d\in(0,1]\). Reserve at most half the tolerance for
+<p>For \(0\lt\varepsilon\le\sqrt d\), reserve at most half the tolerance for
 bias. With the following fixed step, every iterate from \(N\) onward meets the tolerance.</p>
-\[h=\min\!\left(H,\frac{u}{2B}\right),\qquad
-N=\left\lceil\frac{\log(A/(u-Bh))}{rh}\right\rceil_+.\]
+\[h=\min\!\left(H,\frac{\varepsilon}{2B\sqrt d}\right),\qquad
+N=\left\lceil\frac{1}{rh}\log\!\left(\frac{A\sqrt d}{\varepsilon-Bh\sqrt d}\right)\right\rceil_+.\]
 <p>Here \(\lceil z\rceil_+=\max(0,\lceil z\rceil)\).
 The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Count.html#decl-Regular.sufficient">integer certificate</a>
 is sufficient. The optimal count can be smaller.</p>
@@ -226,7 +235,9 @@ requires \((1-h)^{2N}\le4\varepsilon/a\). These conditions give the
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/WitnessBlock.html">Gaussian block lower bound</a>.
 Since \(a\ge\sqrt d/2\), it gives the stated constant \(1/128\) in full dimension.</p>
 <p>For comparison, the <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Lower.html">unit Gaussian</a>
-at unit starting displacement gives \(t\log(t)/32\) for \(t\ge16\) in every positive dimension.
+at unit starting displacement gives a lower bound of
+\(\frac{\sqrt d}{32\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\)
+for \(0\lt\varepsilon\le\sqrt d/16\) in every positive dimension.
 In the <a href="#obstruction">anisotropic counterexample</a> the same stiff coordinates
 limit the step, while the first coordinate needs elapsed time of order
 \(v\log(\sqrt v/\varepsilon)\).</p>

@@ -53,7 +53,8 @@ A uniform positive midpoint gap at one fixed distance suffices to recover
 the strongly convex dimension dependence. For fixed smoothness and gap parameters
 and starts within $K\sqrt d$ of the mode, the stationary bias is of order
 $h\sqrt d$ for small steps. The [matching bounds](UnadjustedLangevin/exposition/strict-convex.html#matching)
-give worst-case cost $\Theta(t\log t)$ for $t=\sqrt d/\varepsilon\ge32$ and $d\ge2$
+give worst-case cost $\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)$
+for $0<\varepsilon\le\sqrt d/32$ and $d\ge2$
 in an explicit normalized class. The lower example starts at its minimum and
 has no positive strong convexity modulus.
 
