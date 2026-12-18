@@ -457,7 +457,7 @@ async function projectLinks(page, viewport) {
   const destination = path.join(outputDir, 'project-home-' + page.viewportSize().width + '.png');
   await page.screenshot({ path: destination, fullPage: true, animations: 'disabled' });
   screenshots.push(destination);
-  check(await page.locator('.landing-card').count() === 11, 'Project home has eleven contribution cards');
+  check(await page.locator('.landing-card').count() === 12, 'Project home has twelve contribution cards');
   check(await page.locator('nav.top-nav, .site-nav, .global-nav').count() === 0, 'Project home has no global top menu');
   const coreFields = await page.locator('.landing-card:not(#convex-ula)').evaluateAll(cards => cards.map(card => [
     ':scope > .entry-index', ':scope > .entry-main', ':scope > .entry-main > .eyebrow',
@@ -494,6 +494,22 @@ async function projectLinks(page, viewport) {
     await mixingCard.locator('.card-extra-assumptions').count() === 0,
     'Wasserstein mixing is contribution 10 with proved original-Hessian scope and no extra assumptions',
     { scope: mixingScope });
+  const strictPage = 'UnadjustedLangevin/exposition/strict-convex.html';
+  const strictCard = page.locator('#strict-convex-ula');
+  check((await strictCard.locator('.entry-index').textContent()).trim() === '12' &&
+    await strictCard.locator('a[href="' + strictPage + '#matching"]').count() === 1 &&
+    await strictCard.locator('a[href="' + strictPage + '#obstruction"]').count() === 1,
+    'Strictly convex ULA is contribution 12 and links to the matching bounds and counterexample');
+  await strictCard.locator('h2 a').click();
+  await page.waitForURL(url => url.pathname === '/' + strictPage);
+  check(await page.locator('#matching pre[data-declaration="matching"]').count() === 1 &&
+    await page.locator('#obstruction pre[data-declaration="flatAxis_matching"]').count() === 1 &&
+    await page.locator('#mathematical-proof .katex-display').count() > 0,
+    'Project 12 pairs both results with their exact Lean statements and renders offline formulas');
+  await checkProofLinks(page);
+  await noPageOverflow(page);
+  await page.locator('.breadcrumb a').first().click();
+  await page.waitForURL(url => url.pathname === '/index.html');
   const convexPage = 'UnadjustedLangevin/exposition/convex.html';
   const convexCard = page.locator('#convex-ula');
   check((await convexCard.locator('.entry-index').textContent()).trim() === '11' &&

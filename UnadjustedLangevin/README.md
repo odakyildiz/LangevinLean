@@ -6,6 +6,19 @@ process, proves that its distribution is the normalized Gibbs measure at every
 time, and bounds its gradient second moment. These properties follow from the
 stated assumptions on the potential.
 
+## Strict convexity and dimension
+
+[Project 12](exposition/strict-convex.html) uses the persistent absolute Wasserstein
+error criterion from [Project 11](exposition/convex.html). In the namespace
+`ULA.StrictConvex`, [the main theorems](StrictConvex/Theorem.lean) show
+that a uniform positive midpoint gap at a single fixed distance suffices for
+the strongly convex dimension dependence. The sharp worst-case count is
+$\Theta(t\log t)$ for $t=\sqrt d/\varepsilon\ge32$ in the stated normalized
+class for $d\ge2$. A [strictly convex example](StrictConvex/Witness.lean)
+attains the lower bound from its mode with zero curvature along one axis there.
+Without a quantitative assumption, [Gaussian examples](StrictConvex/Obstruction.lean)
+give unbounded costs even in fixed dimension.
+
 ## Build and inspect
 
 Run from the repository root:

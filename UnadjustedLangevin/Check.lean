@@ -547,3 +547,28 @@ standard logical axioms, never on `sorryAx` or an added mathematical axiom. -/
 
 /- Finite bounds for the actual kernel and comparison along its orbit -/
 #print axioms ULA.Convex.A1.ula_budget_limit
+
+-- Project 12. Qualitative strict convexity and one quantitative spatial scale.
+#print axioms ULA.StrictConvex.fixed_target
+#print axioms ULA.StrictConvex.unbounded_at_mode
+#print axioms ULA.StrictConvex.unbounded_unit_smoothness
+#print axioms ULA.StrictConvex.flatAxis_data
+#print axioms ULA.StrictConvex.flatAxis_matching
+#print axioms ULA.StrictConvex.flatAxis_secants
+#print axioms ULA.StrictConvex.MidpointGap.longSecants
+#print axioms ULA.StrictConvex.LongSecants.midpointGap
+#print axioms ULA.StrictConvex.LongSecants.projection
+#print axioms ULA.StrictConvex.LongSecants.block
+#print axioms ULA.StrictConvex.LongSecants.iterate
+#print axioms ULA.StrictConvex.Regular.constants
+#print axioms ULA.StrictConvex.Regular.bounds
+#print axioms ULA.StrictConvex.Regular.control
+#print axioms ULA.StrictConvex.Regular.sufficient
+#print axioms ULA.StrictConvex.Regular.count_upper
+#print axioms ULA.StrictConvex.Regular.step_cap
+#print axioms ULA.StrictConvex.Regular.count_lower
+#print axioms ULA.StrictConvex.one_scale
+#print axioms ULA.StrictConvex.flatCore_data
+#print axioms ULA.StrictConvex.gaussian_lower
+#print axioms ULA.StrictConvex.Witness.data
+#print axioms ULA.StrictConvex.matching

@@ -1,6 +1,6 @@
 # Parallel proof documentation
 
-The [homepage](../index.html) links to eleven projects. Each proof page pairs
+The [homepage](../index.html) links to twelve projects. Each proof page pairs
 the mathematical argument with the Lean declarations that establish it.
 
 - [ULA under Strong Convexity](../UnadjustedLangevin/exposition/index.html)
@@ -14,6 +14,7 @@ the mathematical argument with the Lean declarations that establish it.
 - [Langevin Monte Carlo with average smoothness](../AverageLMC/exposition/index.html)
 - [Wasserstein mixing under the original Hessian assumptions](../WassersteinMixing/exposition/index.html)
 - [ULA under Convexity](../UnadjustedLangevin/exposition/convex.html)
+- [ULA under Strict Convexity](../UnadjustedLangevin/exposition/strict-convex.html)
 
 Wasserstein mixing is contribution 10. Theorem 1 and Corollary 1.1 are proved
 from the paper's original $C^2$ Hessian bounds. The actual stationary diffusion,

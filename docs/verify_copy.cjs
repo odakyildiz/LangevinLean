@@ -22,7 +22,8 @@ let modernBlockCount = 0;
 function checkModernCoverage() {
   const pages = ['index.html', 'UnadjustedLangevin/exposition/index.html',
     'UnadjustedLangevin/LSI/exposition/index.html', 'IPLA/exposition/index.html',
-    'UnadjustedLangevin/exposition/convex.html', 'ProximalLangevin/exposition/index.html',
+    'UnadjustedLangevin/exposition/convex.html', 'UnadjustedLangevin/exposition/strict-convex.html',
+    'ProximalLangevin/exposition/index.html',
     'KineticLangevin/exposition/index.html', 'KIPLMC/exposition/index.html',
     'PBGSO/exposition/index.html', 'PBGSO/exposition/technical.html'];
   function visit(directory) {
