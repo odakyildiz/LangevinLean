@@ -13,7 +13,7 @@ The shared theory is organized for reuse by further methods.
 Open the [documentation homepage](index.html), then choose strongly convex ULA,
 ULA under LSI, strongly convex IPLA, proximal algorithms, kinetic Langevin,
 KIPLMC, PBGSO, latent diffusion, average-smoothness LMC, Wasserstein mixing,
-or convex ULA. The contribution overviews pair mathematical results with Lean,
+convex ULA, or strictly convex ULA. The contribution overviews pair mathematical results with Lean,
 verification commands, and proof diagrams linking to detailed HTML proof pages.
 Cross-project citations open the relevant proof step with its mathematics and
 Lean code side by side. The proofs are published as HTML. Project 11 also provides
@@ -39,6 +39,18 @@ evaluations as $\varepsilon\downarrow0$ to reach and maintain absolute Euclidean
 $W_2$ error at most $\varepsilon$. The
 [Gaussian examples](UnadjustedLangevin/exposition/convex.html#gaussian)
 show why the constants depend on the target.
+
+[Project 12](UnadjustedLangevin/exposition/strict-convex.html) asks which constants
+can be held fixed as dimension grows. Even for a gradient with Lipschitz constant
+at most one, [strict convexity alone](UnadjustedLangevin/exposition/strict-convex.html#obstruction)
+permits arbitrarily large counts in fixed dimension from the mode.
+A uniform positive midpoint gap at one fixed distance suffices to recover
+the strongly convex dimension dependence. For fixed smoothness and gap parameters
+and starts within $K\sqrt d$ of the mode, the stationary bias is of order
+$h\sqrt d$ for small steps. The [matching bounds](UnadjustedLangevin/exposition/strict-convex.html#matching)
+give worst-case cost $\Theta(t\log t)$ for $t=\sqrt d/\varepsilon\ge32$ and $d\ge2$
+in an explicit normalized class. The lower example starts at its minimum and
+has no positive strong convexity modulus.
 
 ## Clone and compile
 
@@ -105,6 +117,9 @@ HTML includes the offline fonts, formula rendering, and source viewers.
   [exact Lean statements and assumptions](UnadjustedLangevin/exposition/convex.html#lean-statements),
   [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf),
   and [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex).
+- **ULA under Strict Convexity** · [results and proof](UnadjustedLangevin/exposition/strict-convex.html),
+  [step and count](UnadjustedLangevin/exposition/strict-convex.html#constants),
+  and [Lean theorems](UnadjustedLangevin/StrictConvex/Theorem.lean).
 - **ULA under LSI:** [detailed mathematical argument, Lean scope, and proof diagram](UnadjustedLangevin/LSI/exposition/index.html),
   with a [source-by-source archive](UnadjustedLangevin/LSI/exposition/proof.html).
 - **IPLA under Strong Convexity:** [theorem, workflow, and proof diagram](IPLA/exposition/index.html),

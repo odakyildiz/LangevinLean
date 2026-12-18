@@ -117,3 +117,4 @@ import UnadjustedLangevin.LSI.InterpolationDensity
 import UnadjustedLangevin.LSI.InteriorEntropy
 import UnadjustedLangevin.LSI.GradientMoment
 import UnadjustedLangevin.LSI.UnconditionalTheorem
+import UnadjustedLangevin.StrictConvex.Theorem

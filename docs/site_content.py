@@ -281,6 +281,7 @@ def verification_section(lib, page, extra='', note=''):
 
 def project_document(notes, catalog=None):
     from convex_ula_content import CONVEX_ULA_PAGE
+    from strict_convex_ula_content import STRICT_ULA_PAGE
 
     page='index.html'
     body=('<header class="hero project-hero">'
@@ -358,6 +359,14 @@ def project_document(notes, catalog=None):
            '<p class="card-scope">The theorem assumes convexity, a Lipschitz gradient, and a normalizable Gibbs target.</p>'
            f'<p><a href="{CONVEX_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
            f'<a href="{CONVEX_ULA_PAGE}#lean-first-order">Exact Lean statement</a></p></div></article>'
+           f'<article class="landing-card" id="strict-convex-ula"><span class="entry-index" aria-hidden="true">{len(cards) + 2:02}</span>'
+           '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
+           f'<h2><a href="{STRICT_ULA_PAGE}">Unadjusted Langevin under Strict Convexity</a></h2>'
+           '<p>A uniform midpoint gap at one distance gives matching worst-case counts, even for targets with zero curvature at the mode.</p></div>'
+           f'<div class="entry-meta"><p class="entry-source"><a href="{STRICT_ULA_PAGE}#matching">Matching bounds</a></p>'
+           '<p class="card-scope">Strict convexity alone allows arbitrarily slow convergence even in fixed dimension.</p>'
+           f'<p><a href="{STRICT_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
+           f'<a href="{STRICT_ULA_PAGE}#obstruction">Counterexample</a></p></div></article>'
            '</section><section class="section reading-guide" aria-label="Reading and verification">'
            '<div class="reading-note"><h2>Read the proofs</h2><p>Open a project title for the assumptions and theorem statements, or choose “Read the proof” to go straight to the mathematical argument. Follow the links in each step to see the supporting mathematics alongside the Lean code.</p></div>'
            '<div class="verification-summary"><h2>Verify locally</h2><p>After installation and cloning:</p>')

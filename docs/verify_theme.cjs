@@ -21,6 +21,7 @@ const ARCHIVES = ['UnadjustedLangevin/exposition/dist/index.html', 'IPLA/exposit
   'ProximalLangevin/exposition/proof.html'];
 const MODULES = ['UnadjustedLangevin/CanonicalULA', 'IPLA/StrongLogConcavity',
   'UnadjustedLangevin/LSI/UnconditionalTheorem', 'UnadjustedLangevin/Convex/ColdTheorem',
+  'UnadjustedLangevin/StrictConvex/Theorem',
   'ProximalLangevin/SplittingEndpoint', 'KineticLangevin/PotentialContraction',
   'KIPLMC/Exponential'].map(name => 'docs/modules/' + name + '.html');
 const THEME = '[data-theme-control]';

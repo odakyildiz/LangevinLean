@@ -141,6 +141,7 @@ def verify():
     sources,parsed,notes=load()
     from site_content import CONFIG
     from convex_ula_content import CONVEX_ULA_PAGE
+    from strict_convex_ula_content import STRICT_ULA_PAGE
     from average_content import AVERAGE_PAGES
     from ipla_application_content import IPLA_APPLICATION_PAGES
     supplement_pages = {**AVERAGE_PAGES, **IPLA_APPLICATION_PAGES}
@@ -162,7 +163,7 @@ def verify():
         if path not in cache:
             doc=Page();doc.feed(path.read_text());cache[path]=doc
         return cache[path]
-    outputs=[module_page(p) for p in sources]+[l+'/exposition/index.html' for l in CONFIG]+['index.html', CONVEX_ULA_PAGE]+list(supplement_pages)
+    outputs=[module_page(p) for p in sources]+[l+'/exposition/index.html' for l in CONFIG]+['index.html', CONVEX_ULA_PAGE, STRICT_ULA_PAGE]+list(supplement_pages)
     links=blocks=0
     for path in outputs:
         target=ROOT/path
@@ -177,12 +178,19 @@ def verify():
                        if path.startswith('docs/modules/') else None)
         overview = notes[source_path].get('overview') if source_path else None
         if path == 'index.html':
-            projects = {overview_page(lib) for lib in ALL_REPORTS} | {CONVEX_ULA_PAGE}
+            projects = {overview_page(lib) for lib in ALL_REPORTS} | {CONVEX_ULA_PAGE, STRICT_ULA_PAGE}
             proofs = {p + '#mathematical-proof' for p in projects}
             assert proofs <= set(doc.links), f'Missing homepage proof links: {proofs - set(doc.links)}'
             assert PREPRINT in doc.links, 'Missing Project 11 preprint on homepage'
         elif path == CONVEX_ULA_PAGE:
             verify_convex_ula_page(doc)
+        elif path == STRICT_ULA_PAGE:
+            assert {'main-results', 'lean-statements', 'mathematical-proof', 'proof-map',
+                    'constants', 'verification'} <= set(doc.ids), 'Missing strict convexity section'
+            verify_proof_panels(doc, {'one-scale', 'matching', 'bias', 'necessary', 'obstruction'}, path)
+            statements = [block['data-declaration'] for block in doc.blocks if block['data-role'] == 'statement']
+            assert statements == ['one_scale', 'matching', 'Regular.bounds', 'Regular.count_lower',
+                                  'flatAxis_matching'], f'Unexpected Project 12 statements: {statements}'
         elif overview:
             assert relative(overview, path) in doc.links, f'Missing independent proof overview: {path}'
             assert not doc.references, f'Unexpected inherited reference notice: {path}'
