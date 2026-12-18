@@ -27,6 +27,7 @@ INTRO = r"""
 </header>
 <nav class="jump-nav" aria-label="On this page">
   <a href="#main-results">Assumptions and results</a>
+  <a href="#why-weaker">Why A2 is weaker</a>
   <a href="#matching">Matching bounds</a>
   <a href="#obstruction">Counterexample</a>
   <a href="#constants">Step and constants</a>
@@ -48,9 +49,36 @@ INTRO = r"""
     \[\frac{U(y)+U(z)}2-U\!\left(\frac{y+z}2\right)\ge\frac{\mu R^2}{4}.\]
     </div>
   </div>
-  <p>For uniform bounds we hold \(L,\mu,R\) fixed across targets and dimensions.
-  Strict convexity in A1 gives a positive gap for each chord. A2 gives the same
-  positive lower bound at every location and in every direction at one fixed distance.</p>
+  <div id="why-weaker">
+    <h3>Why A2 is weaker than strong convexity</h3>
+    <p>Strict convexity gives a positive gap for each chord. A2 picks <strong>one length</strong>
+    \(R\) and requires the same positive lower bound for every chord of that length,
+    wherever it lies and in every direction. For uniform bounds we fix \(L,\mu,R\)
+    across targets and dimensions.</p>
+    <p><a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Gap.html#decl-strongConvex_iff_all_midpointGaps">Strong convexity</a>
+    requires a single \(m\gt0\) giving a midpoint gap of at least
+    \(mR^2/8\) at <strong>every length</strong> \(R\gt0\), including arbitrarily small lengths.
+    With \(m=2\mu\) the two numerical bounds agree. The difference is which lengths
+    must satisfy the inequality.</p>
+    <p>In one dimension, consider</p>
+    \[U(x)=\tfrac12 x^2-\sqrt{1+x^2}+1.\]
+    <p>Its second derivative \(U''(x)=1-(1+x^2)^{-3/2}\) is positive except at zero.
+    Thus \(U'\) increases strictly on every interval and \(U\) is strictly convex.
+    Since \(U''(0)=0\), no positive strong convexity modulus works.
+    Also \(U''\le1\) and \(U(x)\ge x^2/2-|x|\), so A1 holds with \(L=1\).</p>
+    <p>Now take any \(x,y\) with \(|x-y|=8\). The quadratic contributes
+    \(8^2/8=8\) to the gap. The function \(f(x)=\sqrt{1+x^2}\) satisfies
+    \(|f'(x)|=|x|/\sqrt{1+x^2}\le1\). Each endpoint lies four units from the
+    midpoint, so the average of the two endpoint values of \(f\) exceeds its
+    midpoint value by at most \(4\). Subtracting \(f\) leaves a
+    <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_midpoint">midpoint gap</a>
+    of at least \(8-4=4\ge2\). Thus
+    <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_separates">A2 holds without strong convexity</a>
+    for \(\mu=1/8,\ R=8\).</p>
+    <p>On a shorter interval \([-a,a]\), divide the midpoint gap by the squared distance \(4a^2\).
+    The ratio is \(a^2/(8(\sqrt{1+a^2}+1)^2)\), which tends to zero as \(a\) tends to zero.
+    A single positive lower bound on this ratio therefore cannot hold at all distances.</p>
+  </div>
   <p id="gap-class">For the <a href="#matching">main comparison</a>, \(\mathcal G_d(c)\)
   consists of the potentials satisfying A1 and A2 with mode \(c\) and
   \(L=1,\ \mu=1/8,\ R=8\). The required gap is then at least \(2\).</p>
@@ -148,9 +176,9 @@ even with these fixed smoothness and gap parameters.</p>
 <p>For every \(0\lt\varepsilon\le\sqrt d/32\),</p>
 \[N_{V,0}(\varepsilon)\ge\frac{\sqrt d}{128\varepsilon}
 \log\!\left(\frac{\sqrt d}{\varepsilon}\right).\]
-<p>Along the first axis its derivative is \(s-s/\sqrt{1+s^2}\), whose ratio to \(s\)
-tends to zero. Thus no positive strong convexity modulus works. Nevertheless the
-long-secant condition holds with \(m=1/2,\ R=4\), so the midpoint gap at distance
+<p>On the first axis this is the <a href="#why-weaker">one-dimensional example</a>
+above, so no positive strong convexity modulus works. The long-secant condition
+holds with \(m=1/2,\ R=4\), so the midpoint gap at distance
 \(8\) is at least \(2\). Thus \(V\) satisfies A1 and A2 with the parameters of
 \(\mathcal G_d(0)\), and the <a href="#matching">upper bound</a> applies.
 At the mode the worst-case order therefore remains sharp even when we exclude
@@ -348,16 +376,16 @@ limit the step, while the first coordinate needs elapsed time of order
 NODES = [
     ('Smoothing', 'Gaussian smoothing', 'Control the mean projection', []),
     ('Moment', 'Two radial identities', 'Bound both second moments', []),
-    ('Example', 'A flat minimum', 'Check the radial potential', []),
+    ('WitnessBlock', 'Projected radius', 'Necessary time and step', []),
     ('Contraction', 'Synchronous contraction', 'Uniform loss over a block', ['Smoothing']),
     ('Mixing', 'Convergence from a point', 'Use a constant coupling weight', []),
-    ('WitnessTarget', 'One flat coordinate', 'Verify the lower example', ['Example']),
-    ('Bounds', 'Stationary and transient errors', 'Extract the dimension factor', ['Contraction', 'Mixing', 'Moment']),
     ('Gap', 'Strictness at one distance', 'From midpoint gaps to long secants', ['Smoothing']),
-    ('WitnessBlock', 'Projected radius', 'Necessary time and step', []),
-    ('Count', 'Necessary step and count', 'Use the second moment bound', ['Bounds']),
+    ('Bounds', 'Stationary and transient errors', 'Extract the dimension factor', ['Contraction', 'Mixing', 'Moment']),
     ('Lower', 'The isotropic Gaussian', 'Compare with a unit displacement', []),
+    ('Example', 'A flat minimum', 'Verify A2 without strong convexity', ['Gap']),
+    ('Count', 'Necessary step and count', 'Use the second moment bound', ['Bounds']),
     ('Rounding', 'Integer count', 'Keep the distance in the logarithm', []),
+    ('WitnessTarget', 'One flat coordinate', 'Verify the lower example', ['Example']),
     ('Point', 'Any starting point', 'Separate bias and initial distance', ['Count', 'Rounding']),
     ('Translation', 'Translated Gaussian', 'Track both mean and variance', ['Bounds', 'Gap', 'Lower']),
     ('Witness', 'A sharp lower bound', 'Start at a flat minimum', ['WitnessTarget', 'WitnessBlock']),

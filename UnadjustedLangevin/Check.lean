@@ -559,6 +559,8 @@ standard logical axioms, never on `sorryAx` or an added mathematical axiom. -/
 #print axioms ULA.StrictConvex.flatAxis_gap_cap
 #print axioms ULA.StrictConvex.MidpointGap.longSecants
 #print axioms ULA.StrictConvex.LongSecants.midpointGap
+#print axioms ULA.StrictConvex.strongConvex_midpointGap
+#print axioms ULA.StrictConvex.strongConvex_iff_all_midpointGaps
 #print axioms ULA.StrictConvex.LongSecants.projection
 #print axioms ULA.StrictConvex.LongSecants.block
 #print axioms ULA.StrictConvex.LongSecants.iterate
@@ -580,6 +582,8 @@ standard logical axioms, never on `sorryAx` or an added mathematical axiom. -/
 #print axioms ULA.StrictConvex.matching_from_point
 #print axioms ULA.StrictConvex.one_scale
 #print axioms ULA.StrictConvex.flatCore_data
+#print axioms ULA.StrictConvex.flatCore_midpoint
+#print axioms ULA.StrictConvex.flatCore_separates
 #print axioms ULA.StrictConvex.gaussian_lower
 #print axioms ULA.StrictConvex.Witness.data
 #print axioms ULA.StrictConvex.matching

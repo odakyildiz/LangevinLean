@@ -1,4 +1,5 @@
 import UnadjustedLangevin.Convex.InverseProblems
+import UnadjustedLangevin.StrictConvex.Gap
 
 set_option linter.style.header false
 
@@ -189,5 +190,52 @@ theorem flatCore_data [NeZero d] :
   change flatCore d 0 ≤ flatCore d x
   rw [show flatCore d 0 = 0 by simp [flatCore, harrisRadius], flatCore]
   linarith only [radius_sq x, sq_nonneg (harrisRadius x - 1)]
+
+variable {d} in
+/-- At distance eight the quadratic contributes eight to the midpoint gap.
+The regularized radius can remove at most four. -/
+theorem flatCore_midpoint (x y : E) (hxy : ‖x - y‖ = 8) :
+    4 ≤ (flatCore d x + flatCore d y) / 2 - flatCore d (midpoint ℝ x y) := by
+  let z := midpoint ℝ x y
+  have hr (u : E) (hu : dist u z = 4) : harrisRadius u ≤ harrisRadius z + 4 := by
+    have hn := dist_triangle u z 0
+    rw [hu, dist_zero_right, dist_zero_right] at hn
+    have hz := one_le_harrisRadius z
+    apply (sq_le_sq₀ (zero_le_one.trans (one_le_harrisRadius u)) (by linarith only [hz])).mp
+    linarith only [radius_sq u, radius_sq z, norm_le_harrisRadius z,
+      pow_le_pow_left₀ (norm_nonneg u) hn 2]
+  have hx := hr x (by
+    unfold z
+    rw [dist_left_midpoint, dist_eq_norm, hxy]
+    norm_num)
+  have hy := hr y (by
+    unfold z
+    rw [dist_right_midpoint, dist_eq_norm, hxy]
+    norm_num)
+  have hq : ‖z‖ ^ 2 = (‖x‖ ^ 2 + ‖y‖ ^ 2) / 2 - 16 := by
+    have hp := parallelogram_law_with_norm ℝ x y
+    rw [hxy] at hp
+    unfold z
+    rw [midpoint_eq_smul_add, norm_smul, invOf_eq_inv, norm_inv,
+      Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    linarith only [hp]
+  change 4 ≤ (flatCore d x + flatCore d y) / 2 - flatCore d z
+  unfold flatCore
+  linarith only [hx, hy, hq]
+
+/-- Strict convexity and a uniform midpoint gap at one distance hold in
+every positive dimension without any positive strong convexity modulus. -/
+theorem flatCore_separates [NeZero d] :
+    StrictConvexOn ℝ univ (flatCore d) ∧
+    Differentiable ℝ (flatCore d) ∧
+    LipschitzWith 1 (gradient (flatCore d)) ∧
+    gibbsPartition (flatCore d) ≠ ⊤ ∧
+    IsMinOn (flatCore d) univ 0 ∧
+    MidpointGap (flatCore d) (1 / 8) 8 ∧
+    ¬ ∃ m : ℝ, 0 < m ∧ StrongConvexOn univ m (flatCore d) := by
+  obtain ⟨hs, hd, hl, hz, hc, _, hn⟩ := flatCore_data d
+  refine ⟨hs, hd, hl, hz, hc, ?_, hn⟩
+  intro x y hxy
+  exact le_trans (by norm_num) (flatCore_midpoint x y hxy)
 
 end ULA.StrictConvex

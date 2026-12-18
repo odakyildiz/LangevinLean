@@ -196,7 +196,12 @@ def verify():
             verify_preprint_links(doc, 12, {'theorem.1', 'section.2', 'subsection.7.2'})
             assert [i for i in doc.ids if i.startswith('assumption-')] == [
                 'assumption-a1', 'assumption-a2'], 'Expected Project 12 assumptions A1 then A2'
-            assert {'#assumption-a1', '#assumption-a2', '#long-secants',
+            assert [i for i in doc.ids if i in {'assumption-a2', 'why-weaker', 'gap-class'}] == [
+                'assumption-a2', 'why-weaker', 'gap-class'], 'Show the flat example between A2 and the normalized class'
+            assert {'#assumption-a1', '#assumption-a2', '#why-weaker', '#long-secants',
+                    '../../docs/modules/UnadjustedLangevin/StrictConvex/Gap.html#decl-strongConvex_iff_all_midpointGaps',
+                    '../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_midpoint',
+                    '../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_separates',
                     '../../docs/modules/UnadjustedLangevin/StrictConvex/Obstruction.html#decl-flatAxis_gap_cap'
                     } <= set(doc.links), 'Missing Project 12 assumption or midpoint counterexample link'
             assert {'main-results', 'gap-class', 'long-secants', 'lean-statements', 'mathematical-proof', 'proof-map',
