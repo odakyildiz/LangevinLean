@@ -154,9 +154,12 @@ records its webpage and content revision. The individual entries and
 [combined bibliography](bib/all-reports.bib) live in `bib/`. To cite a specific
 step, copy its § permalink. The same links work offline within a checkout.
 
-The site publishes the proofs in HTML. Only Project 11 also provides a
-[preprint PDF](../UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
-and its [LaTeX source](../UnadjustedLangevin/exposition/preprint/convex-ula.tex).
+The site publishes the proofs in HTML. Two projects also provide preprints.
+
+- Project 11, convex ULA · [PDF](../UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
+  · [LaTeX source](../UnadjustedLangevin/exposition/preprint/convex-ula.tex)
+- Project 12, strictly convex ULA · [PDF](../UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf)
+  · [LaTeX source](../UnadjustedLangevin/exposition/preprint/strict-convex-ula.tex)
 
 Each Lean statement, proof excerpt, and full-module block has a **Copy Lean**
 button. It copies the displayed source as plain text, preserving indentation and
@@ -307,7 +310,7 @@ rejects unknown references and fails on malformed LaTeX formulas. KaTeX and web
 fonts are bundled so the build works offline.
 
 The site verifier checks source hashes, displayed Lean lines, paired mathematical
-and Lean proofs, links, anchors, diagrams and both Project 11 preprint files.
+and Lean proofs, links, anchors, diagrams and the PDF and LaTeX files for both preprints.
 The inventory in `full_proofs.json` records each proof's project, section,
 webpage, anchor, dependencies and content revision. `report_links.py` resolves
 cross-project citations. `verify_report_citations.py` checks each citation
