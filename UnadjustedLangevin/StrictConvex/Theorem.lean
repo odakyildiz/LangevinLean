@@ -41,8 +41,8 @@ theorem one_scale (U : E → ℝ) (hs : StrictConvexOn ℝ univ U)
     (c : E) (hc : IsMinOn U univ c) (K : ℝ) (hK : 0 ≤ K)
     (x : E) (hx : ‖x - c‖ ≤ K * Real.sqrt d)
     (ε : ℝ) (he : 0 < ε) (he' : ε ≤ Real.sqrt d) :
-    let t := Real.sqrt d / ε
-    (coldUlaOptimalCount U x ε : ℝ) ≤ countFactor L (μ / 2) R K * t * (1 + Real.log t) := by
+    (coldUlaOptimalCount U x ε : ℝ) ≤
+      countFactor L (μ / 2) R K * (Real.sqrt d / ε) * (1 + Real.log (Real.sqrt d / ε)) := by
   have p : Regular U c L (μ / 2) R := ⟨hs, hU, hl, hz, hc, hL, half_pos hμ, hR.le,
     hg.longSecants hs.convexOn hU hμ hR⟩
   exact p.count_upper hK x hx he he'
@@ -57,10 +57,9 @@ theorem matching (k : ℕ) :
     0 < C ∧ Regular V 0 1 (1 / 2) 4 ∧ MidpointGap V (1 / 8) 8 ∧
     (¬ ∃ m : ℝ, 0 < m ∧ StrongConvexOn univ m V) ∧
     ∀ ε : ℝ, 0 < ε → ε ≤ b / 32 →
-      let work := b / ε * Real.log (b / ε)
-      work / 128 ≤ (coldUlaOptimalCount V 0 ε : ℝ) ∧
+      b / ε * Real.log (b / ε) / 128 ≤ (coldUlaOptimalCount V 0 ε : ℝ) ∧
       ∀ (U : EuclideanSpace ℝ (Fin (k + 2)) → ℝ) (c x), Regular U c 1 (1 / 2) 4 →
-        ‖x - c‖ ≤ b → (coldUlaOptimalCount U x ε : ℝ) ≤ C * work := by
+        ‖x - c‖ ≤ b → (coldUlaOptimalCount U x ε : ℝ) ≤ C * (b / ε * Real.log (b / ε)) := by
   intro b C V
   obtain ⟨hs, hd, hl, hz, hc, hf, hn, hlo⟩ := Witness.data k
   have hp : Regular V 0 1 (1 / 2) 4 := ⟨hs, hd, hl, hz, hc, by norm_num, by norm_num,

@@ -13,8 +13,9 @@ error criterion from [Project 11](exposition/convex.html). In the namespace
 `ULA.StrictConvex`, [the main theorems](StrictConvex/Theorem.lean) show
 that a uniform positive midpoint gap at a single fixed distance suffices for
 the strongly convex dimension dependence. The sharp worst-case count is
-$\Theta(t\log t)$ for $t=\sqrt d/\varepsilon\ge32$ in the stated normalized
-class for $d\ge2$. A [strictly convex example](StrictConvex/Witness.lean)
+$\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)$
+for $d\ge2$ and $0<\varepsilon\le\sqrt d/32$ in the stated normalized class.
+A [strictly convex example](StrictConvex/Witness.lean)
 attains the lower bound from its mode with zero curvature along one axis there.
 Without a quantitative assumption, [Gaussian examples](StrictConvex/Obstruction.lean)
 give unbounded costs even in fixed dimension.
