@@ -1,9 +1,9 @@
 # Parallel proof documentation
 
-The [homepage](../index.html) links to twelve projects. Each proof page pairs
+The [homepage](../index.html) links to thirteen projects. Each proof page pairs
 the mathematical argument with the Lean declarations that establish it.
 
-- [ULA under Strong Convexity](../UnadjustedLangevin/exposition/index.html)
+- [Project 1 · Dalalyan’s ULA theorem under strong convexity](../UnadjustedLangevin/exposition/index.html)
 - [ULA under LSI](../UnadjustedLangevin/LSI/exposition/index.html)
 - [IPLA under Strong Convexity](../IPLA/exposition/index.html)
 - [Proximal algorithms](../ProximalLangevin/exposition/index.html)
@@ -13,8 +13,9 @@ the mathematical argument with the Lean declarations that establish it.
 - [Latent diffusion: assumptions, results and exact Lean statements](../LatentDiffusion/exposition/index.html)
 - [Langevin Monte Carlo with average smoothness](../AverageLMC/exposition/index.html)
 - [Wasserstein mixing under the original Hessian assumptions](../WassersteinMixing/exposition/index.html)
-- [ULA under Convexity](../UnadjustedLangevin/exposition/convex.html)
-- [ULA under Strict Convexity](../UnadjustedLangevin/exposition/strict-convex.html)
+- [Project 11 · Strongly convex ULA and matching bounds](../UnadjustedLangevin/exposition/strong-convex.html)
+- [Project 12 · Strictly convex ULA](../UnadjustedLangevin/exposition/strict-convex.html)
+- [Project 13 · Convex ULA](../UnadjustedLangevin/exposition/convex.html)
 
 Wasserstein mixing is contribution 10. Theorem 1 and Corollary 1.1 are proved
 from the paper's original $C^2$ Hessian bounds. The actual stationary diffusion,
@@ -154,12 +155,19 @@ records its webpage and content revision. The individual entries and
 [combined bibliography](bib/all-reports.bib) live in `bib/`. To cite a specific
 step, copy its § permalink. The same links work offline within a checkout.
 
-The site publishes the proofs in HTML. Two projects also provide preprints.
+Projects 11–13 study stationary bias and the least number of ULA steps
+needed to reach and maintain an absolute $W_2$ tolerance. Each overview links
+to the mathematical proofs, exact Lean declarations and a preprint.
 
-- Project 11, convex ULA · [PDF](../UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
-  · [LaTeX source](../UnadjustedLangevin/exposition/preprint/convex-ula.tex)
-- Project 12, strictly convex ULA · [PDF](../UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf)
+- [Project 11 · Strong convexity](../UnadjustedLangevin/exposition/strong-convex.html)
+  · [PDF](../UnadjustedLangevin/exposition/preprint/strong-convex-ula.pdf)
+  · [LaTeX source](../UnadjustedLangevin/exposition/preprint/strong-convex-ula.tex)
+- [Project 12 · Strict convexity](../UnadjustedLangevin/exposition/strict-convex.html)
+  · [PDF](../UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf)
   · [LaTeX source](../UnadjustedLangevin/exposition/preprint/strict-convex-ula.tex)
+- [Project 13 · Convexity](../UnadjustedLangevin/exposition/convex.html)
+  · [PDF](../UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
+  · [LaTeX source](../UnadjustedLangevin/exposition/preprint/convex-ula.tex)
 
 Each Lean statement, proof excerpt, and full-module block has a **Copy Lean**
 button. It copies the displayed source as plain text, preserving indentation and
@@ -310,7 +318,7 @@ rejects unknown references and fails on malformed LaTeX formulas. KaTeX and web
 fonts are bundled so the build works offline.
 
 The site verifier checks source hashes, displayed Lean lines, paired mathematical
-and Lean proofs, links, anchors, diagrams and the PDF and LaTeX files for both preprints.
+and Lean proofs, links, anchors, diagrams and the PDF and LaTeX files for all three preprints.
 The inventory in `full_proofs.json` records each proof's project, section,
 webpage, anchor, dependencies and content revision. `report_links.py` resolves
 cross-project citations. `verify_report_citations.py` checks each citation

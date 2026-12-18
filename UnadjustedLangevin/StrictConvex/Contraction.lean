@@ -96,7 +96,7 @@ theorem LongSecants.block (hs : LongSecants U m R) (hm : 0 < m) (hR : 0 ≤ R)
   simpa only [Nat.sub_add_cancel hkN] using
     hs.projection hm hR hconv hU hLip hh hstep (N - k) k hn hk hk₁ x y
 
-/-- The constant weight 1 makes the local region in the Project 11 iteration
+/-- The constant weight 1 makes the local region in the Project 13 iteration
 lemma the entire space. Enlarging this weight later preserves the bound. -/
 theorem LongSecants.iterate (hs : LongSecants U m R) (hm : 0 < m) (hR : 0 ≤ R)
     (hconv : ConvexOn ℝ univ U) (hU : Differentiable ℝ U)

@@ -19,7 +19,8 @@ namespace ULA.StrictConvex
 local notation:max "E" k:max => EuclideanSpace ℝ (Fin (k + 2))
 local notation:max "F" k:max => EuclideanSpace ℝ (Fin (k + 1))
 
-private theorem block_noise (k : ℕ) :
+/-- Deleting the leading coordinate preserves the standard Gaussian law on the block. -/
+theorem projection_noise (k : ℕ) :
     (stdGaussian (E k)).map (stiffProjection k) = stdGaussian (F k) := by
   let t (x : Fin (k + 2) → ℝ) (i : Fin (k + 1)) := x i.succ
   have ht : MeasurePreserving t (Measure.pi fun _ ↦ gaussianReal 0 1)
@@ -129,7 +130,8 @@ theorem gaussian_block_lower (k : ℕ) (U : E k → ℝ)
     push_cast
     exact (Real.sq_sqrt (by positivity)).ge
   have hcap := ula_step_le_of_persistent_gaussian_block U 1 hL P (stiffProjection_bound k)
-    (block_noise k) hgrad (Measure.dirac 0) π (hmem 0) (by rw [finrank_euclideanSpace_fin]; omega)
+    (projection_noise k) hgrad (Measure.dirac 0) π (hmem 0)
+    (by rw [finrank_euclideanSpace_fin]; omega)
     hr hh he.le N (fun n hn ↦ ⟨ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hacc n hn), by
       simpa only [ENNReal.toReal_ofReal he.le, wasserstein2Real] using
         ENNReal.toReal_mono ENNReal.ofReal_ne_top (hacc n hn)⟩)
@@ -140,7 +142,7 @@ theorem gaussian_block_lower (k : ℕ) (U : E k → ℝ)
   refine variance_lower hb hh he he' hcap v (by simp [v, ν]) ?_ N ?_
   · intro n
     have := hp n
-    have ht := ula_projected_quadratic_moment_step U 1 hL P (block_noise k) 1
+    have ht := ula_projected_quadratic_moment_step U 1 hL P (projection_noise k) 1
       (by simpa using hgrad) (ν n) (hpm n) hh.le
     rw [one_mul, finrank_euclideanSpace_fin] at ht
     push_cast at ht

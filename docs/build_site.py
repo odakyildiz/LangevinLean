@@ -514,6 +514,7 @@ def main():
     sources, parsed, notes = load()
     from site_content import CONFIG, home_document, project_document
     from convex_ula_content import CONVEX_ULA_PAGE, convex_ula_document
+    from strong_convex_ula_content import STRONG_ULA_PAGE, strong_ula_document
     from strict_convex_ula_content import STRICT_ULA_PAGE, strict_ula_document
     from average_content import AVERAGE_PAGES
     from ipla_application_content import IPLA_APPLICATION_PAGES
@@ -537,6 +538,7 @@ def main():
         page = lib + '/exposition/index.html'
         outputs[page] = home_document(lib,config,notes,sources,parsed,math,catalog)
     outputs['index.html'] = project_document(notes,catalog)
+    outputs[STRONG_ULA_PAGE] = strong_ula_document(sources, parsed)
     outputs[CONVEX_ULA_PAGE] = convex_ula_document(sources, parsed)
     outputs[STRICT_ULA_PAGE] = strict_ula_document(sources, parsed)
     from build_pbgso import outputs as pbgso_outputs, authoring_inputs as pbgso_inputs
@@ -550,13 +552,16 @@ def main():
     for page, config in supplement_pages.items():
         outputs[page] = supplement_document(page, config, sources, parsed, math, catalog)
     inputs = ['docs/math_notation.py','docs/report_citations.py','docs/report_links.py','docs/build_site.py','docs/full_proofs.py','docs/site_content.py','docs/convex_ula_content.py','docs/classical_proofs.py','docs/entropy_content.py',
-              'docs/strict_convex_ula_content.py','docs/kinetic_content.py','docs/kinetic_overviews.py','docs/average_content.py','docs/wasserstein_mixing_content.py','docs/ipla_application_content.py','docs/references.py',
+              'docs/strong_convex_ula_content.py','docs/strict_convex_ula_content.py','docs/kinetic_content.py','docs/kinetic_overviews.py','docs/average_content.py','docs/wasserstein_mixing_content.py','docs/ipla_application_content.py','docs/references.py',
               'docs/paper_sources.py','docs/paper_sources_classical.py','docs/paper_sources_kinetic.py','docs/paper_sources_wasserstein.py',
               'docs/assets/site.css','docs/assets/site.js','docs/assets/diagrams.js',
               'docs/theme.py','docs/assets/theme.css','docs/assets/theme.js']
     inputs += [lib+'/exposition/reference_audit.json' for lib in ('KineticLangevin', 'KIPLMC', 'AverageLMC', 'WassersteinMixing')]
     inputs += [lib+'/exposition/module_notes.json' for lib in LIBRARIES]
     inputs += ['lean-toolchain','lakefile.toml','lake-manifest.json']
+    inputs += ['UnadjustedLangevin/exposition/preprint/' + stem + ext
+               for stem in ('strong-convex-ula', 'strict-convex-ula', 'convex-ula')
+               for ext in ('.pdf', '.tex')]
     inputs += pbgso_inputs()
     inputs += latent_inputs()
     inputs += separate_reports.authoring_inputs() + ['docs/lean_latex.py']

@@ -33,17 +33,19 @@ theorem translated_regular (c : E) :
     by norm_num, hf⟩, ?_⟩
   convert hf.midpointGap hc hd using 1 <;> norm_num
 
-/-- Any prescribed point is allowed. The bound holds uniformly over all centers
-and all positive fixed steps, including those chosen using the starting distance. -/
-theorem translated_lower [NeZero d] (c x : E) {ε : ℝ} (he : 0 < ε)
-    (hsmall : ε ≤ Real.sqrt d / 32) :
-    Real.sqrt d / (32 * ε) * Real.log ((Real.sqrt d + ‖x - c‖) / ε) ≤
-      (coldUlaOptimalCount (displacedFlatPotential 1 c) x ε : ℝ) := by
+/-- Simultaneous control of the stationary variance, the variance deficit at
+the first accurate iterate, and the remaining mean displacement. -/
+theorem translated_constraints [NeZero d] (c x : E) {ε : ℝ} (he : 0 < ε)
+    (hsmall : ε ≤ Real.sqrt d / 16) :
+    let N := coldUlaOptimalCount (displacedFlatPotential 1 c) x ε
+    ∃ h : ℝ, 0 < h ∧ Real.sqrt d * h ≤ 4 * ε ∧ -(2 * h) ≤ Real.log (1 - h) ∧
+      let q := (1 - h) ^ N
+      0 < q ∧ q ≤ 1 ∧ ‖x - c‖ * q ≤ ε ∧ Real.sqrt d * q ^ 2 ≤ 4 * ε := by
   let U := displacedFlatPotential 1 c
   let N := coldUlaOptimalCount U x ε
   let b := Real.sqrt (d : ℝ)
   let a := ‖x - c‖
-  change ε ≤ b / 32 at hsmall
+  change ε ≤ b / 16 at hsmall
   have hb : 0 < b := by linarith
   have ha : 0 ≤ a := norm_nonneg _
   have p := (translated_regular c).1
@@ -94,6 +96,36 @@ theorem translated_lower [NeZero d] (c x : E) {ε : ℝ} (he : 0 < ε)
         mul_le_mul_of_nonneg_right hr₁ he.le]
     have hdef : q ^ 2 ≤ 2 * (1 - r) := by linarith only [hr₂, sq_nonneg (1 - r)]
     linarith only [hdiff, mul_le_mul_of_nonneg_left hdef hb.le]
+  have hl : -(2 * h) ≤ Real.log (1 - h) := by
+    have hi : (1 - h)⁻¹ ≤ 1 + 2 * h := by
+      rw [← one_div, div_le_iff₀ ht]
+      nlinarith only [mul_nonneg hh.le (sub_nonneg.mpr hhalf)]
+    have h := Real.log_le_sub_one_of_pos (inv_pos.mpr ht)
+    rw [Real.log_inv] at h
+    linarith only [hi, h]
+  exact ⟨h, hh, hcap, hl, hq₀, hq₁, hm, hv⟩
+
+/-- Any prescribed point is allowed. The bound holds uniformly over all centers
+and all positive fixed steps, including those chosen using the starting distance. -/
+theorem translated_lower [NeZero d] (c x : E) {ε : ℝ} (he : 0 < ε)
+    (hsmall : ε ≤ Real.sqrt d / 32) :
+    Real.sqrt d / (32 * ε) * Real.log ((Real.sqrt d + ‖x - c‖) / ε) ≤
+      (coldUlaOptimalCount (displacedFlatPotential 1 c) x ε : ℝ) := by
+  let U := displacedFlatPotential 1 c
+  let N := coldUlaOptimalCount U x ε
+  let b := Real.sqrt (d : ℝ)
+  let a := ‖x - c‖
+  change ε ≤ b / 32 at hsmall
+  have hb : 0 < b := by linarith
+  have ha : 0 ≤ a := norm_nonneg _
+  obtain ⟨h, hh, hcap, hl, hq₀, hq₁, hm, hv⟩ :=
+    translated_constraints c x he (by change ε ≤ b / 16; linarith)
+  let q := (1 - h) ^ N
+  change 0 < q at hq₀
+  change q ≤ 1 at hq₁
+  change a * q ≤ ε at hm
+  change b * q ^ 2 ≤ 4 * ε at hv
+  change b * h ≤ 4 * ε at hcap
   let ratio := (b + a) / ε
   have hbig : 5 ^ 2 ≤ ratio := (le_div_iff₀ he).mpr (by linarith only [ha, hsmall, he])
   have h₀ : 0 < ratio := by linarith
@@ -107,19 +139,55 @@ theorem translated_lower [NeZero d] (c x : E) {ε : ℝ} (he : 0 < ε)
   unfold q at hlog
   rw [Real.log_pow] at hlog hlog₅
   push_cast at hlog hlog₅
-  have hl : -(2 * h) ≤ Real.log (1 - h) := by
-    have hi : (1 - h)⁻¹ ≤ 1 + 2 * h := by
-      rw [← one_div, div_le_iff₀ ht]
-      nlinarith only [mul_nonneg hh.le (sub_nonneg.mpr hhalf)]
-    have h := Real.log_le_sub_one_of_pos (inv_pos.mpr ht)
-    rw [Real.log_inv] at h
-    linarith only [hi, h]
   have htime : Real.log ratio ≤ 8 * h * N := by
     linarith only [hlog, hlog₅, mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg (α := ℝ) N)]
   change b / (32 * ε) * Real.log ratio ≤ (N : ℝ)
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   linarith only [mul_le_mul_of_nonneg_left htime hb.le,
     mul_le_mul_of_nonneg_right hcap (Nat.cast_nonneg (α := ℝ) N)]
+
+/-- The remaining Gaussian coordinates control the iteration count at a
+larger radius b whenever b is at most twice the Gaussian radius. -/
+theorem translated_block_lower [NeZero d] (c x : E) {ε b : ℝ} (he : 0 < ε)
+    (hsmall : ε ≤ b / 32) (hsize : b ≤ 2 * Real.sqrt d) :
+    b / (96 * ε) * Real.log ((b + ‖x - c‖) / ε) ≤
+      (coldUlaOptimalCount (displacedFlatPotential 1 c) x ε : ℝ) := by
+  let N := coldUlaOptimalCount (displacedFlatPotential 1 c) x ε
+  have hb : 0 < b := by linarith
+  let a := ‖x - c‖
+  have ha : 0 ≤ a := norm_nonneg _
+  obtain ⟨h, hh, hcap, hl, hq₀, hq₁, hm, hv⟩ := translated_constraints c x he (by linarith)
+  let q := (1 - h) ^ N
+  change 0 < q at hq₀
+  change q ≤ 1 at hq₁
+  change a * q ≤ ε at hm
+  change Real.sqrt d * q ^ 2 ≤ 4 * ε at hv
+  have hcap' : b * h ≤ 8 * ε := by
+    linarith only [hcap, mul_le_mul_of_nonneg_right hsize hh.le]
+  have hv' : b * q ^ 2 ≤ 8 * ε := by
+    linarith only [hv, mul_le_mul_of_nonneg_right hsize (sq_nonneg q)]
+  let ratio := (b + a) / ε
+  have hbig : 32 ≤ ratio := (le_div_iff₀ he).mpr (by linarith only [ha, hsmall])
+  have h₀ : 0 < ratio := by linarith
+  have hboth : ratio * q ^ 2 ≤ 9 := by
+    unfold ratio
+    rw [div_mul_eq_mul_div, div_le_iff₀ he]
+    linarith only [hv', hm, mul_le_mul_of_nonneg_left hq₁ (mul_nonneg ha hq₀.le)]
+  have hlog := Real.log_le_log (mul_pos h₀ (sq_pos_of_pos hq₀)) hboth
+  have hlog₉ := Real.log_le_log (by norm_num : (0 : ℝ) < 9 ^ 3)
+    (show 9 ^ 3 ≤ ratio ^ 2 from (by norm_num : (9 : ℝ) ^ 3 ≤ 32 ^ 2).trans
+      (pow_le_pow_left₀ (by norm_num) hbig 2))
+  rw [Real.log_mul h₀.ne' (by positivity), Real.log_pow] at hlog
+  unfold q at hlog
+  rw [Real.log_pow] at hlog
+  rw [Real.log_pow, Real.log_pow] at hlog₉
+  push_cast at hlog hlog₉
+  have htime : Real.log ratio ≤ 12 * h * N := by
+    linarith only [hlog, hlog₉, mul_le_mul_of_nonneg_left hl (Nat.cast_nonneg (α := ℝ) N)]
+  change b / (96 * ε) * Real.log ratio ≤ (N : ℝ)
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  linarith only [mul_le_mul_of_nonneg_left htime hb.le,
+    mul_le_mul_of_nonneg_right hcap' (Nat.cast_nonneg (α := ℝ) N)]
 
 /-- With the initial point fixed, translating the mode defeats every finite
 budget, even among Gaussian targets with identity covariance. -/

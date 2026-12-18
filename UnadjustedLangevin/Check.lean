@@ -88,6 +88,7 @@ standard logical axioms, never on `sorryAx` or an added mathematical axiom. -/
 #print axioms ULA.wasserstein2Real_eq_zero_of_subsingleton
 
 -- Ordinary Gaussian ULA for normalizable convex Gibbs targets.
+-- Project 13. Convex targets and persistent error at a fixed starting point.
 #print axioms ULA.Convex.convex_gibbs_ula_weighted_secant
 #print axioms ULA.Convex.convex_ula_gibbs_weighted_block_defect
 #print axioms ULA.Convex.convex_gibbs_ula_first_order_explicit
@@ -548,6 +549,28 @@ standard logical axioms, never on `sorryAx` or an added mathematical axiom. -/
 /- Finite bounds for the actual kernel and comparison along its orbit -/
 #print axioms ULA.Convex.A1.ula_budget_limit
 
+-- Project 11. Per-target bounds and optimal counts under strong convexity.
+#print axioms ULA.StrongConvex.A1.target
+#print axioms ULA.StrongConvex.A1.contract
+#print axioms ULA.StrongConvex.A1.iterate
+#print axioms ULA.StrongConvex.gradient_energy_lower
+#print axioms ULA.StrongConvex.radial_gap_le
+#print axioms ULA.StrongConvex.stationary_bias_lower_real
+#print axioms ULA.StrongConvex.stationary_bias_lower
+#print axioms ULA.StrongConvex.A1.invariant
+#print axioms ULA.StrongConvex.A1.transient
+#print axioms ULA.StrongConvex.A1.bias_upper
+#print axioms ULA.StrongConvex.A1.step_cap
+#print axioms ULA.StrongConvex.A1.count_lower
+#print axioms ULA.StrongConvex.A1.point_bounds
+#print axioms ULA.StrongConvex.A1.sufficient_from_point
+#print axioms ULA.StrongConvex.A1.count_bounds
+#print axioms ULA.StrongConvex.A1.envelope
+#print axioms ULA.StrongConvex.A1.fixed_target
+#print axioms ULA.StrongConvex.gaussian_mem
+#print axioms ULA.StrongConvex.matching_from_point
+#print axioms ULA.StrongConvex.single_hit
+
 -- Project 12. Qualitative strict convexity and one quantitative spatial scale.
 #print axioms ULA.StrictConvex.fixed_target
 #print axioms ULA.StrictConvex.unbounded_at_mode
@@ -587,3 +610,15 @@ standard logical axioms, never on `sorryAx` or an added mathematical axiom. -/
 #print axioms ULA.StrictConvex.gaussian_lower
 #print axioms ULA.StrictConvex.Witness.data
 #print axioms ULA.StrictConvex.matching
+#print axioms ULA.StrictConvex.projection_count
+#print axioms ULA.StrictConvex.projection_gibbs
+#print axioms ULA.StrictConvex.Product.data
+#print axioms ULA.StrictConvex.Product.no_gap
+#print axioms ULA.StrictConvex.Product.projected_count
+#print axioms ULA.StrictConvex.Product.count_lower
+#print axioms ULA.StrictConvex.Product.unbounded_no_gap
+#print axioms ULA.StrictConvex.translated_constraints
+#print axioms ULA.StrictConvex.translated_block_lower
+#print axioms ULA.StrictConvex.Witness.rotated_data
+#print axioms ULA.StrictConvex.Witness.rotated_count
+#print axioms ULA.StrictConvex.Witness.rotated_lower

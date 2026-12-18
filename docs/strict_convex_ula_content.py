@@ -19,8 +19,9 @@ INTRO = r"""
   A uniform midpoint gap at one fixed distance gives a sharp worst-case count of order</p>
   \[\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
   <p>The distance to the mode enters only through the logarithm. A translated Gaussian
-  shows why this distance matters. At the mode, the dimension dependence is sharp
-  even for a potential with zero curvature in one direction.</p>
+  shows why this distance matters. In dimension \(d\ge2\) the same order holds
+  even if we exclude every strongly convex potential. The key is to choose a
+  <a href="#flat-mode">flat direction perpendicular to the initial displacement</a>.</p>
   <p class="small">Preprint by Omer Deniz Akyildiz · <a href="preprint/strict-convex-ula.pdf">PDF</a>
   · <a href="preprint/strict-convex-ula.tex" download>LaTeX source</a>
   · <a href="preprint/strict-convex-ula.pdf#nameddest=theorem.1">Main result (Theorem 1)</a></p>
@@ -34,6 +35,8 @@ INTRO = r"""
   <a href="#mathematical-proof">Proof</a>
   <a href="#proof-map">Proof map</a>
   <a href="#verification">Verify in Lean</a>
+  <a href="strong-convex.html">11 · Strong convexity</a>
+  <a href="convex.html">13 · Convexity</a>
 </nav>
 <section class="section" id="main-results">
   <h2>Assumptions and results</h2>
@@ -78,22 +81,33 @@ INTRO = r"""
     <p>On a shorter interval \([-a,a]\), divide the midpoint gap by the squared distance \(4a^2\).
     The ratio is \(a^2/(8(\sqrt{1+a^2}+1)^2)\), which tends to zero as \(a\) tends to zero.
     A single positive lower bound on this ratio therefore cannot hold at all distances.</p>
+    <p>In dimension \(d\ge2\) put this flat factor in the first coordinate and use
+    standard Gaussian coordinates for the rest. Writing the point as \((s,z)\), take</p>
+    \[V(s,z)=U(s)+\tfrac12\|z\|^2.\]
+    <p>The same gap estimate works because the perturbation depends only on \(s\)
+    and is still \(1\)-Lipschitz. The first axis rules out strong convexity.
+    <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_lower">Rotating this example</a>
+    gives a sharp lower bound from any starting point.</p>
   </div>
   <p id="gap-class">For the <a href="#matching">main comparison</a>, \(\mathcal G_d(c)\)
   consists of the potentials satisfying A1 and A2 with mode \(c\) and
-  \(L=1,\ \mu=1/8,\ R=8\). The required gap is then at least \(2\).</p>
+  \(L=1,\ \mu=1/8,\ R=8\). The required gap is then at least \(2\).
+  The normalized class of <a href="strong-convex.html#matching">Project 11</a>
+  has strong convexity modulus \(1/4\) and \(L=1\), so it lies inside
+  \(\mathcal G_d(c)\). The flat example makes this inclusion strict.</p>
   <h3>What the count measures</h3>
   <p>Write \(\pi(dz)=Z^{-1}e^{-U(z)}\,dz\), so \(c\) is the mode of \(\pi\).
   Start at \(X_0=x_0\in\mathbb R^d\) and use one positive step \(h\) throughout, with independent
   standard Gaussian innovations.</p>
   \[X_{n+1}=X_n-h\nabla U(X_n)+\sqrt{2h}\,\xi_{n+1}.\]
-  <p>As in <a href="convex.html#main-results">Project 11</a>, count one gradient evaluation per step.
+  <p>As in <a href="strong-convex.html#main-results">Project 11</a>, count one gradient evaluation per step.
   The <a href="../Convex/ColdMatching.lean">least count</a> is</p>
   \[N_{U,x_0}(\varepsilon)=\min\{N:\exists h\gt0,\ \forall n\ge N,\quad
       W_2(\mathcal L(X_n),\pi)\le\varepsilon\}.\]
   <p>The tolerance is absolute Euclidean distance. A single early crossing does
-  not suffice. Under <a href="#assumption-a1">A1 alone</a> the minimum exists. For a
-  <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#step-1">fixed target and point</a>,
+  not suffice. Under <a href="#assumption-a1">A1 alone</a> the minimum exists.
+  By <a href="convex.html#main-results">Project 13</a>, for a
+  <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#decl-fixed_target">fixed target and point</a>
   the count is \(\Theta_{d,U,x_0}(\varepsilon^{-1}\log(1/\varepsilon))\) as
   \(\varepsilon\downarrow0\). Its constants can depend on the target.
   Combining A1 with <a href="#assumption-a2">A2</a> gives the uniform upper bound
@@ -115,8 +129,8 @@ INTRO = r"""
         <td>Any \(x_0\)</td>
         <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right)\)
         for \(0\lt\varepsilon\le\sqrt d/32\)</td></tr>
-      <tr><td><a href="#flat-mode">One flat direction</a> and \(d-1\) Gaussian coordinates</td><td>\(x_0=c=0\)</td>
-        <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)\)
+      <tr><td><a href="#flat-mode">One flat direction</a> perpendicular to \(x_0-c\) and \(d-1\) Gaussian coordinates</td><td>Any \(x_0\)</td>
+        <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right)\)
         for \(d\ge2,\ 0\lt\varepsilon\le\sqrt d/32\)</td></tr>
     </tbody>
   </table></div>
@@ -149,7 +163,7 @@ inequality for any \(m\gt0,\ R\ge0\), with \(C=C(L,m,R)\). We call these
 At \(R=0\) the inequality is strong convexity. For \(R\gt0\) it implies A2
 with midpoint parameter \(m/4\) at distance \(2R\).</p>
 """),
-    ('matching', 'Matching worst-case counts from any point', 'Theorem', 'matching_from_point', r"""
+    ('matching', 'Theorem 1. Matching worst-case counts from any point', 'Theorem', 'matching_from_point', r"""
 <p>Fix \(d\ge1\) and any \(c,x_0\in\mathbb R^d\). Take the supremum over the
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#decl-gapClass">class \(\mathcal G_d(c)\)</a>
 defined by A1 and A2 with \(L=1,\ \mu=1/8,\ R=8\), so every chord of length
@@ -183,6 +197,14 @@ holds with \(m=1/2,\ R=4\), so the midpoint gap at distance
 \(\mathcal G_d(0)\), and the <a href="#matching">upper bound</a> applies.
 At the mode the worst-case order therefore remains sharp even when we exclude
 all strongly convex potentials.</p>
+<p>For arbitrary \(x_0,c\), choose a unit vector \(e\) perpendicular to
+\(x_0-c\). The
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_lower">rotated example</a>
+\(V_{c,e}(z)=\|z-c\|^2/2-\sqrt{1+\langle e,z-c\rangle^2}+1\)
+belongs to \(\mathcal G_d(c)\) and has no positive strong convexity modulus.
+For the same range of tolerances, this single choice of \(e\) gives</p>
+\[N_{V_{c,e},x_0}(\varepsilon)\ge\frac{\sqrt d}{96\varepsilon}
+\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
 <p>For a second example, <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html">the radial potential</a>
 \((\sqrt{1+\|z\|^2}-1)^2/2\) has zero curvature in every direction at zero.
 The upper bound applies in all positive dimensions.</p>
@@ -234,12 +256,22 @@ N_{U_v,0}(\varepsilon)&\le\frac{v\sqrt d}{2\varepsilon}
 <p>Taking \(v=d\) adds a factor of \(d\) even though the initial distance is
 \(W_2(\delta_0,\pi)=\sqrt{2d-1}\). Taking \(v=4^d\) gives exponential cost at
 fixed accuracy. Both families lose the uniform gap required by A2.</p>
-<p><a href="preprint/strict-convex-ula.pdf#nameddest=section.2">Section 2 of the preprint</a>
-also gives a single potential satisfying A1 but failing A2 at every distance.
-In dimension \(d\ge3\), use \(U_v\) on \(d-1\) coordinates and add
-\(\sqrt{1+s^2}\) on the last. Its curvature \((1+s^2)^{-3/2}\) tends to zero,
-so chords of any fixed length along this axis have gaps tending to zero.
-Projection onto the Gaussian coordinates preserves the lower bound with \(d-1\) in place of \(d\).</p>
+<p>In <a href="preprint/strict-convex-ula.pdf#nameddest=section.2">Section 2 of the preprint</a>
+each member of a second family fails A2 at <em>every</em> distance.
+For \(d\ge3\) and \(v\ge d\), keep the slow Gaussian block \(U_v\) in
+\(d-1\) dimensions and put a term with linear tails in the first coordinate.</p>
+\[\widetilde U_v(s,z)=\sqrt{1+s^2}+U_v(z).\]
+<p>This <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-data">product satisfies A1</a>
+with \(L=1\) and \(c=0\). Far along the first axis the function
+\(\sqrt{1+s^2}\) approaches \(s\), so its
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-no_gap">midpoint gaps approach zero</a>
+for each fixed chord length. The
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-count_lower">lower bound</a>
+for \(0\lt\varepsilon\le1/8\) survives projection onto the Gaussian block.</p>
+\[N_{\widetilde U_v,0}(\varepsilon)\ge N_{U_v,0}(\varepsilon)
+\ge\frac{v\sqrt{d-1}}{96\varepsilon}\log\!\left(\frac{\sqrt v}{\varepsilon}\right).\]
+<p>Thus the cost is
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-unbounded_no_gap">unbounded even among targets that fail A2 individually</a>.</p>
 <p>At any fixed \(d\ge1,\varepsilon\gt0\), the
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Obstruction.html#decl-unbounded_at_mode">worst-case count is infinite</a>
 even from the minimizer under a unit smoothness ceiling.</p>
@@ -305,7 +337,7 @@ bounds \(\|Z-v\|^2\) by \(NhL(\|v\|^2-\|Z\|^2)\).
 This turns the projection estimate into a dimension-independent loss of squared
 distance. Iterate over blocks and sum the
 <a href="../../docs/modules/UnadjustedLangevin/Convex/StationaryBlock.html">stationary discretization errors</a>
-from Project 11. Their fourth-moment coefficient is bounded by \(G\sqrt d\),
+from <a href="convex.html#stationary-quadrature">Project 13</a>. Their fourth-moment coefficient is bounded by \(G\sqrt d\),
 so the geometric sum costs \(Bh\sqrt d\).</p>
 <h3>4. Compare the stationary radial identities</h3>
 <p>Write \(J(z)=\langle\nabla U(z),z-c\rangle\). The Gibbs identity and one
@@ -335,7 +367,8 @@ For \(0\lt h\lt2\), the mean displacement and covariance at step \(N\) are</p>
 \(h/4\), so persistent accuracy requires \(h\sqrt d\le4\varepsilon\).
 When \(\varepsilon\le\sqrt d/32\), this gives \(h\le1/8\).
 At step \(N\), the mean and the centered root mean square radius must each
-be within \(\varepsilon\) of their target values. Thus</p>
+be within \(\varepsilon\) of their target values. This gives the
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Translation.html#decl-translated_constraints">two necessary inequalities</a></p>
 \[\|x_0-c\|(1-h)^N\le\varepsilon,\qquad \sqrt d(1-h)^{2N}\le4\varepsilon.\]
 <p>Adding gives \((\sqrt d+\|x_0-c\|)(1-h)^{2N}\le5\varepsilon\).
 Since \(-\log(1-h)\le2h\) and \((\sqrt d+\|x_0-c\|)/\varepsilon\ge32\gt5^2\),</p>
@@ -343,8 +376,21 @@ Since \(-\log(1-h)\le2h\) and \((\sqrt d+\|x_0-c\|)/\varepsilon\ge32\gt5^2\),</p
 <p>Combining this with the step restriction proves the
 <a href="#matching">lower bound</a>. The upper bound follows from
 <a href="#one-scale">the midpoint gap</a> because the logarithm is at least one.</p>
-<h3>7. Sharpness when the curvature vanishes at the mode</h3>
-<p>For \(V\), project away the first coordinate. With \(a=\sqrt{d-1}\), the
+<h3>7. Transfer a lower bound from a block of coordinates</h3>
+<p>For \(U(s,z)=f(s)+W(z)\), let \(P(s,z)=z\). The density factors, so
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Projection.html#decl-projection_gibbs">integrating out \(s\)</a>
+gives the Gibbs law for \(W\). Since \(P\nabla U=\nabla W\circ P\) and
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/WitnessBlock.html#decl-projection_noise">\(P\xi\) is standard Gaussian</a>
+in the smaller space, the
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Projection.html#decl-projection_iterate">projected chain</a>
+follows ULA for \(W\) with exactly the same step. Applying \(P\) to both
+coordinates of any coupling can only reduce its cost. Every successful
+step and count therefore works for the projected chain, giving</p>
+\[N_{W,Px_0}(\varepsilon)\le N_{U,x_0}(\varepsilon).\]
+<p>This <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Projection.html#decl-projection_count">projection inequality</a>
+also applies after an orthogonal change of coordinates and translation.</p>
+<h3>8. Sharpness when the curvature vanishes at the mode</h3>
+<p>For \(V\) started at zero, project away the first coordinate. With \(a=\sqrt{d-1}\), the
 remaining root mean square radius at step \(n\) is
 \(a\sqrt{(1-(1-h)^{2n})/(1-h/2)}\) for \(0\lt h\lt2\).
 Larger steps have unbounded second moments. Comparing radii at stationarity
@@ -355,14 +401,21 @@ Since \(a\ge\sqrt d/2\), it gives the stated constant \(1/128\) in full dimensio
 <p>For arbitrary \(x_0,c\) in dimension \(d\ge2\), choose a unit vector \(e\) perpendicular to
 \(x_0-c\). Rotate and translate the example to</p>
 \[V_{c,e}(z)=\tfrac12\|z-c\|^2-\sqrt{1+\langle e,z-c\rangle^2}+1.\]
-<p>Its Gaussian block on \(e^\perp\) carries the full initial displacement. The preceding
-mean and variance estimates give \(h\le 8\varepsilon/\sqrt d\) and
-\((\sqrt d+\|x_0-c\|)(1-h)^{2N}\le9\varepsilon\). Since \(9^3\le32^2\),
-for \(0\lt\varepsilon\le\sqrt d/32\) this yields</p>
+<p>The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_data">change of coordinates</a>
+preserves the midpoint gaps and puts the mode at \(c\).
+The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-projected_lower">Gaussian block on \(e^\perp\)</a>
+carries the full initial displacement. Since \(a\ge\sqrt d/2\), the range
+\(0\lt\varepsilon\le\sqrt d/32\) ensures \(\varepsilon\le a/16\). The
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Translation.html#decl-translated_block_lower">mean and variance estimates</a>
+give \(h\le 8\varepsilon/\sqrt d\le1/4\) and</p>
+\[(\sqrt d+\|x_0-c\|)(1-h)^{2N}\le 8\varepsilon+\varepsilon=9\varepsilon.\]
+<p>Since \(9^3\le32^2\), dividing the logarithm's argument by nine leaves
+at least one third of its logarithm. Using \(-\log(1-h)\le2h\) yields</p>
 \[N_{V_{c,e},x_0}(\varepsilon)\ge\frac{\sqrt d}{96\varepsilon}
 \log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
-<p>The <a href="preprint/strict-convex-ula.pdf#nameddest=subsection.7.2">preprint proves this rotation argument in §7.2</a>.
-Lean verifies the flat example at its mode and the Gaussian bound for every displacement.</p>
+<p>The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_lower">lower bound for every start</a>
+in <a href="preprint/strict-convex-ula.pdf#nameddest=subsection.7.2">§7.2 of the preprint</a>
+uses one direction \(e\) for the entire tolerance range.</p>
 <p>For comparison, the <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Lower.html">unit Gaussian</a>
 at unit starting displacement gives a lower bound of
 \(\frac{\sqrt d}{32\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\)
@@ -370,6 +423,16 @@ for \(0\lt\varepsilon\le\sqrt d/16\) in every positive dimension.
 In the <a href="#obstruction">anisotropic counterexample</a> the same stiff coordinates
 limit the step, while the first coordinate needs elapsed time of order
 \(v\log(\sqrt v/\varepsilon)\).</p>
+<h3>9. How the product example loses every uniform gap</h3>
+<p>In \(\widetilde U_v\), let \(f(s)=\sqrt{1+s^2}\) and fix any proposed
+\(\mu,R\gt0\). Set \(\delta=\mu R^2/4\). For \(s\ge1/\delta\),
+\((s+\delta)^2\gt1+s^2\), so \(s\le f(s)\lt s+\delta\). The upper bound
+holds at both endpoints of \([s,s+R]\), and \(f(s+R/2)\ge s+R/2\).
+Consequently the midpoint gap is strictly less than \(\delta\).
+This <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-no_gap">violates A2</a>
+for each \(v\). Deleting the first coordinate
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-projected_count">retains the slow Gaussian block</a>,
+so its lower bound still forces the cost to grow without limit as \(v\to\infty\).</p>
 </section>
 """
 
@@ -390,6 +453,9 @@ NODES = [
     ('Translation', 'Translated Gaussian', 'Track both mean and variance', ['Bounds', 'Gap', 'Lower']),
     ('Witness', 'A sharp lower bound', 'Start at a flat minimum', ['WitnessTarget', 'WitnessBlock']),
     ('Obstruction', 'An arbitrarily slow Gaussian', 'Test qualitative strictness alone', ['Gap']),
+    ('Projection', 'Projecting the chain', 'Transfer a lower bound from a block', ['WitnessBlock']),
+    ('Product', 'Failure of A2 at every distance', 'Keep the slow Gaussian block', ['Obstruction', 'Projection']),
+    ('Rotation', 'A flat direction for any start', 'Keep the entire displacement', ['Projection', 'Translation', 'Witness']),
     ('Theorem', 'Matching orders', 'Fix the mode and starting point', ['Point', 'Gap', 'Translation']),
 ]
 
@@ -422,6 +488,6 @@ def strict_ula_document(sources, parsed):
                         'verification-commands')
              + '<p><a href="../../README.md">Installation</a> · '
              '<a href="../StrictConvex/Theorem.lean">Main theorem source</a> · '
-             '<a href="convex.html">Project 11</a></p></section>'
+             '<a href="strong-convex.html">Project 11</a> · <a href="convex.html">Project 13</a></p></section>'
              + citation_panel(None, None, None, STRICT_ULA_PAGE))
     return shell(STRICT_ULA_PAGE, TITLE, body)
