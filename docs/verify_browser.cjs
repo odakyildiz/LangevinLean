@@ -26,8 +26,9 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(process.env.BROWSER_QA_ROOT || path.join(__dirname, '..'));
 const PREPRINTS = {
-  11: 'UnadjustedLangevin/exposition/preprint/convex-ula',
+  11: 'UnadjustedLangevin/exposition/preprint/strong-convex-ula',
   12: 'UnadjustedLangevin/exposition/preprint/strict-convex-ula',
+  13: 'UnadjustedLangevin/exposition/preprint/convex-ula',
 };
 const LIBRARIES = [
   { key: 'UnadjustedLangevin', label: 'ula', search: 'CanonicalULA.lean',
@@ -336,6 +337,9 @@ async function verifyPreprint(page, viewport, project) {
   const name = path.basename(base);
   const pdf = page.locator('.hero a[href="preprint/' + name + '.pdf"]');
   check(await pdf.count() === 1, 'Project ' + project + ' offers its preprint PDF');
+  check(await page.locator('.hero a[href="preprint/' + name + '.pdf#nameddest=theorem.1"]').count() === 1,
+    'Project ' + project + ' links directly to Theorem 1 in its preprint');
+  await noPageOverflow(page);
   const response = await page.request.get(origin + '/' + base + '.pdf');
   check(response.ok() && (await response.body()).equals(await fsp.readFile(path.join(ROOT, base + '.pdf'))),
     'Project ' + project + ' serves the exact preprint PDF');
@@ -468,9 +472,9 @@ async function projectLinks(page, viewport) {
   const destination = path.join(outputDir, 'project-home-' + page.viewportSize().width + '.png');
   await page.screenshot({ path: destination, fullPage: true, animations: 'disabled' });
   screenshots.push(destination);
-  check(await page.locator('.landing-card').count() === 12, 'Project home has twelve contribution cards');
+  check(await page.locator('.landing-card').count() === 13, 'Project home has thirteen contribution cards');
   check(await page.locator('nav.top-nav, .site-nav, .global-nav').count() === 0, 'Project home has no global top menu');
-  const coreFields = await page.locator('.landing-card:not(#convex-ula)').evaluateAll(cards => cards.map(card => [
+  const coreFields = await page.locator('.landing-card').evaluateAll(cards => cards.map(card => [
     ':scope > .entry-index', ':scope > .entry-main', ':scope > .entry-main > .eyebrow',
     ':scope > .entry-main > h2 > a', ':scope > .entry-main > p', ':scope > .entry-meta',
     ':scope > .entry-meta > .entry-source > a', ':scope > .entry-meta > .card-scope',
@@ -505,6 +509,24 @@ async function projectLinks(page, viewport) {
     await mixingCard.locator('.card-extra-assumptions').count() === 0,
     'Wasserstein mixing is contribution 10 with proved original-Hessian scope and no extra assumptions',
     { scope: mixingScope });
+  const strongPage = 'UnadjustedLangevin/exposition/strong-convex.html';
+  const strongCard = page.locator('#strong-convex-ula');
+  check((await strongCard.locator('.entry-index').textContent()).trim() === '11' &&
+    await strongCard.locator('a[href="' + PREPRINTS[11] + '.pdf"]').count() === 1 &&
+    await strongCard.locator('a[href="' + strongPage + '#bias"]').count() === 1,
+    'Strongly convex ULA is contribution 11 with a preprint and bias proof');
+  await strongCard.locator('h2 a').click();
+  await page.waitForURL(url => url.pathname === '/' + strongPage);
+  check(await page.locator('#assumption-a1').count() === 1 &&
+    await page.locator('#bias pre[data-declaration="A1.point_bounds"]').count() === 1 &&
+    await page.locator('#count pre[data-declaration="A1.count_bounds"]').count() === 1 &&
+    await page.locator('#matching pre[data-declaration="matching_from_point"]').count() === 1 &&
+    await page.locator('#mathematical-proof .katex-display').count() > 0,
+    'Project 11 separates per-target and worst-case guarantees and renders the proof');
+  await checkProofLinks(page);
+  await verifyPreprint(page, viewport, 11);
+  await page.goBack();
+  await page.waitForURL(url => url.pathname === '/index.html');
   const strictPage = 'UnadjustedLangevin/exposition/strict-convex.html';
   const strictCard = page.locator('#strict-convex-ula');
   check((await strictCard.locator('.entry-index').textContent()).trim() === '12' &&
@@ -546,10 +568,10 @@ async function projectLinks(page, viewport) {
   await page.waitForURL(url => url.pathname === '/index.html');
   const convexPage = 'UnadjustedLangevin/exposition/convex.html';
   const convexCard = page.locator('#convex-ula');
-  check((await convexCard.locator('.entry-index').textContent()).trim() === '11' &&
-    await convexCard.locator('a[href="' + PREPRINTS[11] + '.pdf"]').count() === 1 &&
+  check((await convexCard.locator('.entry-index').textContent()).trim() === '13' &&
+    await convexCard.locator('a[href="' + PREPRINTS[13] + '.pdf"]').count() === 1 &&
     await convexCard.locator('a[href="' + convexPage + '#mathematical-proof"]').count() === 1,
-    'Convex ULA is contribution 11 and links directly to its proof and preprint');
+    'Convex ULA is contribution 13 and links directly to its proof and preprint');
   await convexCard.locator('h2 a').click();
   await page.waitForURL(url => url.pathname === '/' + convexPage);
   check(await page.locator('#main-results').count() === 1 &&
@@ -557,7 +579,7 @@ async function projectLinks(page, viewport) {
     await page.locator('.katex-display').count() > 0,
     'Convex ULA opens the theorem and the mathematical proof with offline formulas');
   await checkProofLinks(page);
-  await verifyPreprint(page, viewport, 11);
+  await verifyPreprint(page, viewport, 13);
   const convexTheorem = page.locator('#lean-first-order');
   check(await convexTheorem.locator('.math-pane').count() === 1 &&
     await convexTheorem.locator('pre[data-declaration="A1.ula_bounds"]').count() === 1,

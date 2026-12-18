@@ -1,15 +1,51 @@
-# Unadjusted Langevin: Dalalyan's theorem in Lean
+# Unadjusted Langevin in Lean
 
-The strongly convex Gaussian ULA theorem is proved in Lean, with both step-size
-regimes and the coefficient **$1.65$**. The proof constructs the reference
+[Project 1](exposition/index.html) proves Dalalyan’s strongly convex Gaussian ULA
+theorem in Lean for both step-size regimes with coefficient **$1.65$**.
+The proof constructs the reference
 process, proves that its distribution is the normalized Gibbs measure at every
 time, and bounds its gradient second moment. These properties follow from the
 stated assumptions on the potential.
 
-## Strict convexity and dimension
+## Stationary bias and persistent accuracy
 
-[Project 12](exposition/strict-convex.html) uses the persistent absolute Wasserstein
-error criterion from [Project 11](exposition/convex.html). In the namespace
+Projects 11–13 start from any fixed point $x_0$. They minimize the number of
+gradient evaluations $N$ over constant steps $h>0$ subject to the absolute
+Euclidean $W_2$ error being at most $\varepsilon$ at **every** iterate $n\ge N$.
+
+- [Project 11 · Strong convexity](exposition/strong-convex.html)
+  · [PDF](exposition/preprint/strong-convex-ula.pdf)
+  · [LaTeX source](exposition/preprint/strong-convex-ula.tex)
+- [Project 12 · Strict convexity](exposition/strict-convex.html)
+  · [PDF](exposition/preprint/strict-convex-ula.pdf)
+  · [LaTeX source](exposition/preprint/strict-convex-ula.tex)
+- [Project 13 · Convexity](exposition/convex.html)
+  · [PDF](exposition/preprint/convex-ula.pdf)
+  · [LaTeX source](exposition/preprint/convex-ula.tex)
+
+### Project 11 · Strong convexity
+
+Assume $m$-strong convexity and an $L$-Lipschitz gradient for $m,L>0$.
+The [assumptions](StrongConvex/Contraction.lean) imply a finite Gibbs
+partition function and a unique mode $c$. For $0<h\le\min(1,1/L)$ the
+[main bounds](StrongConvex/Counts.lean) give a unique invariant law $\pi_h$ and
+
+$$
+\frac{m^{3/2}}{2(m+L)}h\sqrt d
+\le W_2(\pi_h,\pi)\le B(m,L)h\sqrt d.
+$$
+
+Every [persistently accurate run](StrongConvex/Necessary.lean) must satisfy
+$h\le2(m+L)\varepsilon/(m^{3/2}\sqrt d)$, even for an arbitrary initial law.
+From a deterministic start, the lower bound for every target is of order
+$\sqrt d/\varepsilon$ for sufficiently small $\varepsilon/\sqrt d$.
+The [worst-case count](exposition/strong-convex.html#matching) for $m=1/4$
+and $L=1$ includes a logarithm and matches the expression below.
+
+### Project 12 · Strict convexity
+
+A1 requires strict convexity, a Lipschitz gradient and a finite Gibbs
+partition function. In the namespace
 `ULA.StrictConvex`, [the main theorems](StrictConvex/Theorem.lean) show
 that [A1 and A2](exposition/strict-convex.html#main-results) give the strongly
 convex dimension dependence. A2 requires a uniform positive midpoint gap at
@@ -19,8 +55,9 @@ The [worked example](exposition/strict-convex.html#why-weaker) has gap at
 least four at distance eight and zero curvature at the origin.
 Lean proves [the separation in every positive dimension](StrictConvex/Example.lean).
 
-Fix the mode $c$ and any starting point $x_0$. Over targets with 1-Lipschitz
-gradient and a midpoint gap of at least 2 at distance 8, the sharp worst-case
+Fix the mode $c$ and any starting point $x_0$. Over targets satisfying A1
+with a 1-Lipschitz gradient and A2 with a midpoint gap of at least 2 at
+distance 8, the sharp worst-case
 count is
 $\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\lVert x_0-c\rVert}{\varepsilon}\right)\right)$
 for $d\ge1$ and $0<\varepsilon\le\sqrt d/32$.
@@ -29,10 +66,24 @@ A [translated Gaussian](StrictConvex/Translation.lean) forces the logarithmic
 dependence on distance. In dimensions $d\ge2$, a
 [strictly convex example](StrictConvex/Witness.lean) attains the rate from
 its mode with zero curvature along one axis there.
+[Rotating the example](StrictConvex/Rotation.lean) gives the same order from
+any prescribed starting point.
 Under A1 alone, [Section 2](exposition/preprint/strict-convex-ula.pdf#nameddest=section.2)
 shows why the cost can be unbounded even from the mode in fixed dimension.
 The [Gaussian example](StrictConvex/Obstruction.lean) forces the gap parameter
 to satisfy $\mu\le 1/(2v)$ at every distance as the variance $v$ grows.
+
+### Project 13 · Convexity
+
+Assume convexity, a Lipschitz gradient and a finite Gibbs partition function.
+For each fixed dimension, potential and start, the
+[main theorem](Convex/ColdTheorem.lean) bounds the invariant bias above
+and below by positive multiples of $h$ for all sufficiently small steps.
+It gives two-sided estimates for the error over all later iterates and
+shows that the least gradient count is
+$\Theta_{d,U,x_0}(\varepsilon^{-1}\log(1/\varepsilon))$
+as $\varepsilon\downarrow0$. The
+[examples](exposition/convex.html#gaussian) illustrate the target dependence.
 
 ## Build and inspect
 
@@ -50,6 +101,8 @@ Import `UnadjustedLangevin` to use the library. The pinned toolchain is Lean
 `propext`, `Classical.choice`, and `Quot.sound` dependencies.
 
 ## Public statements
+
+The following two bounds are the Project 1 convergence theorem.
 
 `ULA.Hilbert.dalalyan` proves, for $0<h\le2/(m+L)$,
 

@@ -16,7 +16,7 @@ namespace ULA.StrictConvex
 variable {d : ℕ}
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
-/-- Project 11 assumptions strengthened to strict convexity with a quantitative
+/-- Project 13 assumptions strengthened to strict convexity with a quantitative
 lower bound only on long secants. No curvature bound near the diagonal is required. -/
 structure Regular (U : E → ℝ) (c : E) (L : ℝ≥0) (m R : ℝ) : Prop where
   strict : StrictConvexOn ℝ univ U

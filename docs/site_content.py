@@ -282,6 +282,7 @@ def verification_section(lib, page, extra='', note=''):
 def project_document(notes, catalog=None):
     from convex_ula_content import CONVEX_ULA_PAGE
     from strict_convex_ula_content import STRICT_ULA_PAGE
+    from strong_convex_ula_content import STRONG_ULA_PAGE
 
     page='index.html'
     body=('<header class="hero project-hero">'
@@ -351,14 +352,15 @@ def project_document(notes, catalog=None):
                + ('<p><a href="WassersteinMixing/exposition/ipla.html">Application to IPLA</a></p>'
                   if key == 'WassersteinMixing' else '') +
                '</div></article>')
-    body+=(f'<article class="landing-card" id="convex-ula"><span class="entry-index" aria-hidden="true">{len(cards) + 1:02}</span>'
+    body+=(f'<article class="landing-card" id="strong-convex-ula"><span class="entry-index" aria-hidden="true">{len(cards) + 1:02}</span>'
            '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
-           f'<h2><a href="{CONVEX_ULA_PAGE}">Unadjusted Langevin under Convexity</a></h2>'
-           '<p>Matching cold-start bounds for fixed-step ULA, with an exact iteration count for a target with linear tails.</p></div>'
-           '<div class="entry-meta"><p class="entry-source"><a href="UnadjustedLangevin/exposition/preprint/convex-ula.pdf">Preprint (PDF)</a></p>'
-           '<p class="card-scope">The theorem assumes convexity, a Lipschitz gradient, and a normalizable Gibbs target.</p>'
-           f'<p><a href="{CONVEX_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
-           f'<a href="{CONVEX_ULA_PAGE}#lean-first-order">Exact Lean statement</a></p></div></article>'
+           f'<h2><a href="{STRONG_ULA_PAGE}">Unadjusted Langevin under Strong Convexity · Matching Bounds</a></h2>'
+           '<p>How small must the step be for each target? A lower bound on stationary bias gives a necessary step size and a minimum gradient count from every point.</p></div>'
+           '<div class="entry-meta"><p class="entry-source"><a href="UnadjustedLangevin/exposition/preprint/strong-convex-ula.pdf">Preprint (PDF)</a></p>'
+           '<p class="card-scope">Strong convexity and a Lipschitz gradient give matching bounds on bias and worst-case cost.</p>'
+           f'<p><a href="{STRONG_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
+           f'<a href="{STRONG_ULA_PAGE}#bias">Stationary bias</a> · '
+           f'<a href="{STRONG_ULA_PAGE}#matching">Matching bounds</a></p></div></article>'
            f'<article class="landing-card" id="strict-convex-ula"><span class="entry-index" aria-hidden="true">{len(cards) + 2:02}</span>'
            '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
            f'<h2><a href="{STRICT_ULA_PAGE}">Unadjusted Langevin under Strict Convexity</a></h2>'
@@ -368,6 +370,14 @@ def project_document(notes, catalog=None):
            f'<p><a href="{STRICT_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
            f'<a href="{STRICT_ULA_PAGE}#matching">Matching bounds</a> · '
            f'<a href="{STRICT_ULA_PAGE}#obstruction">Counterexample</a></p></div></article>'
+           f'<article class="landing-card" id="convex-ula"><span class="entry-index" aria-hidden="true">{len(cards) + 3:02}</span>'
+           '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
+           f'<h2><a href="{CONVEX_ULA_PAGE}">Unadjusted Langevin under Convexity</a></h2>'
+           '<p>Matching cold-start bounds for fixed-step ULA, with an exact iteration count for a target with linear tails.</p></div>'
+           '<div class="entry-meta"><p class="entry-source"><a href="UnadjustedLangevin/exposition/preprint/convex-ula.pdf">Preprint (PDF)</a></p>'
+           '<p class="card-scope">The theorem assumes convexity, a Lipschitz gradient, and a normalizable Gibbs target.</p>'
+           f'<p><a href="{CONVEX_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
+           f'<a href="{CONVEX_ULA_PAGE}#lean-first-order">Exact Lean statement</a></p></div></article>'
            '</section><section class="section reading-guide" aria-label="Reading and verification">'
            '<div class="reading-note"><h2>Read the proofs</h2><p>Open a project title for the assumptions and theorem statements, or choose “Read the proof” to go straight to the mathematical argument. Follow the links in each step to see the supporting mathematics alongside the Lean code.</p></div>'
            '<div class="verification-summary"><h2>Verify locally</h2><p>After installation and cloning:</p>')

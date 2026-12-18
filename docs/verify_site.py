@@ -13,8 +13,9 @@ from references import DEVELOPMENTS, PAPERS
 from lean_latex import header_lines
 
 
-PREPRINTS = {11: 'UnadjustedLangevin/exposition/preprint/convex-ula',
-             12: 'UnadjustedLangevin/exposition/preprint/strict-convex-ula'}
+PREPRINTS = {11: 'UnadjustedLangevin/exposition/preprint/strong-convex-ula',
+             12: 'UnadjustedLangevin/exposition/preprint/strict-convex-ula',
+             13: 'UnadjustedLangevin/exposition/preprint/convex-ula'}
 
 
 class Page(HTMLParser):
@@ -103,11 +104,11 @@ def verify_preprint_links(doc, project, anchors):
 
 def verify_convex_ula_page(doc):
     """Keep the preprint overview aligned with its single theorem and proof sections."""
-    assert {'main-results', 'lean-statements', 'lean-first-order', 'related-work', 'examples',
+    assert {'main-results', 'assumption-a1', 'proof-map', 'lean-statements', 'lean-first-order', 'related-work', 'examples',
             'inverse-problems', 'gaussian', 'mathematical-proof', 'stationary-quadrature',
             'cold-lower', 'verification'} <= set(doc.ids), 'Missing convex ULA section'
     anchors = {'theorem.1', 'subsection.1.1', 'subsection.1.2', 'section.2', 'section.3', 'section.4'}
-    verify_preprint_links(doc, 11, anchors)
+    verify_preprint_links(doc, 13, anchors)
     statements = [(block['data-source'], block['data-declaration']) for block in doc.blocks
                   if block['data-role'] == 'statement']
     assert statements == [('UnadjustedLangevin/Convex/ColdTheorem.lean', 'A1.ula_bounds')], (
@@ -118,7 +119,7 @@ def verify_convex_ula_page(doc):
 
 
 def verify_preprint_files():
-    """The site ships a PDF and a LaTeX source for each of Projects 11 and 12."""
+    """The site ships a PDF and a LaTeX source for each of Projects 11, 12 and 13."""
     expected = {base + ext for base in PREPRINTS.values() for ext in ('.pdf', '.tex')}
     actual = set()
     for parent, directories, files in os.walk(ROOT):
@@ -148,6 +149,7 @@ def verify():
     sources,parsed,notes=load()
     from site_content import CONFIG
     from convex_ula_content import CONVEX_ULA_PAGE
+    from strong_convex_ula_content import STRONG_ULA_PAGE
     from strict_convex_ula_content import STRICT_ULA_PAGE
     from average_content import AVERAGE_PAGES
     from ipla_application_content import IPLA_APPLICATION_PAGES
@@ -170,7 +172,7 @@ def verify():
         if path not in cache:
             doc=Page();doc.feed(path.read_text());cache[path]=doc
         return cache[path]
-    outputs=[module_page(p) for p in sources]+[l+'/exposition/index.html' for l in CONFIG]+['index.html', CONVEX_ULA_PAGE, STRICT_ULA_PAGE]+list(supplement_pages)
+    outputs=[module_page(p) for p in sources]+[l+'/exposition/index.html' for l in CONFIG]+['index.html', STRONG_ULA_PAGE, STRICT_ULA_PAGE, CONVEX_ULA_PAGE]+list(supplement_pages)
     links=blocks=0
     for path in outputs:
         target=ROOT/path
@@ -185,15 +187,31 @@ def verify():
                        if path.startswith('docs/modules/') else None)
         overview = notes[source_path].get('overview') if source_path else None
         if path == 'index.html':
-            projects = {overview_page(lib) for lib in ALL_REPORTS} | {CONVEX_ULA_PAGE, STRICT_ULA_PAGE}
+            projects = {overview_page(lib) for lib in ALL_REPORTS} | {STRONG_ULA_PAGE, STRICT_ULA_PAGE, CONVEX_ULA_PAGE}
             proofs = {p + '#mathematical-proof' for p in projects}
             assert proofs <= set(doc.links), f'Missing homepage proof links: {proofs - set(doc.links)}'
             for project, base in PREPRINTS.items():
                 assert doc.links.count(base + '.pdf') == 1, f'Missing or repeated Project {project} PDF on homepage'
+            assert [i for i in doc.ids if i.endswith('-ula')] == [
+                'strong-convex-ula', 'strict-convex-ula', 'convex-ula'], 'Incorrect project order'
         elif path == CONVEX_ULA_PAGE:
+            assert 'Project 13' in ''.join(doc.text)
             verify_convex_ula_page(doc)
+        elif path == STRONG_ULA_PAGE:
+            verify_preprint_links(doc, 11, {'theorem.1', 'section.2'})
+            assert 'Project 11' in ''.join(doc.text)
+            assert {'main-results', 'assumption-a1', 'lean-statements', 'mathematical-proof',
+                    'constants', 'proof-map', 'verification', 'related-work'} <= set(doc.ids)
+            verify_proof_panels(doc, {'bias', 'step', 'count', 'fixed-target', 'matching'}, path)
+            assert [b['data-declaration'] for b in doc.blocks if b['data-role'] == 'statement'] == [
+                'A1.point_bounds', 'A1.step_cap', 'A1.count_bounds', 'A1.fixed_target', 'matching_from_point']
+            assert '../../docs/modules/UnadjustedLangevin/StrongConvex/Bias.html#decl-stationary_bias_lower' in doc.links
         elif path == STRICT_ULA_PAGE:
             verify_preprint_links(doc, 12, {'theorem.1', 'section.2', 'subsection.7.2'})
+            for proof in ('Projection.html#decl-projection_count', 'Rotation.html#decl-rotated_lower',
+                          'Product.html#decl-no_gap', 'Product.html#decl-unbounded_no_gap'):
+                assert '../../docs/modules/UnadjustedLangevin/StrictConvex/' + proof in doc.links, (
+                    f'Missing Project 12 example proof {proof}')
             assert [i for i in doc.ids if i.startswith('assumption-')] == [
                 'assumption-a1', 'assumption-a2'], 'Expected Project 12 assumptions A1 then A2'
             assert [i for i in doc.ids if i in {'assumption-a2', 'why-weaker', 'gap-class'}] == [
@@ -279,7 +297,7 @@ def verify():
                  'ProximalLangevin/exposition/proof.html']:
         assert parse(ROOT/path).robots==['index, follow'],f'Missing legacy search indexing metadata: {path}'
     verify_preprint_files()
-    print(f'Verified {len(sources)} module pages and both ULA preprints; '
+    print(f'Verified {len(sources)} module pages and all three ULA preprints; '
           f'{sum(len(d) for d in parsed.values())} explained declarations; '
           f'{blocks} exact source excerpts; {links} links/resources; {len(CONFIG)} standard overviews.')
 
