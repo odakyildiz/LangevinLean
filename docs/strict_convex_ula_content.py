@@ -15,11 +15,12 @@ INTRO = r"""
   <p class="subtitle">How much curvature does ULA need to match the dimension
   dependence of the strongly convex case?</p>
   <p>Strict convexity alone allows arbitrarily slow convergence, even from the mode.
-  A uniform lower bound on the midpoint gap at <strong>one fixed distance</strong>
-  suffices for a sharp worst-case count of order</p>
-  \[\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right).\]
-  <p>The lower example has zero curvature in one direction at its minimum.
-  In each dimension \(d\ge2\), the same example works for every tolerance up to \(\sqrt d/32\).</p>
+  Fix the mode \(c\) and choose <strong>any starting point</strong> \(x_0\).
+  A uniform midpoint gap at one fixed distance gives a sharp worst-case count of order</p>
+  \[\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
+  <p>The distance to the mode enters only through the logarithm. A translated Gaussian
+  shows why this distance matters. At the mode, the dimension dependence is sharp
+  even for a potential with zero curvature in one direction.</p>
   <p class="small">Preprint by Omer Deniz Akyildiz · <a href="preprint/strict-convex-ula.pdf">PDF</a>
   · <a href="preprint/strict-convex-ula.tex" download>LaTeX source</a>
   · <a href="preprint/strict-convex-ula.pdf#nameddest=theorem.1">Main result (Theorem 1)</a></p>
@@ -37,55 +38,63 @@ INTRO = r"""
   <h2>What the count measures</h2>
   <p>In dimension \(d\ge1\), let \(U:\mathbb R^d\to\mathbb R\) be strictly convex and differentiable, with
   \(L\)-Lipschitz gradient, \(L\gt0\), and \(Z=\int e^{-U(z)}\,dz\lt\infty\).
-  Write \(\pi(dz)=Z^{-1}e^{-U(z)}\,dz\) and let \(c\) minimize \(U\).
-  Start at \(X_0=x\) and use one positive step \(h\) throughout, with independent
+  Write \(\pi(dz)=Z^{-1}e^{-U(z)}\,dz\) and let \(c\) minimize \(U\), so \(c\) is the mode of \(\pi\).
+  Start at \(X_0=x_0\in\mathbb R^d\) and use one positive step \(h\) throughout, with independent
   standard Gaussian innovations.</p>
   \[X_{n+1}=X_n-h\nabla U(X_n)+\sqrt{2h}\,\xi_{n+1}.\]
   <p>As in <a href="convex.html#main-results">Project 11</a>, count one gradient evaluation per step.
   The <a href="../Convex/ColdMatching.lean">least count</a> is</p>
-  \[N_{U,x}(\varepsilon)=\min\{N:\exists h\gt0,\ \forall n\ge N,\quad
+  \[N_{U,x_0}(\varepsilon)=\min\{N:\exists h\gt0,\ \forall n\ge N,\quad
       W_2(\mathcal L(X_n),\pi)\le\varepsilon\}.\]
   <p>The tolerance is absolute Euclidean distance. A single early crossing does
   not suffice. For a <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#step-1">fixed target and point</a>,
-  the count is \(\Theta_{d,U,x}(\varepsilon^{-1}\log(1/\varepsilon))\) as
+  the count is \(\Theta_{d,U,x_0}(\varepsilon^{-1}\log(1/\varepsilon))\) as
   \(\varepsilon\downarrow0\). To compare dimensions, hold the indicated constants fixed.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Class</th><th>Start</th><th>Dependence on dimension and error</th></tr></thead>
     <tbody>
       <tr><td><a href="../../WassersteinMixing/exposition/index.html#main-results">Project 10</a> · \(C^2\) with \(\alpha I\preceq\nabla^2 U\preceq\beta I\) for fixed \(0\lt\alpha\le\beta\)</td>
-        <td>\(W_2(\delta_x,\pi)=O(\sqrt d)\)</td>
-        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)\)
+        <td>Any \(x_0\)</td>
+        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right)\)
         for \(0\lt\varepsilon\le\sqrt d/32\)</td></tr>
-      <tr><td>Strict convexity alone, \(L\le1\)</td><td>\(x=c\)</td>
+      <tr><td>Strict convexity alone, \(L\le1\)</td><td>\(x_0=c\)</td>
         <td><a href="#obstruction">Unbounded</a> even at fixed \(d,\varepsilon\)</td></tr>
       <tr><td>Strict convexity with a uniform midpoint gap at one distance</td>
-        <td>\(\|x-c\|\le K\sqrt d\)</td>
-        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\left(1+\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)\right)\)
+        <td>Any \(x_0\)</td>
+        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\left(1+\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right)\right)\)
         for \(0\lt\varepsilon\le\sqrt d\)</td></tr>
-      <tr><td>One flat direction and \(d-1\) Gaussian coordinates</td><td>\(x=c=0\)</td>
+      <tr><td><a href="#matching">Worst case</a> with mode \(c\), \(L=1\), gap at least \(2\) at distance \(8\)</td>
+        <td>Any \(x_0\)</td>
+        <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right)\)
+        for \(0\lt\varepsilon\le\sqrt d/32\)</td></tr>
+      <tr><td><a href="#flat-mode">One flat direction</a> and \(d-1\) Gaussian coordinates</td><td>\(x_0=c=0\)</td>
         <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)\)
         for \(d\ge2,\ 0\lt\varepsilon\le\sqrt d/32\)</td></tr>
     </tbody>
   </table></div>
   <p class="small">The comparison concerns powers and logarithms of dimension and accuracy.
   For absolute error \(\varepsilon\), use tolerance \(\sqrt\alpha\,\varepsilon\) in
-  <a href="../../WassersteinMixing/Theorem.lean">Project 10</a>. Its bias bound and the triangle
-  inequality give \(W_2(\delta_x,\pi_h)=O(\sqrt d)\) for the indicated start.
+  <a href="../../WassersteinMixing/Theorem.lean">Project 10</a>. The lower Hessian bound
+  and the Gibbs identity \(\mathbb E_\pi\langle\nabla U(Y),Y-c\rangle=d\) give
+  \(\mathbb E_\pi\|Y-c\|^2\le d/\alpha\). Its bias estimate and the triangle inequality
+  then give \(W_2(\delta_{x_0},\pi_h)=O(\sqrt d+\|x_0-c\|)\).
   That theorem also permits general initial laws with finite second moment.</p>
 </section>
 """
 
 # Each result is paired with the header extracted from the compiled source.
 RESULTS = [
-    ('one-scale', 'A uniform gap at one distance', 'Theorem', 'one_scale', r"""
+    ('one-scale', 'A uniform gap at one distance', 'Theorem', 'one_scale_from_point', r"""
 <p>Strict convexity makes the midpoint gap positive for every distinct pair.
 Assume in addition that some fixed \(\mu,R\gt0\) give the same lower bound
 at all locations and in all directions at distance \(R\).</p>
 \[\|x-y\|=R\quad\Longrightarrow\quad
 \frac{U(x)+U(y)}2-U\!\left(\frac{x+y}2\right)\ge\frac{\mu R^2}{4}.\]
-<p>For \(\|x-c\|\le K\sqrt d\) and \(0\lt\varepsilon\le\sqrt d\),</p>
-\[N_{U,x}(\varepsilon)\le C(L,\mu/2,R,K)\frac{\sqrt d}{\varepsilon}
-\left(1+\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right).\]
+<p>For every \(x_0\in\mathbb R^d\) and \(0\lt\varepsilon\le\sqrt d\),</p>
+\[N_{U,x_0}(\varepsilon)\le C\frac{\sqrt d}{\varepsilon}
+\left(1+\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right).\]
+<p>The <a href="#constants">constant</a> \(C=C(L,\mu/2,R)\) is independent of
+the dimension, mode and starting point.</p>
 <p>The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Gap.html">gap implies a gradient bound</a>
 with \(m=\mu/2\). For every \(\|u-v\|\ge R\),</p>
 \[\langle\nabla U(u)-\nabla U(v),u-v\rangle\ge m\|u-v\|^2.\]
@@ -94,40 +103,54 @@ with \(m=\mu/2\). For every \(\|u-v\|\ge R\),</p>
 satisfy the initial assumptions and this condition with \(m\gt0,\ R\ge0\).
 Conversely, it gives midpoint parameter \(m/4\) at distance \(2R\) when \(R\gt0\).</p>
 """),
-    ('matching', 'Matching worst-case counts', 'Theorem', 'matching', r"""
-<p>Take \(d\ge2\), \(L=1,\ m=1/2,\ R=4,\ K=1\). For \(0\lt\varepsilon\le\sqrt d/32\),
-the supremum over regular targets and starts within \(\sqrt d\) of their modes satisfies</p>
+    ('matching', 'Matching worst-case counts from any point', 'Theorem', 'matching_from_point', r"""
+<p>Fix \(d\ge1\) and any \(c,x_0\in\mathbb R^d\). Take the supremum over the
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#decl-gapClass">class of potentials</a>
+with mode \(c\), \(L=1\) and midpoint gap at least \(2\) at
+distance \(8\). These gap parameters are \(\mu=1/8,\ R=8\).
+For \(0\lt\varepsilon\le\sqrt d/32\),</p>
 \[\begin{aligned}
-\sup_{U,x} N_{U,x}(\varepsilon)&\ge\frac{\sqrt d}{128\varepsilon}
-\log\!\left(\frac{\sqrt d}{\varepsilon}\right),\\
-\sup_{U,x} N_{U,x}(\varepsilon)&\le 2C(1,1/2,4,1)\frac{\sqrt d}{\varepsilon}
-\log\!\left(\frac{\sqrt d}{\varepsilon}\right).
+\sup_U N_{U,x_0}(\varepsilon)&\ge\frac{\sqrt d}{32\varepsilon}
+\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right),\\
+\sup_U N_{U,x_0}(\varepsilon)&\le C_*\frac{\sqrt d}{\varepsilon}
+\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).
 \end{aligned}\]
-<p>One <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Witness.html">lower example</a>
-works for every such tolerance. With coordinates indexed from zero it is</p>
-\[V(z)=\tfrac12\|z\|^2-\sqrt{1+z_0^2}+1,\qquad x=0.\]
+<p>Here \(C_*=2C(1,1/16,8)\). The
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Translation.html#decl-translated_lower">translated Gaussian</a>
+with potential \(U_c(z)=\|z-c\|^2/2\) gives the lower bound for every start and tolerance
+in this range. Its midpoint gap at distance \(8\) equals \(8\).</p>
+<p>Holding \(x_0\) fixed while moving \(c\) arbitrarily far away makes the lower
+bound diverge. Thus taking the supremum over all modes would give
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Translation.html#decl-unbounded_from_point">infinite cost</a>
+even with these fixed smoothness and gap parameters.</p>
+"""),
+    ('flat-mode', 'Sharpness at a flat minimum', 'Witness', 'data', r"""
+<p>For \(d\ge2\), set \(x_0=c=0\). With coordinates indexed from zero, let</p>
+\[V(z)=\tfrac12\|z\|^2-\sqrt{1+z_0^2}+1.\]
+<p>For every \(0\lt\varepsilon\le\sqrt d/32\),</p>
+\[N_{V,0}(\varepsilon)\ge\frac{\sqrt d}{128\varepsilon}
+\log\!\left(\frac{\sqrt d}{\varepsilon}\right).\]
 <p>Along the first axis its derivative is \(s-s/\sqrt{1+s^2}\), whose ratio to \(s\)
 tends to zero. Thus no positive strong convexity modulus works. Nevertheless the
-midpoint gap at distance \(8\) is at least \(2\). Applying the
-<a href="#one-scale">one-distance bound</a> with \(\mu=1/8,\ R=8\) gives
-the same order for the class defined by that gap, with \(L=K=1\).
-Even if we restrict to targets without strong convexity and start at the minimum,
-the worst-case order is unchanged.</p>
+long-secant condition holds with \(m=1/2,\ R=4\), so the midpoint gap at distance
+\(8\) is at least \(2\). The <a href="#matching">upper bound</a> applies.
+At the mode the worst-case order therefore remains sharp even when we exclude
+all strongly convex potentials.</p>
 <p>For a second example, <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html">the radial potential</a>
 \((\sqrt{1+\|z\|^2}-1)^2/2\) has zero curvature in every direction at zero.
 The upper bound applies in all positive dimensions.</p>
 """),
-    ('bias', 'Stationary bias and convergence from a point', 'Bounds', 'Regular.bounds', r"""
+    ('bias', 'Stationary bias and convergence from a point', 'Point', 'Regular.point_bounds', r"""
 <p>For every regular target and \(0\lt h\le H=\min(1/2,1/(4L))\),
 there is a unique invariant probability law \(\pi_h\). Its bias satisfies</p>
 \[b h\sqrt d\ \le\ W_2(\pi_h,\pi)\ \le\ B h\sqrt d.\]
-<p>For every start with \(\|x-c\|\le K\sqrt d\),</p>
-\[W_2(\mathcal L(X_n),\pi_h)\le A\sqrt d\, e^{-rnh}.\]
+<p>For every \(x_0\in\mathbb R^d\) and \(n\ge0\),</p>
+\[W_2(\mathcal L(X_n),\pi_h)\le A(\sqrt d+\|x_0-c\|)\,e^{-rnh}.\]
 <p>The triangle inequality therefore gives, for every integer \(N\ge0\),</p>
 \[\sup_{n\ge N}W_2(\mathcal L(X_n),\pi)
- \le \sqrt d\left(Ae^{-rNh}+Bh\right).\]
-<p>Only \(A\) depends on \(K\). The <a href="#constants">coefficients</a> are
-independent of the dimension and the particular target when \(L,m,R,K\) are fixed.</p>
+ \le A(\sqrt d+\|x_0-c\|)e^{-rNh}+Bh\sqrt d.\]
+<p>The <a href="#constants">coefficients</a> depend only on \(L,m,R\).
+The starting point affects only the decaying term.</p>
 """),
     ('necessary', 'What every point start requires', 'Count', 'Regular.count_lower', r"""
 <p>For each regular target set \(S=R^2+2/m\) and \(D=4L(\sqrt S+1)^3\).
@@ -136,12 +159,12 @@ accuracy must satisfy \(h\le D\varepsilon/\sqrt d\).</p>
 <p>For any deterministic starting point, if</p>
 \[\frac{\varepsilon}{\sqrt d}\le
  \min\!\left(1,\frac{1}{LD},\frac{1}{2\sqrt L}\right),\]
-<p>then \(N_{U,x}(\varepsilon)\ge\frac{\sqrt d}{8LD\varepsilon}\).
+<p>then \(N_{U,x_0}(\varepsilon)\ge\frac{\sqrt d}{8LD\varepsilon}\).
 This lower bound is uniform over the class. The extra logarithm in the
 <a href="#matching">sharp worst-case bound</a> comes from an explicit example.</p>
 """),
     ('obstruction', 'Why qualitative strictness is insufficient', 'Obstruction', 'flatAxis_matching', r"""
-<p>In dimension \(d=k+2\), take \(v\ge d\), \(x=0\) and</p>
+<p>In dimension \(d=k+2\), take \(v\ge d\), \(x_0=0\) and</p>
 \[U_v(z)=\frac{z_0^2}{2v}+\frac12\sum_{i=1}^{d-1}z_i^2.\]
 <p>The optimal gradient Lipschitz constant is one. The smallest precision is \(1/v\).
 For \(0\lt\varepsilon\le1/8\), define
@@ -161,21 +184,22 @@ CONSTANTS = r"""
 <section class="section" id="constants">
 <h2>Choosing a step and a count</h2>
 <p>For \(0\lt\varepsilon\le\sqrt d\), reserve at most half the tolerance for
-bias. With the following fixed step, every iterate from \(N\) onward meets the tolerance.</p>
+bias. The same step works for every starting point. Only the count depends on \(x_0\).
+Every iterate from \(N\) onward meets the tolerance with</p>
 \[h=\min\!\left(H,\frac{\varepsilon}{2B\sqrt d}\right),\qquad
-N=\left\lceil\frac{1}{rh}\log\!\left(\frac{A\sqrt d}{\varepsilon-Bh\sqrt d}\right)\right\rceil_+.\]
+N=\left\lceil\frac{1}{rh}\log\!\left(\frac{A(\sqrt d+\|x_0-c\|)}{\varepsilon-Bh\sqrt d}\right)\right\rceil_+.\]
 <p>Here \(\lceil z\rceil_+=\max(0,\lceil z\rceil)\).
-The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Count.html#decl-Regular.sufficient">integer certificate</a>
+The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Point.html#decl-Regular.sufficient_from_point">integer certificate</a>
 is sufficient. The optimal count can be smaller.</p>
 <details class="statement-context"><summary>Explicit coefficients in the bounds</summary>
 <p>For the long-secant parameters \(m,R\), define</p>
 \[S=R^2+2/m,\qquad T=1+64R^2+15/m,\qquad
 \delta=\frac{1}{4+40L(T+2)/7},\qquad q=1-\frac{3\delta}{5(T+1)}.\]
 \[H=\min\{1/2,1/(4L)\},\quad r=-\tfrac14\log q,\quad
- A=\frac{2\sqrt{K^2+S}}{\sqrt q},\qquad b=\frac{1}{4LS^{3/2}}.\]
+ A=\frac{2\sqrt{1+S}}{\sqrt q},\qquad b=\frac{1}{4LS^{3/2}}.\]
 <p>With \(\beta=4\delta/5\) and \(G=L[(3L^2)^{1/4}+\sqrt2\,3^{1/4}]\), take</p>
 \[B=\frac{4\sqrt2(1+2L)G\sqrt{1+\beta e^2}}{1-\sqrt q},
-\qquad C(L,m,R,K)=1+\frac{\max(1/H,2B)\max(1,\log(2A))}{r}.\]
+\qquad C(L,m,R)=1+\frac{\max(1/H,2B)\max(1,\log(2A))}{r}.\]
 <p>These constants are conservative. The proof controls their dimension dependence,
 without optimizing their numerical values.</p>
 </details>
@@ -223,9 +247,35 @@ stationary Euler step give</p>
 <p>Both laws have second moment about \(c\) at most \(Sd\). Cauchy–Schwarz gives
 \(\mathbb E_{\pi_h}\|\nabla U\|^2\ge d/S\), and the difference between the
 expectations of \(J\) is at most \(2L\sqrt{Sd}\,W_2(\pi_h,\pi)\).
-This yields the lower bias. Coupling the start to \(\pi_h\) and using the
-same moment estimate gives the transient prefactor \(A\sqrt d\).</p>
-<h3>5. The Gaussian coordinates force the logarithm</h3>
+This yields the lower bias.</p>
+<h3>5. Keep the initial distance explicit</h3>
+<p>Couple the chain from \(x_0\) to one starting in \(\pi_h\).
+The second moment bound and the contraction estimate give the transient prefactor</p>
+\[\frac{2}{\sqrt q}\sqrt{\|x_0-c\|^2+Sd}
+\ \le\ A(\sqrt d+\|x_0-c\|).\]
+<p>Solving the <a href="#bias">error bound</a> for \(N\) gives the
+<a href="#constants">step and count</a>. Since \(\varepsilon-Bh\sqrt d\ge\varepsilon/2\)
+and \(1/h\le\max(1/H,2B)\sqrt d/\varepsilon\),
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rounding.html">rounding up</a>
+adds at most one step to the positive part of the real-valued bound.
+This gives the <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Point.html#decl-Regular.count_from_point">count from any point</a>.</p>
+<h3>6. A translated Gaussian forces the distance term</h3>
+<p>For \(U_c(z)=\|z-c\|^2/2\), steps \(h\ge2\) have unbounded second moments.
+For \(0\lt h\lt2\), the mean displacement and covariance at step \(N\) are</p>
+\[(1-h)^N(x_0-c),\qquad \frac{1-(1-h)^{2N}}{1-h/2}\,I_d.\]
+<p>The limiting standard deviation \((1-h/2)^{-1/2}\) exceeds one by at least
+\(h/4\), so persistent accuracy requires \(h\sqrt d\le4\varepsilon\).
+When \(\varepsilon\le\sqrt d/32\), this gives \(h\le1/8\).
+At step \(N\), the mean and the centered root mean square radius must each
+be within \(\varepsilon\) of their target values. Thus</p>
+\[\|x_0-c\|(1-h)^N\le\varepsilon,\qquad \sqrt d(1-h)^{2N}\le4\varepsilon.\]
+<p>Adding gives \((\sqrt d+\|x_0-c\|)(1-h)^{2N}\le5\varepsilon\).
+Since \(-\log(1-h)\le2h\) and \((\sqrt d+\|x_0-c\|)/\varepsilon\ge32\gt5^2\),</p>
+\[8hN\ge\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
+<p>Combining this with the step restriction proves the
+<a href="#matching">lower bound</a>. The upper bound follows from
+<a href="#one-scale">the midpoint gap</a> because the logarithm is at least one.</p>
+<h3>7. Sharpness when the curvature vanishes at the mode</h3>
 <p>For \(V\), project away the first coordinate. With \(a=\sqrt{d-1}\), the
 remaining root mean square radius at step \(n\) is
 \(a\sqrt{(1-(1-h)^{2n})/(1-h/2)}\) for \(0\lt h\lt2\).
@@ -234,6 +284,17 @@ forces \(ha\le4\varepsilon\). At the proposed count \(N\), the same comparison
 requires \((1-h)^{2N}\le4\varepsilon/a\). These conditions give the
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/WitnessBlock.html">Gaussian block lower bound</a>.
 Since \(a\ge\sqrt d/2\), it gives the stated constant \(1/128\) in full dimension.</p>
+<p>For arbitrary \(x_0,c\) in dimension \(d\ge2\), choose a unit vector \(e\) perpendicular to
+\(x_0-c\). Rotate and translate the example to</p>
+\[V_{c,e}(z)=\tfrac12\|z-c\|^2-\sqrt{1+\langle e,z-c\rangle^2}+1.\]
+<p>Its Gaussian block on \(e^\perp\) carries the full initial displacement. The preceding
+mean and variance estimates give \(h\le 8\varepsilon/\sqrt d\) and
+\((\sqrt d+\|x_0-c\|)(1-h)^{2N}\le9\varepsilon\). Since \(9^3\le32^2\),
+for \(0\lt\varepsilon\le\sqrt d/32\) this yields</p>
+\[N_{V_{c,e},x_0}(\varepsilon)\ge\frac{\sqrt d}{96\varepsilon}
+\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
+<p>The <a href="preprint/strict-convex-ula.pdf#nameddest=subsection.6.3">preprint proves this rotation argument</a>.
+Lean verifies the flat example at its mode and the Gaussian bound for every displacement.</p>
 <p>For comparison, the <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Lower.html">unit Gaussian</a>
 at unit starting displacement gives a lower bound of
 \(\frac{\sqrt d}{32\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\)
@@ -254,11 +315,14 @@ NODES = [
     ('Bounds', 'Stationary and transient errors', 'Extract the dimension factor', ['Contraction', 'Mixing', 'Moment']),
     ('Gap', 'Strictness at one distance', 'From midpoint gaps to long secants', ['Smoothing']),
     ('WitnessBlock', 'Projected radius', 'Necessary time and step', []),
-    ('Count', 'Least count', 'Normalize the tolerance before rounding', ['Bounds']),
-    ('Obstruction', 'An arbitrarily slow Gaussian', 'Test qualitative strictness alone', []),
-    ('Witness', 'A sharp lower bound', 'Start at the mode', ['WitnessTarget', 'WitnessBlock']),
+    ('Count', 'Necessary step and count', 'Use the second moment bound', ['Bounds']),
     ('Lower', 'The isotropic Gaussian', 'Compare with a unit displacement', []),
-    ('Theorem', 'Matching orders', 'Fix the regularity constants', ['Count', 'Gap', 'Witness']),
+    ('Rounding', 'Integer count', 'Keep the distance in the logarithm', []),
+    ('Point', 'Any starting point', 'Separate bias and initial distance', ['Count', 'Rounding']),
+    ('Translation', 'Translated Gaussian', 'Track both mean and variance', ['Bounds', 'Gap', 'Lower']),
+    ('Witness', 'A sharp lower bound', 'Start at a flat minimum', ['WitnessTarget', 'WitnessBlock']),
+    ('Obstruction', 'An arbitrarily slow Gaussian', 'Test qualitative strictness alone', []),
+    ('Theorem', 'Matching orders', 'Fix the mode and starting point', ['Point', 'Gap', 'Translation']),
 ]
 
 

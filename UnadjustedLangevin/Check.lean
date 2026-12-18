@@ -567,6 +567,15 @@ standard logical axioms, never on `sorryAx` or an added mathematical axiom. -/
 #print axioms ULA.StrictConvex.Regular.count_upper
 #print axioms ULA.StrictConvex.Regular.step_cap
 #print axioms ULA.StrictConvex.Regular.count_lower
+#print axioms ULA.StrictConvex.point_count_bound
+#print axioms ULA.StrictConvex.Regular.point_bounds
+#print axioms ULA.StrictConvex.Regular.sufficient_from_point
+#print axioms ULA.StrictConvex.Regular.count_from_point
+#print axioms ULA.StrictConvex.translated_regular
+#print axioms ULA.StrictConvex.translated_lower
+#print axioms ULA.StrictConvex.unbounded_from_point
+#print axioms ULA.StrictConvex.one_scale_from_point
+#print axioms ULA.StrictConvex.matching_from_point
 #print axioms ULA.StrictConvex.one_scale
 #print axioms ULA.StrictConvex.flatCore_data
 #print axioms ULA.StrictConvex.gaussian_lower

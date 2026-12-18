@@ -50,13 +50,16 @@ can be held fixed as dimension grows. Even for a gradient with Lipschitz constan
 at most one, [strict convexity alone](UnadjustedLangevin/exposition/strict-convex.html#obstruction)
 permits arbitrarily large counts in fixed dimension from the mode.
 A uniform positive midpoint gap at one fixed distance suffices to recover
-the strongly convex dimension dependence. For fixed smoothness and gap parameters
-and starts within $K\sqrt d$ of the mode, the stationary bias is of order
-$h\sqrt d$ for small steps. The [matching bounds](UnadjustedLangevin/exposition/strict-convex.html#matching)
-give worst-case cost $\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d}{\varepsilon}\right)\right)$
-for $0<\varepsilon\le\sqrt d/32$ and $d\ge2$
-in an explicit normalized class. The lower example starts at its minimum and
-has no positive strong convexity modulus.
+the strongly convex dimension dependence. With fixed smoothness and gap parameters
+the stationary bias is of order $h\sqrt d$ for small steps.
+Fix the mode $c$ and choose any starting point $x_0$. For a 1-Lipschitz gradient
+and a midpoint gap of at least 2 at distance 8, the
+[matching bounds](UnadjustedLangevin/exposition/strict-convex.html#matching)
+give worst-case cost
+$\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\lVert x_0-c\rVert}{\varepsilon}\right)\right)$
+for $d\ge1$ and $0<\varepsilon\le\sqrt d/32$. A translated Gaussian shows why
+the distance to the mode matters. For $d\ge2$, the rate at the mode is sharp
+even among potentials with [zero curvature along one axis](UnadjustedLangevin/exposition/strict-convex.html#flat-mode).
 
 ## Clone and compile
 

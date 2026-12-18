@@ -362,7 +362,7 @@ def project_document(notes, catalog=None):
            f'<article class="landing-card" id="strict-convex-ula"><span class="entry-index" aria-hidden="true">{len(cards) + 2:02}</span>'
            '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
            f'<h2><a href="{STRICT_ULA_PAGE}">Unadjusted Langevin under Strict Convexity</a></h2>'
-           '<p>A uniform midpoint gap at one distance gives matching worst-case counts, even for targets with zero curvature at the mode.</p></div>'
+           '<p>A uniform midpoint gap at one distance gives matching worst-case counts from any starting point. The distance to the mode enters only through a logarithm.</p></div>'
            '<div class="entry-meta"><p class="entry-source"><a href="UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf">Preprint (PDF)</a></p>'
            '<p class="card-scope">Strict convexity alone allows arbitrarily slow convergence even in fixed dimension.</p>'
            f'<p><a href="{STRICT_ULA_PAGE}#mathematical-proof">Read the proof</a> · '

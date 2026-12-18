@@ -514,10 +514,13 @@ async function projectLinks(page, viewport) {
     'Strictly convex ULA is contribution 12 and links to its preprint, matching bounds and counterexample');
   await strictCard.locator('h2 a').click();
   await page.waitForURL(url => url.pathname === '/' + strictPage);
-  check(await page.locator('#matching pre[data-declaration="matching"]').count() === 1 &&
+  check(await page.locator('#one-scale pre[data-declaration="one_scale_from_point"]').count() === 1 &&
+    await page.locator('#matching pre[data-declaration="matching_from_point"]').count() === 1 &&
+    await page.locator('#flat-mode pre[data-declaration="data"]').count() === 1 &&
+    await page.locator('#bias pre[data-declaration="Regular.point_bounds"]').count() === 1 &&
     await page.locator('#obstruction pre[data-declaration="flatAxis_matching"]').count() === 1 &&
     await page.locator('#mathematical-proof .katex-display').count() > 0,
-    'Project 12 pairs both results with their exact Lean statements and renders offline formulas');
+    'Project 12 pairs arbitrary-start bounds and examples with their exact Lean statements and renders offline formulas');
   await checkProofLinks(page);
   await verifyPreprint(page, viewport, 12);
   check(await page.locator('.hero a[href="preprint/strict-convex-ula.pdf#nameddest=theorem.1"]').count() === 1,
