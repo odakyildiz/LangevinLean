@@ -13,9 +13,15 @@ error criterion from [Project 11](exposition/convex.html). In the namespace
 `ULA.StrictConvex`, [the main theorems](StrictConvex/Theorem.lean) show
 that [A1 and A2](exposition/strict-convex.html#main-results) give the strongly
 convex dimension dependence. A2 requires a uniform positive midpoint gap at
-one distance. Fix the mode $c$ and any starting
-point $x_0$. Over targets with 1-Lipschitz gradient and a midpoint gap of at
-least 2 at distance 8, the sharp worst-case count is
+one distance. Requiring the same quadratic coefficient at
+[every distance](StrictConvex/Gap.lean) is equivalent to strong convexity.
+The [worked example](exposition/strict-convex.html#why-weaker) has gap at
+least four at distance eight and zero curvature at the origin.
+Lean proves [the separation in every positive dimension](StrictConvex/Example.lean).
+
+Fix the mode $c$ and any starting point $x_0$. Over targets with 1-Lipschitz
+gradient and a midpoint gap of at least 2 at distance 8, the sharp worst-case
+count is
 $\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\lVert x_0-c\rVert}{\varepsilon}\right)\right)$
 for $d\ge1$ and $0<\varepsilon\le\sqrt d/32$.
 The [step](StrictConvex/Point.lean) works for every start.

@@ -53,8 +53,11 @@ allows arbitrarily large counts from the mode in fixed dimension.
 proves this with a Gaussian example and an example that fails the gap condition at every distance.
 [A2](UnadjustedLangevin/exposition/strict-convex.html#assumption-a2) adds a common positive
 midpoint gap at one distance and recovers the strongly convex dimension dependence.
-With fixed smoothness and gap parameters
-the stationary bias is of order $h\sqrt d$ for small steps.
+The example $U(x)=x^2/2-\sqrt{1+x^2}+1$ shows
+[why A2 is weaker than strong convexity](UnadjustedLangevin/exposition/strict-convex.html#why-weaker).
+Its midpoint gap is at least four for every pair eight units apart, yet its curvature vanishes at zero.
+With fixed smoothness and gap parameters the stationary bias is of order
+$h\sqrt d$ for small steps.
 Fix the mode $c$ and choose any starting point $x_0$. For a 1-Lipschitz gradient
 and a midpoint gap of at least 2 at distance 8, the
 [matching bounds](UnadjustedLangevin/exposition/strict-convex.html#matching)

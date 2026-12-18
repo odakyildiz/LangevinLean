@@ -128,4 +128,71 @@ theorem LongSecants.midpointGap (hs : LongSecants U μ R) (hconv : ConvexOn ℝ 
     real_inner_smul_right, inner_sub_left] at h
   linarith only [h, hx, hy, hc]
 
+/-- A strong convexity modulus controls the midpoint gap at every distance. -/
+theorem strongConvex_midpointGap {α : ℝ} (hs : StrongConvexOn univ α U) (R : ℝ) :
+    MidpointGap U (α / 2) R := by
+  intro x y hxy
+  have h := hs.2 (mem_univ x) (mem_univ y) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+  have hm : midpoint ℝ x y = (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y := by
+    rw [midpoint_eq_smul_add, invOf_eq_inv]
+    module
+  rw [← hm, smul_eq_mul, smul_eq_mul, hxy] at h
+  linarith only [h]
+
+/-- Requiring the same quadratic gap coefficient at all positive distances
+recovers strong convexity. Along each chord the continuous midpoint-convex
+remainder attains its maximum deviation from the chord at an endpoint. -/
+theorem strongConvex_iff_all_midpointGaps (hU : Continuous U) :
+    StrongConvexOn univ (2 * μ) U ↔ ∀ R : ℝ, 0 < R → MidpointGap U μ R := by
+  constructor
+  · intro hs R _
+    simpa only [mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0)] using
+      strongConvex_midpointGap hs R
+  intro hg
+  rw [strongConvexOn_iff_convex, mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
+  let F := fun z : E ↦ U z - μ * ‖z‖ ^ 2
+  have hmid (x y : E) : F (midpoint ℝ x y) ≤ (F x + F y) / 2 := by
+    by_cases he : x = y
+    · rw [he, midpoint_self]
+      linarith
+    have h := hg ‖x - y‖ (norm_pos_iff.mpr (sub_ne_zero.mpr he)) x y rfl
+    unfold F
+    rw [midpoint_eq_smul_add, invOf_eq_inv, norm_smul, Real.norm_of_nonneg (by positivity),
+      mul_pow, norm_add_sq_real]
+    rw [midpoint_eq_smul_add, invOf_eq_inv, norm_sub_sq_real] at h
+    linarith only [h]
+  refine ⟨convex_univ, ?_⟩
+  intro x _ y _ a b ha hb hab
+  let z (s : ℝ) := s • x + (1 - s) • y
+  let D (s : ℝ) := F (z s) - (s * F x + (1 - s) * F y)
+  have hd (u v : ℝ) : D ((u + v) / 2) ≤ (D u + D v) / 2 := by
+    have hz : z ((u + v) / 2) = midpoint ℝ (z u) (z v) := by
+      rw [midpoint_eq_smul_add, invOf_eq_inv]
+      unfold z
+      module
+    unfold D
+    rw [hz]
+    linarith only [hmid (z u) (z v)]
+  have hc : Continuous D := by unfold D z F; fun_prop
+  obtain ⟨s, hs, hmax⟩ := isCompact_Icc.exists_isMaxOn
+    (nonempty_Icc.mpr (zero_le_one : (0 : ℝ) ≤ 1)) hc.continuousOn
+  have hbound : D s ≤ 0 := by
+    rcases le_total (2 * s) 1 with h | h
+    · have h₀ : D 0 = 0 := by simp [D, z]
+      have h₂ : D (2 * s) ≤ D s := hmax (show 2 * s ∈ Icc (0 : ℝ) 1 from
+        ⟨by linarith only [hs.1], h⟩)
+      have hm := hd 0 (2 * s)
+      rw [show (0 + 2 * s) / 2 = s by ring] at hm
+      linarith only [hm, h₀, h₂]
+    · have h₁ : D 1 = 0 := by simp [D, z]
+      have h₂ : D (2 * s - 1) ≤ D s := hmax (show 2 * s - 1 ∈ Icc (0 : ℝ) 1 from
+        ⟨by linarith only [h], by linarith only [hs.2]⟩)
+      have hm := hd (2 * s - 1) 1
+      rw [show (2 * s - 1 + 1) / 2 = s by ring] at hm
+      linarith only [hm, h₁, h₂]
+  have ha' : D a ≤ D s := hmax (show a ∈ Icc (0 : ℝ) 1 from ⟨ha, by linarith⟩)
+  rw [show b = 1 - a by linarith, smul_eq_mul, smul_eq_mul]
+  exact sub_nonpos.mp (ha'.trans hbound)
+
 end ULA.StrictConvex

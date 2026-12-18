@@ -519,10 +519,15 @@ async function projectLinks(page, viewport) {
     await page.locator('#assumption-a1 + #assumption-a2 .katex-display').count() === 1 &&
     await page.locator('#assumption-a2 .katex-display').evaluate(
       el => el.scrollWidth <= el.clientWidth + 1) &&
-    await page.locator('#gap-class').count() === 1 &&
     await page.locator('#one-scale #long-secants').count() === 1 &&
     await page.locator('#obstruction a[href$="#decl-flatAxis_gap_cap"]').count() === 1,
     'Project 12 states A1 and the uniform midpoint gap A2 before deriving the long-secant bound');
+  check(await page.locator('#assumption-a2 + #why-weaker + #gap-class').count() === 1 &&
+    await page.locator('#why-weaker a[href$="Example.html#decl-flatCore_midpoint"]').count() === 1 &&
+    await page.locator('#why-weaker a[href$="Example.html#decl-flatCore_separates"]').count() === 1 &&
+    await page.locator('#why-weaker .katex-display').evaluateAll(displays =>
+      displays.length > 0 && displays.every(el => el.scrollWidth <= el.clientWidth + 1)),
+    'Project 12 explains A2 with a readable worked example before defining the normalized class');
   check(await page.locator('#one-scale pre[data-declaration="one_scale_from_point"]').count() === 1 &&
     await page.locator('#matching pre[data-declaration="matching_from_point"]').count() === 1 &&
     await page.locator('#flat-mode pre[data-declaration="data"]').count() === 1 &&
