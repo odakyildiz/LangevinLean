@@ -47,10 +47,13 @@ show why the constants depend on the target.
 
 [Project 12](UnadjustedLangevin/exposition/strict-convex.html) asks which constants
 can be held fixed as dimension grows. Even for a gradient with Lipschitz constant
-at most one, [strict convexity alone](UnadjustedLangevin/exposition/strict-convex.html#obstruction)
-permits arbitrarily large counts in fixed dimension from the mode.
-A uniform positive midpoint gap at one fixed distance suffices to recover
-the strongly convex dimension dependence. With fixed smoothness and gap parameters
+at most one, [strict convexity under A1](UnadjustedLangevin/exposition/strict-convex.html#assumption-a1)
+allows arbitrarily large counts from the mode in fixed dimension.
+[Section 2 of the preprint](UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf#nameddest=section.2)
+proves this with a Gaussian example and an example that fails the gap condition at every distance.
+[A2](UnadjustedLangevin/exposition/strict-convex.html#assumption-a2) adds a common positive
+midpoint gap at one distance and recovers the strongly convex dimension dependence.
+With fixed smoothness and gap parameters
 the stationary bias is of order $h\sqrt d$ for small steps.
 Fix the mode $c$ and choose any starting point $x_0$. For a 1-Lipschitz gradient
 and a midpoint gap of at least 2 at distance 8, the

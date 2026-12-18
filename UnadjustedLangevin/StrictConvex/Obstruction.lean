@@ -1,4 +1,5 @@
 import UnadjustedLangevin.Convex.DiagRateCount
+import UnadjustedLangevin.StrictConvex.Gap
 
 set_option linter.style.header false
 
@@ -335,5 +336,30 @@ theorem flatAxis_secants (hv : 1 ≤ v) (m R : ℝ) :
     simp only [PiLp.sub_apply, U, flatAxis, potential_gradient, RCLike.inner_apply, conj_trivial,
       ← mul_sub, sub_sub_sub_cancel_right]
     exact (mul_le_mul_of_nonneg_right hmi (sq_nonneg (x i - y i))).trans_eq (by ring)
+
+/-- The chord from zero along the first coordinate has gap R²/(8v). -/
+theorem flatAxis_midpoint (hv : 1 ≤ v) {R : ℝ} (hR : 0 < R) :
+    let U := flatAxis k v
+    let e : E k := EuclideanSpace.single 0 R
+    ‖0 - e‖ = R ∧ (U 0 + U e) / 2 - U (midpoint ℝ 0 e) = R ^ 2 / (8 * v) := by
+  intro U e
+  constructor
+  · rw [zero_sub, norm_neg]
+    simpa only [Real.norm_of_nonneg hR.le] using PiLp.norm_single 2
+      (fun _ : Fin (k + 2) ↦ ℝ) (0 : Fin (k + 2)) R
+  · have hv₀ := zero_lt_one.trans_le hv
+    rw [midpoint_eq_smul_add, zero_add, invOf_eq_inv]
+    simp [U, flatAxis, potential, flatPrecision, e, EuclideanSpace.single, PiLp.single_apply]
+    field_simp
+    ring
+
+/-- At any positive separation, the midpoint parameter is at most 1/(2v). -/
+theorem flatAxis_gap_cap (hv : 1 ≤ v) {μ R : ℝ} (hR : 0 < R)
+    (hg : MidpointGap (flatAxis k v) μ R) : μ ≤ 1 / (2 * v) := by
+  obtain ⟨hd, he⟩ := flatAxis_midpoint k hv hR
+  have h := (hg _ _ hd).trans_eq he
+  have hv₀ := zero_lt_one.trans_le hv
+  field_simp at h ⊢
+  linarith only [h]
 
 end ULA.StrictConvex

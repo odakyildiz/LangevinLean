@@ -514,6 +514,15 @@ async function projectLinks(page, viewport) {
     'Strictly convex ULA is contribution 12 and links to its preprint, matching bounds and counterexample');
   await strictCard.locator('h2 a').click();
   await page.waitForURL(url => url.pathname === '/' + strictPage);
+  const assumptions = await page.locator('#main-results > .paper-assumption strong').allTextContents();
+  check(assumptions.join(' ') === 'A1. A2.' &&
+    await page.locator('#assumption-a1 + #assumption-a2 .katex-display').count() === 1 &&
+    await page.locator('#assumption-a2 .katex-display').evaluate(
+      el => el.scrollWidth <= el.clientWidth + 1) &&
+    await page.locator('#gap-class').count() === 1 &&
+    await page.locator('#one-scale #long-secants').count() === 1 &&
+    await page.locator('#obstruction a[href$="#decl-flatAxis_gap_cap"]').count() === 1,
+    'Project 12 states A1 and the uniform midpoint gap A2 before deriving the long-secant bound');
   check(await page.locator('#one-scale pre[data-declaration="one_scale_from_point"]').count() === 1 &&
     await page.locator('#matching pre[data-declaration="matching_from_point"]').count() === 1 &&
     await page.locator('#flat-mode pre[data-declaration="data"]').count() === 1 &&
@@ -523,8 +532,10 @@ async function projectLinks(page, viewport) {
     'Project 12 pairs arbitrary-start bounds and examples with their exact Lean statements and renders offline formulas');
   await checkProofLinks(page);
   await verifyPreprint(page, viewport, 12);
-  check(await page.locator('.hero a[href="preprint/strict-convex-ula.pdf#nameddest=theorem.1"]').count() === 1,
-    'Project 12 links directly to Theorem 1 in the PDF');
+  check(await page.locator('.hero a[href="preprint/strict-convex-ula.pdf#nameddest=theorem.1"]').count() === 1 &&
+    await page.locator('#obstruction a[href="preprint/strict-convex-ula.pdf#nameddest=section.2"]').count() === 1 &&
+    await page.locator('#mathematical-proof a[href="preprint/strict-convex-ula.pdf#nameddest=subsection.7.2"]').count() === 1,
+    'Project 12 links to Theorem 1, the counterexample and the rotation argument in the PDF');
   await noPageOverflow(page);
   await page.locator('.breadcrumb a').first().click();
   await page.waitForURL(url => url.pathname === '/index.html');

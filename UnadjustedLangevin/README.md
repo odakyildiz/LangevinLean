@@ -11,8 +11,9 @@ stated assumptions on the potential.
 [Project 12](exposition/strict-convex.html) uses the persistent absolute Wasserstein
 error criterion from [Project 11](exposition/convex.html). In the namespace
 `ULA.StrictConvex`, [the main theorems](StrictConvex/Theorem.lean) show
-that a uniform positive midpoint gap at a single fixed distance suffices for
-the strongly convex dimension dependence. Fix the mode $c$ and any starting
+that [A1 and A2](exposition/strict-convex.html#main-results) give the strongly
+convex dimension dependence. A2 requires a uniform positive midpoint gap at
+one distance. Fix the mode $c$ and any starting
 point $x_0$. Over targets with 1-Lipschitz gradient and a midpoint gap of at
 least 2 at distance 8, the sharp worst-case count is
 $\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\lVert x_0-c\rVert}{\varepsilon}\right)\right)$
@@ -22,8 +23,10 @@ A [translated Gaussian](StrictConvex/Translation.lean) forces the logarithmic
 dependence on distance. In dimensions $d\ge2$, a
 [strictly convex example](StrictConvex/Witness.lean) attains the rate from
 its mode with zero curvature along one axis there.
-Without a quantitative assumption, [Gaussian examples](StrictConvex/Obstruction.lean)
-give unbounded costs even in fixed dimension.
+Under A1 alone, [Section 2](exposition/preprint/strict-convex-ula.pdf#nameddest=section.2)
+shows why the cost can be unbounded even from the mode in fixed dimension.
+The [Gaussian example](StrictConvex/Obstruction.lean) forces the gap parameter
+to satisfy $\mu\le 1/(2v)$ at every distance as the variance $v$ grows.
 
 ## Build and inspect
 

@@ -193,8 +193,13 @@ def verify():
         elif path == CONVEX_ULA_PAGE:
             verify_convex_ula_page(doc)
         elif path == STRICT_ULA_PAGE:
-            verify_preprint_links(doc, 12, {'theorem.1', 'subsection.6.3'})
-            assert {'main-results', 'lean-statements', 'mathematical-proof', 'proof-map',
+            verify_preprint_links(doc, 12, {'theorem.1', 'section.2', 'subsection.7.2'})
+            assert [i for i in doc.ids if i.startswith('assumption-')] == [
+                'assumption-a1', 'assumption-a2'], 'Expected Project 12 assumptions A1 then A2'
+            assert {'#assumption-a1', '#assumption-a2', '#long-secants',
+                    '../../docs/modules/UnadjustedLangevin/StrictConvex/Obstruction.html#decl-flatAxis_gap_cap'
+                    } <= set(doc.links), 'Missing Project 12 assumption or midpoint counterexample link'
+            assert {'main-results', 'gap-class', 'long-secants', 'lean-statements', 'mathematical-proof', 'proof-map',
                     'constants', 'verification'} <= set(doc.ids), 'Missing strict convexity section'
             verify_proof_panels(doc, {'one-scale', 'matching', 'flat-mode', 'bias', 'necessary', 'obstruction'}, path)
             statements = [block['data-declaration'] for block in doc.blocks if block['data-role'] == 'statement']
