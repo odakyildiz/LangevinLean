@@ -25,7 +25,7 @@ The three projects share one preprint, *Matching Wasserstein Bounds for the Unad
 
 ### Project 11 · Strong convexity
 
-Assumption 1 requires $m$-strong convexity and an $L$-Lipschitz gradient for $m,L>0$.
+A1 requires $m$-strong convexity and an $L$-Lipschitz gradient for $m,L>0$.
 [These conditions](StrongConvex/Contraction.lean) imply a finite Gibbs
 partition function and a unique mode $x_\star$. For $0<h\le\min(1,1/L)$ the
 [main bounds](StrongConvex/Counts.lean) give a unique invariant law $\pi_h$ and
@@ -44,10 +44,10 @@ and $L=1$ includes a logarithm and matches the expression below.
 
 ### Project 12 · Strict convexity
 
-Assumption 2 requires strict convexity, a Lipschitz gradient and a finite Gibbs
-partition function. Assumption 3 requires a uniform positive midpoint gap at
+A2 requires strict convexity, a Lipschitz gradient and a finite Gibbs
+partition function. A3 requires a uniform positive midpoint gap at
 one distance. The [main theorems](StrictConvex/Theorem.lean) in `ULA.StrictConvex`
-show that [Assumptions 2 and 3](exposition/strict-convex.html#main-results) recover
+show that [A2 and A3](exposition/strict-convex.html#main-results) recover
 the same dimension dependence as strong convexity.
 Requiring the same quadratic coefficient at
 [every distance](StrictConvex/Gap.lean) is equivalent to strong convexity.
@@ -55,7 +55,7 @@ The [worked example](exposition/strict-convex.html#why-weaker) has gap at
 least four at distance eight and zero curvature at the origin.
 Lean proves [the separation in every positive dimension](StrictConvex/Example.lean).
 
-Fix the mode $x_\star$ and any starting point $x_0$. Under Assumptions 2 and 3,
+Fix the mode $x_\star$ and any starting point $x_0$. Under A2 and A3,
 take a 1-Lipschitz gradient and a midpoint gap of at least 2 at distance 8.
 The sharp worst-case count is
 $\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\lVert x_0-x_\star\rVert}{\varepsilon}\right)\right)$
@@ -67,14 +67,14 @@ dependence on distance. In dimensions $d\ge2$, a
 its mode with zero curvature along one axis there.
 [Rotating the example](StrictConvex/Rotation.lean) gives the same order from
 any prescribed starting point.
-Under Assumption 2 alone, [Section 3.2](exposition/preprint/matching-wasserstein-ula.pdf#nameddest=subsection.3.2)
+Under A2 alone, [Section 3.2](exposition/preprint/matching-wasserstein-ula.pdf#nameddest=subsection.3.2)
 shows why the cost can be unbounded even from the mode in fixed dimension.
 The [Gaussian example](StrictConvex/Obstruction.lean) forces the gap parameter
 to satisfy $\mu\le 1/(2v)$ at every distance as the variance $v$ grows.
 
 ### Project 13 · Convexity
 
-Assumption 4 requires convexity, a Lipschitz gradient and a finite Gibbs partition function.
+A4 requires convexity, a Lipschitz gradient and a finite Gibbs partition function.
 For each fixed dimension, potential and start, the
 [main theorem](Convex/ColdTheorem.lean) bounds the invariant bias above
 and below by positive multiples of $h$ for all sufficiently small steps.

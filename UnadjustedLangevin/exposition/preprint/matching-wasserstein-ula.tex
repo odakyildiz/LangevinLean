@@ -42,12 +42,14 @@
 \newtheorem{lemma}{Lemma}[section]
 \newtheorem{corollary}{Corollary}
 \theoremstyle{definition}
-\newtheorem{assumption}{Assumption}
+\newtheorem{assumption}{}
+\renewcommand{\theassumption}{A\arabic{assumption}}
+\renewcommand{\theHassumption}{\arabic{assumption}}
 \newtheorem{example}{Example}
 \newtheorem{counterexample}{Counterexample}
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
-\newcommand{\assumptionref}[1]{\textup{Assumption~\ref{#1}}}
+\newcommand{\assumptionref}[1]{\textup{\textbf{\ref{#1}}}}
 \newcommand{\proofat}[2]{\par\nobreak\noindent
   {\small\textit{Proof in #1.}\enspace\hyperref[#2]{\textcolor{inkblue}{Formal statements in Appendix~\ref*{#2}.}}\par}\smallskip}
 \numberwithin{equation}{section}
@@ -121,8 +123,8 @@ keep running it? For a discretized diffusion, waiting longer can increase
 the error. The simplest example already shows why the step size
 and the stopping rule must be chosen together.
 
-Let \(\pi(dy)=Z^{-1}e^{-U(y)}\,dy\) on \(\R^d\), where \(d\ge1\) and
-\(Z=\int_{\R^d}e^{-U(y)}\,dy\). The unadjusted Langevin algorithm (ULA)
+For \(d\ge1\), let \(U:\R^d\to\R\) be differentiable. When
+\(0<Z=\int_{\R^d}e^{-U(y)}\,dy<\infty\), write \(\pi(dy)=Z^{-1}e^{-U(y)}\,dy\). The unadjusted Langevin algorithm (ULA)
 uses a constant step \(h>0\) and independent \(\xi_n\sim N(0,I_d)\).
 Write \(Q_h\) for the transition kernel of
 \begin{equation}\label{eq:ula}
@@ -154,60 +156,54 @@ Two questions therefore matter. How large a step can we afford once
 the chain settles down? With a step that small, how long does it take
 to forget that all the mass started at a single point?
 
-% Page 2. Global conventions and the comparison across regimes.
+% Page 2. Common notation and intuition, before the individual hypotheses.
 \clearpage
-\subsection{Assumptions and notation}\label{sec:geometry}
-Throughout, \(U:\R^d\to\R\) is differentiable and its gradient
-\(g=\nabla U\) is \(L\)-Lipschitz, with \(L>0\). We write \(x_\star\)
-for a minimizer of \(U\), equivalently a mode of \(\pi\). When several
-exist we may choose any of them. We use the following hypotheses in
-different combinations.
+\subsection{How a point mass becomes a sample}\label{sec:geometry}
+The distance \(W_2\) measures the smallest root mean square distance
+between two random vectors with prescribed laws. For a point mass there
+is only one way to pair the points. If \(Y\sim\pi\), then
+\[
+ W_2^2(\delta_{x_0},\pi)=\E\|Y-x_0\|^2 .
+\]
+Even if we start at a minimizer \(x_\star\) of \(U\), equivalently a
+mode of \(\pi\), the initial law has no spread. A sample from the
+target generally lies some distance away. For \(N(x_\star,I_d)\), for
+instance, the starting distance at the mode is \(\sqrt d\).
 
-\begin{assumption}[Strong convexity]\label{strong:a:potential}
-For some \(m>0\), \(U-m\|\cdot\|^2/2\) is convex.
-\end{assumption}
-The potential grows at least quadratically away from its unique minimum.
-In particular \(Z<\infty\) follows from this condition.
+\paragraph{What waiting can fix.}
+Write \(\pi_h\) for the invariant probability of the chain when it
+exists. The triangle inequality gives
+\[
+ W_2(\delta_{x_0}Q_h^n,\pi)
+ \le \underbrace{W_2(\delta_{x_0}Q_h^n,\pi_h)}_{\text{effect of initialization}}
+    +\underbrace{W_2(\pi_h,\pi)}_{\text{stationary bias}} .
+\]
+Waiting can reduce the first term. The second is already present in a
+chain started at its own equilibrium. Counterexample~\ref{ex:hit}
+shows why looking at a single iterate can hide that bias.
 
-\begin{assumption}[Strict convexity]\label{strict:a:base}
-The potential \(U\) is strictly convex and \(Z<\infty\).
-\end{assumption}
-The minimum is still unique. Strict convexity puts the midpoint of each
-chord strictly below the average of its endpoints. The size of the gap
-can vary with the chord.
-
-\begin{assumption}[A uniform gap at one distance]\label{strict:a:gap}
-There are \(R,\mu>0\) such that for all \(y,z\in\R^d\),
-\begin{equation}\label{strict:eq:gap}
- \|y-z\|=R\quad\Longrightarrow\quad
- \frac{U(y)+U(z)}2-U\!\left(\frac{y+z}{2}\right)\ge\frac{\mu R^2}{4}.
-\end{equation}
-\end{assumption}
-We add this condition to Assumption~\ref{strict:a:base} when we want the
-same bounds for many targets. We keep \(L,\mu,R\) fixed as \(d\) varies.
-
-\begin{assumption}[Convexity]\label{convex:ass:potential}
-The potential \(U\) is convex and \(Z<\infty\).
-\end{assumption}
-Integrability still gives a minimizer and exponential tails
-(Lemma~\ref{convex:lem:coercivity}). The potential can have affine pieces.
+\paragraph{What a smaller step costs.}
+After \(N\) gradient evaluations the elapsed time is \(Nh\). Halving
+\(h\) doubles the number of evaluations needed to cover the same time.
+If a transient decays like \(e^{-rNh}\), reducing it by a factor of ten
+requires an additional \(\log(10)/r\) units of time. This is the source
+of the logarithms in the counts. Proving a lower bound requires showing
+that some effect of the start really does persist.
 
 \subsection{What changes as curvature weakens?}
-Write \(\pi_h\) for the equilibrium law of the chain when it exists.
-For small steps, the first column below determines how a discrepancy
-between two runs decays. The third column gives the resulting stationary
-error. Constants in the first two rows depend only on the indicated
-regularity parameters.
+The gradient has a positive Lipschitz bound \(L\) in each of the
+settings below. The first two comparisons hold uniformly for fixed
+regularity parameters. The last one concerns a single potential.
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.24}
 \begin{tabularx}{\linewidth}{@{}lXll@{}}
 \toprule
-Hypotheses & How the chain forgets its start & \(W_2(\pi_h,\pi)\) & Result\\
+Geometry & How the chain forgets its start & Bias & Result\\
 \midrule
-\ref{strong:a:potential} (\(m,L\)) & Contraction at each step & \(\asymp h\sqrt d\) & Theorem~\ref{strong:thm:main}\\
-\ref{strict:a:base} and \ref{strict:a:gap} (\(L,\mu,R\)) & Contraction over a block & \(\asymp h\sqrt d\) & Theorem~\ref{strict:thm:uniform}\\
-\ref{convex:ass:potential} (fixed \(d,U\)) & Return from the tails and local mixing & \(\asymp_{d,U} h\) & Theorem~\ref{convex:thm:main}\\
+Strong convexity & Contraction at each step & \(\asymp h\sqrt d\) & Theorem~\ref{strong:thm:main}\\
+Strict convexity with a gap & Contraction over a block & \(\asymp h\sqrt d\) & Theorem~\ref{strict:thm:uniform}\\
+Convexity & Return from the tails and local mixing & \(\asymp_{d,U}h\) & Theorem~\ref{convex:thm:main}\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -219,11 +215,15 @@ If we vary the target as well, the constants matter. Theorem~\ref{strict:thm:slo
 shows that even a common smoothness bound and a start at the mode
 can leave the worst-case count infinite.
 \end{remark}
-\noindent \paragraph{How to read the bounds.}
+\paragraph{How to read the bounds.}
 The notation \(a\asymp b\) means that two positive constants bound
 \(a/b\) above and below. A subscript lists the quantities those constants
 may depend on. A worst-case count takes the supremum \emph{after} each
-target has chosen its own step. The proofs begin on
+target has chosen its own step. We count \(n,N\in\N\).
+For a general initial law \(\nu\), success means
+\(\sup_{n\ge N}W_2(\nu Q_h^n,\pi)\le\eps\).
+
+The proofs begin on
 page~\pageref{sec:strongproof}. Sections~\ref{sec:strong}--\ref{sec:convex}
 state the results and Section~\ref{sec:related} compares them with earlier bounds.
 
@@ -231,15 +231,14 @@ state the results and Section~\ref{sec:related} compares them with earlier bound
 \clearpage
 \section{Strongly convex potentials}\label{sec:strong}
 \subsection{The largest useful step}\label{strong:sec:main}
-Imagine running two chains with the same Gaussian increments. Each
-increment cancels from their difference. Under \assumptionref{strong:a:potential},
-a gradient step shrinks the distance by a factor at most \(1-mh\)
-when \(h\le1/L\). For small \(h\) this bound depends chiefly on elapsed time \(nh\).
+\begin{assumption}[Strong convexity]\label{strong:a:potential}
+The potential \(U\) is differentiable with \(L\)-Lipschitz gradient,
+\(L>0\), and \(U-m\|\cdot\|^2/2\) is convex for some \(m>0\).
+\end{assumption}
+Under \assumptionref{strong:a:potential}, quadratic growth gives \(Z<\infty\)
+and a unique minimizer \(x_\star\). With the same Gaussian noise,
+two chains contract by a factor at most \(1-mh\) per step for \(h\le1/L\).
 What prevents us from taking the largest stable step?
-
-For a general initial law \(\nu\), success means
-\(\sup_{n\ge N}W_2(\nu Q_h^n,\pi)\le\eps\).
-
 \begin{theorem}[Bounds for every target]\label{strong:thm:main}
 Under \assumptionref{strong:a:potential}, put
 \(b=m^{3/2}/(2(m+L))\) and \(H=\min\{1,1/L\}\).
@@ -274,7 +273,7 @@ The lower bound in \eqref{strong:eq:bounds} applies to every target.
 Sharpening it requires specifying what we hold fixed.
 
 \begin{theorem}[Fixed target and worst case]\label{strong:thm:sharp}
-For each fixed \(d,U,x_0\) satisfying \assumptionref{strong:a:potential}, the minimum
+Under \assumptionref{strong:a:potential}, fix \(d,U,x_0\). The minimum
 in \eqref{eq:count} exists for every \(\eps>0\) and
 \begin{equation}\label{strong:eq:fixed}
  N_{U,x_0}(\eps)=\Theta_{d,U,x_0}\big(\eps^{-1}\log(1/\eps)\big)
@@ -295,25 +294,33 @@ where \(C\) is evaluated at \(m=1/4,L=1\).
 
 \proofat{Sections~\ref{strong:sec:fixed} and~\ref{strong:sec:gaussian}}{strong:sec:lean}
 The Gaussian \(N(x_\star,I_d)\) gives the lower bound in
-\eqref{strong:eq:worst}. Even at \(x_0=x_\star\) the variance must grow
-from zero. The variance approaches its numerical equilibrium exponentially in elapsed
-time. Each extra digit of accuracy therefore costs additional time.
+\eqref{strong:eq:worst}. Even at \(x_0=x_\star\) its variance starts at
+zero and approaches numerical equilibrium exponentially in elapsed time.
 
 % Page 4. A uniform gap at one distance.
 \clearpage
 \section{Strictly convex potentials}\label{sec:strict}
 \subsection{How much curvature do we need?}\label{strict:sec:intro}
-The contraction argument in Section~\ref{sec:strong} uses curvature even
-when the two points almost coincide. We now allow arbitrarily weak
-curvature at short distances. The condition that replaces it can be
-checked with a ruler of just one length.
+\begin{assumption}[Strict convexity]\label{strict:a:base}
+The potential \(U\) is strictly convex and differentiable, its gradient
+is \(L\)-Lipschitz for some \(L>0\), and \(Z<\infty\).
+\end{assumption}
+Under \assumptionref{strict:a:base}, the minimizer \(x_\star\) is unique.
+Each chord has a positive midpoint gap. To compare many targets we
+need a common lower bound on that gap.
 
+\begin{assumption}[A uniform gap at one distance]\label{strict:a:gap}
+For some \(R,\mu>0\) and every \(y,z\in\R^d\),
+\begin{equation}\label{strict:eq:gap}
+ \|y-z\|=R\quad\Longrightarrow\quad
+ \frac{U(y)+U(z)}2-U\!\left(\frac{y+z}{2}\right)\ge\frac{\mu R^2}{4}.
+\end{equation}
+\end{assumption}
 \begin{remark}[One length versus every length]\label{rem:gap}
-Strong convexity with modulus \(m\) is equivalent to a midpoint gap
-of at least \(mR^2/8\) for \emph{every} length \(R>0\).
-Assumption~\ref{strict:a:gap} asks for a uniform gap at a single length.
-That suffices to control longer segments. For nearby points we use
-the Gaussian noise accumulated over several steps
+Strong convexity with modulus \(m\) requires a gap of \(mR^2/8\)
+or more at every length \(R>0\), and the converse holds.
+Under \assumptionref{strict:a:gap} one length controls longer segments.
+Gaussian smoothing then handles nearby points
 (Sections~\ref{strict:sec:geometry} and~\ref{strict:sec:contraction}).
 \end{remark}
 
@@ -327,14 +334,10 @@ at most four, leaving a gap of at least four.
 \end{example}
 \proofat{Section~\ref{strict:sec:geometry}}{strict:sec:lean}
 
-Let \(\gap_d(x_\star)\) consist of the potentials satisfying Assumptions
-\ref{strict:a:base} and~\ref{strict:a:gap} with minimizer \(x_\star\),
-\(L=1,\ \mu=1/8,\ R=8\). The required gap is two.
-The inclusion \(\class_d(x_\star)\subsetneq\gap_d(x_\star)\) follows
-by translating Example~\ref{ex:flat} to \(x_\star\).
-
 \begin{theorem}[Matching bounds at one distance]\label{strict:thm:main}
-There is a numerical constant \(C_*>0\) such that for every \(d\ge1\),
+Under \assumptionref{strict:a:base} and \assumptionref{strict:a:gap},
+fix \(L=1,\ \mu=1/8,\ R=8\). Let \(\gap_d(x_\star)\) consist of all
+such potentials with minimizer \(x_\star\). For \(d\ge1\),
 \(x_0,x_\star\in\R^d\) and \(0<\eps\le\sqrt d/32\),
 \begin{equation}\label{strict:eq:main}
  \boxed{\displaystyle
@@ -342,29 +345,30 @@ There is a numerical constant \(C_*>0\) such that for every \(d\ge1\),
  \le \sup_{U\in\gap_d(x_\star)}N_{U,x_0}(\eps)
  \le C_*\,\frac{\sqrt d}{\eps}\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\eps}\right).}
 \end{equation}
-The Gaussian potential \(U_{x_\star}(z)=\|z-x_\star\|^2/2\) gives the lower bound.
+Here \(C_*=2C(1,1/16,8)\) from \eqref{strict:eq:C}.
+The Gaussian \(U_{x_\star}(z)=\|z-x_\star\|^2/2\) gives the lower bound.
 \end{theorem}
 
 \proofat{Section~\ref{strict:sec:sharp}}{strict:sec:lean}
 
 \begin{corollary}[Sharpness outside the strongly convex class]\label{cor:flat}
-For \(d\ge2\) the same order holds if all strongly convex potentials
-are excluded from \(\gap_d(x_\star)\). For \(0<\eps\le\sqrt d/32\), the upper bound is unchanged,
-and \(1/96\) can replace \(1/32\) in the lower bound.
+Under \assumptionref{strict:a:base} and \assumptionref{strict:a:gap} with
+the parameters of Theorem~\ref{strict:thm:main}, let \(d\ge2\) and
+\(0<\eps\le\sqrt d/32\). After excluding every strongly convex
+potential from \(\gap_d(x_\star)\), \eqref{strict:eq:main} still holds
+with \(1/96\) in place of \(1/32\).
 \end{corollary}
 \proofat{Section~\ref{strict:sec:flat}}{strict:sec:lean}
 
-To see why the starting point still matters, put a single flat
-direction perpendicular to \(x_0-x_\star\). On projecting it out,
-the remaining Gaussian coordinates retain the entire initial
-displacement. They alone force the logarithm. Concretely, for a unit vector \(e\) orthogonal to
-\(x_0-x_\star\), take
+The required gap is two. Translating Example~\ref{ex:flat} shows
+\(\class_d(x_\star)\subsetneq\gap_d(x_\star)\). For sharpness choose a unit
+vector \(e\) perpendicular to \(x_0-x_\star\) and set
 \[
  V_{x_\star,e}(z)=\tfrac12\|z-x_\star\|^2
    -\sqrt{1+\langle e,z-x_\star\rangle^2}+1 .
 \]
-Along \(e\) the minimum is flat, as in Example~\ref{ex:flat}.
-In all perpendicular directions the potential stays quadratic.
+Removing the flat direction \(e\) leaves a Gaussian block with the
+full starting displacement. That block alone forces the logarithm.
 
 % Page 5. Failure of uniformity.
 \clearpage
@@ -395,9 +399,10 @@ In particular the gap at distance eight is \(8/v\), below two for \(v>4\).
 \proofat{Section~\ref{strict:sec:obstruction}}{strict:sec:lean}
 
 \begin{theorem}[Unbounded cost at the mode]\label{strict:thm:slow}
-For every \(d\ge1\) and \(\eps>0\), the supremum of \(N_{U,0}(\eps)\)
-over potentials satisfying \assumptionref{strict:a:base} with \(x_\star=0\) and
-gradient Lipschitz constant at most one is infinite.
+Under \assumptionref{strict:a:base} alone, fix \(x_0=x_\star=0\) and a
+gradient Lipschitz bound of one. For every \(d\ge1\) and \(\eps>0\),
+the supremum of \(N_{U,0}(\eps)\) over this class is infinite.
+No common gap as in \assumptionref{strict:a:gap} is imposed.
 For the family \eqref{strict:eq:flat} with \(d\ge2\), \(v\ge d\) and
 \(0<\eps\le1/8\), the count satisfies
 \begin{equation}\label{strict:eq:slow}
@@ -424,8 +429,8 @@ let \(d\ge3\), \(v\ge d\), and use \(U_v\) in \(d-1\) coordinates. Set
 \]
 Far out in the first coordinate the graph is nearly a straight line.
 For any fixed chord length the gap tends to zero there.
-Assumption~\ref{strict:a:base} holds with \(L=1\), while
-Assumption~\ref{strict:a:gap} fails for every choice of \(R,\mu>0\).
+\assumptionref{strict:a:base} holds with \(L=1\), while
+\assumptionref{strict:a:gap} fails for every choice of \(R,\mu>0\).
 Dropping that coordinate recovers the same slow Gaussian block.
 For \(0<\eps\le1/8\),
 \[
@@ -449,7 +454,8 @@ on \(L,\mu,R\). Explicit choices appear in Section~\ref{strict:sec:bounds}.
 The letter \(m\) here denotes the slope guaranteed on long segments.
 
 \begin{theorem}[Bias, convergence and count]\label{strict:thm:uniform}
-Under Assumptions~\ref{strict:a:base} and~\ref{strict:a:gap},
+Under \assumptionref{strict:a:base} and \assumptionref{strict:a:gap} with
+\(L,\mu,R>0\),
 take \(m=\mu/2\) and any \(x_0\in\R^d\). For \(0<h\le H\)
 the kernel \(Q_h\) has a unique invariant probability \(\pi_h\), and
 \begin{align}
@@ -505,26 +511,31 @@ how the chain damps that error after it has accumulated.
 \clearpage
 \section{Convex potentials}\label{sec:convex}
 \subsection{A fixed target from a prescribed point}\label{convex:sec:introduction}
-Suppose the potential is nearly linear in the tails. A chain far from
-the origin may move inward at an almost constant speed. The proof can
-still use the fact that it returns to a bounded region. The size of
-that region, and the time needed to reach it, can depend on the entire
-potential.
+\begin{assumption}[Convexity]\label{convex:ass:potential}
+The potential \(U\) is convex and differentiable, its gradient
+is \(L\)-Lipschitz for some \(L>0\), and \(Z<\infty\).
+\end{assumption}
+Under \assumptionref{convex:ass:potential}, integrability gives a minimizer
+and exponential tails (Lemma~\ref{convex:lem:coercivity}). The potential
+can have affine pieces. For nearly linear tails the chain may move
+inward at almost constant speed. The time needed to return to a bounded
+region can depend on the entire potential.
 
-Write \(x=x_0\). We now fix \(d,U,x\) and let the tolerance decrease.
-All constants below may depend on the fixed problem.
-
+Write \(x=x_0\). With \(d,U,x\) fixed, let the tolerance decrease.
+Here \(R\) measures the spread of the target around a minimizer.
+The constants \(R,D\) are local to the fixed-target bounds.
 \begin{theorem}[Upper and lower bounds for ULA]\label{convex:thm:main}
-Under \assumptionref{convex:ass:potential}, fix \(x\).
-For any minimizer \(x_\star\), set
+Under \assumptionref{convex:ass:potential}, fix a starting point
+\(x\in\R^d\), a positive Lipschitz bound \(L\) for \(\nabla U\)
+and any minimizer \(x_\star\). Set
 \[
- R^2=\int\|z-x_\star\|^2\,\pi(dz),\qquad
+ R=\left(\int\|z-x_\star\|^2\,\pi(dz)\right)^{1/2},\qquad
  D=\frac{4LR^3}{d^2},\qquad
  \varepsilon_0=\min\{1,1/(LD)\}.
 \]
 \smallskip\noindent\textbf{Fixed step.}
 There are positive constants \(h_0,c_b,B,a_1,a_2,r_1,r_2\) such that,
-for \(0<h\le h_0\), \(Q_h\) has a unique invariant law \(\pi_h\) and, for all \(N\ge0\),
+for \(0<h\le h_0\), \(Q_h\) has a unique invariant law \(\pi_h\) and, for all \(N\in\N\),
 \begin{align}
  c_b h &\le W_2(\pi_h,\pi)\le B h,\label{convex:eq:bias}\\
  a_1\big(h+e^{-r_1Nh}\big)
@@ -610,7 +621,7 @@ each fixed starting point (Section~\ref{convex:sec:spectrum}).
 
 \begin{example}[A count one can check]\label{ex:150}
 
-Fix \(x=0\), \(\varepsilon=0.01\) and write \(t=z-1\).
+Fix \(d=1\), \(x=0\), \(\varepsilon=0.01\) and write \(t=z-1\).
 The two rows give minima over \emph{all} positive fixed steps.
 \begin{center}
 \begin{tabular}{@{}lccc@{}}
@@ -726,6 +737,8 @@ calculations behind the examples and sharper constants.
 % Proofs of the strong results.
 \clearpage
 \section{Proofs under strong convexity}\label{sec:strongproof}
+Throughout this section assume \assumptionref{strong:a:potential} and write
+\(g=\nabla U\).
 Theorem~\ref{strong:thm:main} separates a necessary step, a transient
 lower bound and a constructive upper bound. We give the constants
 first, then prove these claims in turn. The last two subsections of
@@ -923,10 +936,10 @@ Using \((1-mh)^n\le e^{-mnh}\) in \eqref{strong:eq:contract} proves
 Fix \(0<h\le H\). Let \(k=\lceil1/h\rceil\), so \(1\le kh\le2\).
 Couple a chain starting in \(\pi\) to the stationary diffusion
 \(dY_s=-g(Y_s)\,ds+\sqrt2\,dB_s\), using \(X_0=Y_0\) and the same
-Brownian increments on each interval. Define
+Brownian increments on each interval. For \(0\le j\le k\), define
 \[
  E_j=\sum_{i=0}^{j-1}\int_{ih}^{(i+1)h}(g(Y_s)-g(Y_{ih}))\,ds,\quad
- D_j=X_j-Y_{jh}.
+ \Delta_j=X_j-Y_{jh}.
 \]
 Lemma~\ref{convex:lem:grid-quadrature} gives
 \begin{equation}\label{strong:eq:quad}
@@ -955,12 +968,12 @@ by the bounded total variation of the weights times
 Subtract the diffusion and chain updates, then subtract \(E_{j+1}\) and
 insert \(T_h(Y_{jh}+E_j)\). This gives
 \[
- D_{j+1}-E_{j+1}=T_h(X_j)-T_h(Y_{jh}+E_j)
+ \Delta_{j+1}-E_{j+1}=T_h(X_j)-T_h(Y_{jh}+E_j)
                 -h\big(g(Y_{jh}+E_j)-g(Y_{jh})\big).
 \]
-Nonexpansivity, \(D_0=E_0=0\) and \(kh\le2\) imply
+Nonexpansivity, \(\Delta_0=E_0=0\) and \(kh\le2\) imply
 \[
- W_2(\pi Q_h^k,\pi)\le\|D_k\|_{L^2}
+ W_2(\pi Q_h^k,\pi)\le\|\Delta_k\|_{L^2}
  \le (1+2L)\max_{j\le k}\|E_j\|_{L^4}
  \le4\sqrt2(1+2L)Gh\sqrt d.
 \]
@@ -1229,8 +1242,8 @@ Lemma~\ref{strict:lem:gap} gives a lower bound on long segments. With \(m=\mu/2\
  \ip{g(y)-g(z)}{y-z}\ge m\|y-z\|^2
  \qquad\text{whenever }\|y-z\|\ge R .
 \end{equation}
-Given Assumption~\ref{strict:a:base}, the proof uses
-Assumption~\ref{strict:a:gap} only through \eqref{strict:eq:long}. If
+Given \assumptionref{strict:a:base}, the proof uses
+\assumptionref{strict:a:gap} only through \eqref{strict:eq:long}. If
 \eqref{strict:eq:long} is known directly with \(m>0\) and \(R\ge0\), the same
 bounds hold with those constants. The case \(R=0\) is strong convexity.
 Define
@@ -1419,7 +1432,7 @@ Hence \((1-\delta)^i\le q^{ip}\le(1+\beta)q^j\).
 \end{proof}
 
 \subsection{Stationary and transient error}\label{strict:sec:bias}
-For the rest of this section suppose \(0<h\le H\). Integrating the
+In this subsection suppose \(0<h\le H\). Integrating the
 synchronous estimates against a coupling of the initial laws gives the
 corresponding \(W_2\) estimates after taking square roots.
 
@@ -1623,7 +1636,7 @@ This holds for every successful pair, including one with the least count.
 \end{proof}
 
 \subsubsection{Sharpness without strong convexity}\label{strict:sec:flat}
-For \(d\ge2\) consider \(V(z)=\|z\|^2/2-\sqrt{1+z_1^2}+1\).
+For \(d\ge2\) and \(0<\eps\le\sqrt d/32\), consider \(V(z)=\|z\|^2/2-\sqrt{1+z_1^2}+1\).
 Its first coordinate contributes
 \(f(u)=u^2/2-\sqrt{1+u^2}+1\). We have
 \[
@@ -1682,7 +1695,7 @@ order holds for \(d\ge2\).
 % The fixed-target argument.
 \clearpage
 \section{Proof of the fixed-target bounds}\label{sec:convexproof}
-We now prove Theorem~\ref{convex:thm:main}. The upper bound combines a
+Under \assumptionref{convex:ass:potential}, we prove Theorem~\ref{convex:thm:main}. The upper bound combines a
 stationary error estimate with convergence from \(x\). For the lower
 bound we first constrain every successful step, then show that a
 correlation near \(x\) must persist. Finally we reduce the infinite
@@ -1808,7 +1821,7 @@ Gaussian term is in \(L^2\).
 We first estimate an exponential radial weight as in
 \citet[Proposition~13]{durmus-moulines}. Taking a fractional power of
 this weight gives a second moment bound independent of the target.
-For the rest of this section take \(0<h\le H\), where
+For the rest of Section~\ref{convex:sec:main} take \(0<h\le H\), where
 \[
  u=\eta/6,\qquad k=u\eta/10,\qquad
  H=h_0=\min\{1/2,1/(4u),1/(4L)\}.
@@ -1816,8 +1829,8 @@ For the rest of this section take \(0<h\le H\), where
 Set \(W=e^{u\rho}\) and define
 \[
  \begin{aligned}
- R&=\max\{2,(3b+8d)/\eta\}, & m_0&=2u^2+2ud,\\
- b_0&=(m_0 e^{H m_0}+k)e^{u\sqrt{1+R^2}}, &
+ R_{\mathrm{drift}}&=\max\{2,(3b+8d)/\eta\}, & m_0&=2u^2+2ud,\\
+ b_0&=(m_0 e^{H m_0}+k)e^{u\sqrt{1+R_{\mathrm{drift}}^2}}, &
  B_0&=b_0 e^{kH}/k .
  \end{aligned}
 \]
@@ -1850,7 +1863,7 @@ By \eqref{convex:eq:coco} and \eqref{convex:eq:coercivity},
  \ge\tfrac12 h(2-hL)\langle\nabla U(z),z\rangle
  \ge\tfrac78 h(\eta\|z\|-b).
 \]
-For \(\|z\|\ge R\), we have \(8r\le9\|z\|\) and
+For \(\|z\|\ge R_{\mathrm{drift}}\), we have \(8r\le9\|z\|\) and
 \(7b/8+2dr/s\le b+8d/3\le\eta r/3\). It follows that
 \[
  r-s\ge h\left(\frac{7\eta}9-\frac{\eta}3+\frac{2d}s\right)
@@ -1909,17 +1922,17 @@ The second point has density \(\varphi_{q'}\), and
 \(\|p-v\|^2+\|q'-v\|^2/(n-1)=\|p-q'\|^2/n\).
 Truncation gives \eqref{convex:eq:shift-harnack} in the stated generality.
 
-Write \(D=\|x-y\|^2\), \(t=nh\), \(H_t=e^{D/(2t)}\).
+Write \(\delta_{xy}=\|x-y\|^2\), \(t=nh\), \(H_t=e^{\delta_{xy}/(2t)}\).
 Applying \eqref{convex:eq:shift-harnack} to \(f+b\) for all real \(b\)
 and optimizing the quadratic gives
 \begin{equation}\label{convex:eq:mean-shift}
  \big(Q_h^n f(x)-Q_h^n f(y)\big)^2
  \le (H_t-1)\operatorname{Var}_{Q_h^n(y,\cdot)}(f)
- \le \frac{4D}{t}Q_h^n(f^2)(y)
- \qquad(D\le t).
+ \le \frac{4\delta_{xy}}{t}Q_h^n(f^2)(y)
+ \qquad(\delta_{xy}\le t).
 \end{equation}
-The first inequality holds for all \(D\). The second uses
-\(e^{D/(2t)}-1\le4D/t\) for \(D\le t\).
+The first inequality holds for all \(\delta_{xy}\). The second uses
+\(e^{\delta_{xy}/(2t)}-1\le4\delta_{xy}/t\) for \(\delta_{xy}\le t\).
 Below we also use the sharper \(e^z-1\le144z/143\) for \(0\le z\le1/144\),
 which follows from \(e^z\le1/(1-z)\).
 
@@ -2350,12 +2363,12 @@ estimate. For \(j=0\) the sum is zero.
 \subsubsection{The weighted error of one stationary block}\label{convex:sec:stationary-block}
 
 \begin{lemma}[Weighted stationary block error]\label{convex:prop:weighted-defect}
-There is a constant \(D<\infty\), independent of \(h\), and a coupling
+There is a constant \(D_{\mathrm{blk}}<\infty\), independent of \(h\), and a coupling
 \((X_m,Y_\tau)\) of \(\pi K_h\) and \(\pi\) for which
 \begin{equation}\label{convex:eq:weighted-defect}
  \left(\E\left[\|X_m-Y_\tau\|^2
                     \frac{w(X_m)+w(Y_\tau)}2\right]\right)^{1/2}
- \le Dh .
+ \le D_{\mathrm{blk}}h .
 \end{equation}
 \end{lemma}
 
@@ -2392,13 +2405,13 @@ The \(L^2\) norm of \((w(X_m)+w(Y_\tau))/2\) is therefore
 at most \(1+\beta\sqrt{M_*}\). Cauchy--Schwarz gives
 \eqref{convex:eq:weighted-defect} with
 \[
- D=4\sqrt{2}\,(1+2L)G\sqrt{1+\beta\sqrt{M_*}} .
+ D_{\mathrm{blk}}=4\sqrt{2}\,(1+2L)G\sqrt{1+\beta\sqrt{M_*}} .
 \]
 \end{proof}
 
 \subsubsection{Invariant law and stationary bias}\label{convex:sec:bias}
 
-Put \(\vartheta=\sqrt q\) and \(B=D/(1-\vartheta)\).
+Put \(\vartheta=\sqrt q\) and \(B=D_{\mathrm{blk}}/(1-\vartheta)\).
 
 \begin{lemma}[Invariant law and bias upper bound]\label{convex:prop:upper}
 For \(0<h\le H\), \(Q_h\) has a unique invariant probability \(\pi_h\)
@@ -2446,7 +2459,7 @@ The size of \(B\) can be read directly from \(T=75/(22a^2)\). Indeed,
  B\le 9(1+2L)GF .
 \]
 The second bound uses \(\beta\le1/5\) and \(\sqrt{M_*}=e^2\le15/2\)
-in the formula for \(D\).
+in the formula for \(D_{\mathrm{blk}}\).
 
 \begin{lemma}[Lower bound on stationary bias]\label{convex:prop:lower}
 For \(0<h\le H\), \(W_2(\pi_h,\pi)\ge c_b h\), where \(c_b=d^2a^3/(32L)\).
@@ -2623,8 +2636,9 @@ Only the transient prefactor \(A\) depends on the prescribed start.
 Fix \(U,x\) and suppose \(E_{U,x}(h,N)\le\varepsilon\) for some \(h>0\).
 We prove the lower bound uniformly in the choice of this step.
 
-Use the original coordinates and \(0<\varepsilon\le\varepsilon_0\).
-Constants in this section are local to the lower estimate.
+Return to the original coordinates and use \(R,D,\varepsilon_0\) from
+Theorem~\ref{convex:thm:main}. Take \(0<\varepsilon\le\varepsilon_0\).
+The other constants below are local to the lower estimate.
 
 \medskip\noindent\textbf{A necessary step size.}
 Integration by parts gives
@@ -2817,9 +2831,9 @@ Both are impossible. Take \(a_1=b/2\) and \(r_1=1/c_2\).
 \subsection{Finite tests for persistent accuracy}\label{convex:sec:grid}
 
 Fix \(U,x\) and abbreviate \(N(\varepsilon)=N_{U,x}(\varepsilon)\).
-For \(0<s<e^{-1}\) set \(\ell=\log(1/s)\), \(M=\lceil\ell^3/s\rceil\).
+For \(0<s<e^{-1}\) set \(\ell_s=\log(1/s)\), \(M=\lceil\ell_s^3/s\rceil\).
 Let \(G(s)\) be the least \(k\le M\) such that one fixed step
-\(h=js^4\) with integer \(j\) and \(s/\ell\le h\le s\ell\) satisfies
+\(h=js^4\) with integer \(j\) and \(s/\ell_s\le h\le s\ell_s\) satisfies
 \[
  \max_{k\le n\le M} W_2(\delta_x Q_h^n,\pi)\le s+s^2/2 .
 \]
@@ -2852,13 +2866,13 @@ and independence of the fresh noise give
 \]
 Induction yields \(a_n\le Kn|h-g|+\sqrt{dn}\,|\sqrt{2h}-\sqrt{2g}|\).
 In particular \(a_n\le Cn|h-g|/\sqrt h\) for small steps.
-For \(n\le M\) this is \(O(s^{5/2}\ell^3)=o(s^2)\), so the rounded
+For \(n\le M\) this is \(O(s^{5/2}\ell_s^3)=o(s^2)\), so the rounded
 step passes the test at \(k=N(s)\).
 
 Conversely, for any grid step \(g\) the distance to \(\pi_g\) is bounded
 by \(Ae^{-rng}\) as in Section~\ref{convex:sec:main}. For \(n\ge M\), comparison
 through \(\pi_g\) increases the finite maximum by at most
-\(2Ae^{-rMg}\le2Ae^{-r\ell^2}\le s^2/2\) for small \(s\).
+\(2Ae^{-rMg}\le2Ae^{-r\ell_s^2}\le s^2/2\) for small \(s\).
 Thus a passing step achieves persistent error at most \(s+s^2\).
 Taking \(s=\varepsilon-\varepsilon^2\) proves the second inequality.
 \end{proof}
@@ -2938,7 +2952,7 @@ without changing the target or the chain.
 
 \subsubsection{Exactly 150 evaluations for two different targets}\label{convex:sec:bench}
 
-Fix \(x=0\), \(\varepsilon=0.01\) and write \(t=z-1\).
+Fix \(d=1\), \(x=0\), \(\varepsilon=0.01\) and write \(t=z-1\).
 The two rows give minima over \emph{all} positive fixed steps.
 \begin{center}
 \begin{tabular}{@{}lccc@{}}
@@ -3131,20 +3145,19 @@ For the Gaussian comparison in Section~\ref{convex:sec:bench}, choose
 \[
  \|\nabla U(z)-L(z-x_\star)\|\le\beta\|z-x_\star\|\qquad(z\in\R^d).
 \]
-Nonexpansivity of \(T_{1/L}\) always permits \(\beta=L\). In the numerical
-example \(\beta=0\). Write \(r_x=\|x-x_\star\|\), \(m=\|\pi(z-x_\star)\|\).
+Nonexpansivity of \(T_{1/L}\) always permits \(\beta=L\). For the Gaussian row of Example~\ref{ex:150} we can take \(\beta=0\). Write \(R_x=\|x-x_\star\|\), \(m=\|\pi(z-x_\star)\|\).
 
 Suppose \(E_{U,x}(h,N)\le\varepsilon\le\varepsilon_0\).
 Set \(q=(1-hL)^N\), \(w=1-hL/2\), \(m_N=\E(X_N-x_\star)\) and
-\(v=(\beta/L)\sqrt{r_x^2+2dNh}\).
-Nonexpansivity about \(x_\star\) gives \(M_i\le r_x^2+2ihd\).
+\(v=(\beta/L)\sqrt{R_x^2+2dNh}\).
+Nonexpansivity about \(x_\star\) gives \(M_i\le R_x^2+2ihd\).
 Taking expectations in \eqref{eq:ula} and summing the gradient
 remainders with weights \(h(1-hL)^{N-1-i}\) gives
 \begin{equation}\label{convex:eq:mean-lower}
- r_x q\le\|m_N\|+v\le\varepsilon+m+v .
+ R_x q\le\|m_N\|+v\le\varepsilon+m+v .
 \end{equation}
 The weights sum to at most \(1/L\). Also
-\(M_{i+1}\ge(1-hL)^2 M_i+2hd\), so \(w M_N\ge wq^2r_x^2+(d/L)(1-q^2)\).
+\(M_{i+1}\ge(1-hL)^2 M_i+2hd\), so \(w M_N\ge wq^2R_x^2+(d/L)(1-q^2)\).
 
 For \(\lambda\ge0\), measure the second moment about
 \(x_\star-\lambda m_N/\|m_N\|\) when \(m_N\ne0\), using any unit direction
@@ -3155,29 +3168,29 @@ when \(m_N=0\). The triangle inequality in \(L^2\) gives
 \]
 Combining the last three inequalities yields the joint test
 \begin{equation}\label{convex:eq:joint}
- wq^2r_x^2+\frac dL(1-q^2)
- \le w\left[R^2+\varepsilon^2+2\lambda(m+v-r_xq)
+ wq^2R_x^2+\frac dL(1-q^2)
+ \le w\left[R^2+\varepsilon^2+2\lambda(m+v-R_xq)
     +2\varepsilon\sqrt{R^2+\lambda^2+2\lambda m}\right].
 \end{equation}
 
 \paragraph{Separate tests.}
-For \(r_x>0\), \(0<s\le\varepsilon_0\), \(LDs<1\) and \(\tau\ge0\), put
+For \(R_x>0\), \(0<s\le\varepsilon_0\), \(LDs<1\) and \(\tau\ge0\), put
 \[
- c=\min\left\{1,\frac{\log(r_x/((1+\tau)s))}{\ell(s)}\right\}
+ c=\min\left\{1,\frac{\log(R_x/((1+\tau)s))}{\ell(s)}\right\}
        \frac{s}{-\log(1-LDs)} .
 \]
 For \(0<\varepsilon\le s\) this gives \(N\ge c\ell(\varepsilon)/\varepsilon\)
 whenever \(c>0\) and
-\(m+(\beta/L)\sqrt{r_x^2+2dDc\ell(\varepsilon)}\le\tau\varepsilon\).
+\(m+(\beta/L)\sqrt{R_x^2+2dDc\ell(\varepsilon)}\le\tau\varepsilon\).
 Indeed, a smaller count gives \(m+v\le\tau\varepsilon\).
 Then \eqref{convex:eq:mean-lower} yields
-\(N[-\log(1-hL)]\ge\log(r_x/((1+\tau)\varepsilon))\).
+\(N[-\log(1-hL)]\ge\log(R_x/((1+\tau)\varepsilon))\).
 Use the chord bound
 \(-\log(1-hL)\le(\varepsilon/s)[-\log(1-LDs)]\)
-and write \(\log(r_x/((1+\tau)\varepsilon))\) and \(\ell(\varepsilon)\)
+and write \(\log(R_x/((1+\tau)\varepsilon))\) and \(\ell(\varepsilon)\)
 as their values at \(s\) plus \(\log(s/\varepsilon)\).
 
-For Section~\ref{convex:sec:bench}, \(\beta=m=\tau=0,\ r_x=1,\ s=0.01\)
+For the Gaussian in Section~\ref{convex:sec:bench}, \(\beta=m=\tau=0,\ R_x=1,\ s=0.01\)
 give \(c\ge0.201262406\). At the endpoint \eqref{convex:eq:cap} further gives
 \(h\le402/10201\), so \(q\le0.01\) requires \(N\ge115\).
 For comparison \eqref{convex:eq:spread} gives \(0.04 N\ge0.49005\).
@@ -3230,7 +3243,7 @@ A reference count at tolerance \(s\) applies at tolerance \(s+2\Delta\)
 with the same step. The comparison can help when \(2\Delta<\varepsilon\).
 
 \paragraph{Uniform upper coefficient in the example.}
-Here \(\Delta=0\). Let \(0<\varepsilon\le0.01\),
+For the Gaussian row of Example~\ref{ex:150}, \(\Delta=0\). Let \(0<\varepsilon\le0.01\),
 \(h=100\varepsilon/27\), \(t=\ell(\varepsilon)\ge5.6\),
 \(n\ge\lfloor t/h\rfloor\) and \(q=(1-h)^n\).
 Since \(nh\ge t-h\) and \(h\le1/27\), the first three terms of the
@@ -3393,10 +3406,10 @@ counts, with \(\widetilde O\) suppressing logarithms in \(d+1\) and
 \midrule
 \multicolumn{3}{@{}l}{\textbf{Fixed-step ULA, absolute Euclidean \(W_2\le\varepsilon\) to the target}}\\
 \addlinespace[3pt]
-This paper, Thm.~\ref{convex:thm:main} & Assumption~\ref{convex:ass:potential}, \textbf{fixed \(d,U,x\)}, every \(n\ge N\)
+This paper, Thm.~\ref{convex:thm:main} & \assumptionref{convex:ass:potential}, \textbf{fixed \(d,U,x\)}, every \(n\ge N\)
  & \(\Theta_{d,U,x}\bigl(\log(e/\varepsilon)/\varepsilon\bigr)\)\\
-This paper, \S\ref{convex:sec:scale} & Assumption~\ref{convex:ass:potential}, worst case over targets at fixed \(d,x,\varepsilon\)
- & \(\sup_{U:\,\mathrm{Assumption}\,\ref{convex:ass:potential}} N_{U,x}(\varepsilon)=\infty\)\\
+This paper, \S\ref{convex:sec:scale} & \assumptionref{convex:ass:potential}, worst case over targets at fixed \(d,x,\varepsilon\)
+ & \(\sup_{U:\,\text{\ref{convex:ass:potential}}} N_{U,x}(\varepsilon)=\infty\)\\
 This paper, \S\ref{convex:sec:exp-dimension} & Gaussian with one variance \(4^d\), all others one, \(L=1\), start at zero
  & \(\Theta\bigl(4^d\sqrt d\,\log(2^d/\varepsilon)/\varepsilon\bigr)\)\\
 \citet{durmus-moulines-bayesian} & Strong convexity, Lipschitz gradient, \(W_0=O(\sqrt d)\)
@@ -3513,10 +3526,10 @@ original authors.
 \toprule
 Text & Mathematical condition & Lean formulation\\
 \midrule
-Assumption~\ref{strong:a:potential} & Strong convexity & \texttt{StrongConvex.A1}\\
-Assumption~\ref{strict:a:base} & Strict convexity, finite partition & \strictlink{Theorem}{fixed_target}{Hypotheses of \texttt{fixed\_target}}\\
-Assumption~\ref{strict:a:gap} & Midpoint gap at one distance & \texttt{StrictConvex.MidpointGap}\\
-Assumption~\ref{convex:ass:potential} & Convexity, finite partition & \texttt{Convex.A1}\\
+\assumptionref{strong:a:potential} & Strong convexity & \texttt{StrongConvex.A1}\\
+\assumptionref{strict:a:base} & Strict convexity, finite partition & \strictlink{Theorem}{fixed_target}{Hypotheses of \texttt{fixed\_target}}\\
+\assumptionref{strict:a:gap} & Midpoint gap at one distance & \texttt{StrictConvex.MidpointGap}\\
+\assumptionref{convex:ass:potential} & Convexity, finite partition & \texttt{Convex.A1}\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -3556,6 +3569,7 @@ Strong convexity and smoothness & \stronglink{Contraction}{A1}{\texttt{A1}}\\
 Normalizability and unique minimizer & \stronglink{Contraction}{A1.target}{\texttt{A1.target}}\\
 Coupling bound for the radial test & \stronglink{Bias}{radial_gap_le}{\texttt{radial\_gap\_le}}\\
 Lower bias for any invariant probability & \stronglink{Bias}{stationary_bias_lower}{\texttt{stationary\_bias\_lower}}\\
+One-step contraction & \stronglink{Contraction}{A1.contract}{\texttt{A1.contract}}\\
 Contraction over \(n\) steps & \stronglink{Contraction}{A1.iterate}{\texttt{A1.iterate}}\\
 Existence and uniqueness for \(h\le1/L\) & \stronglink{Mixing}{A1.invariant}{\texttt{A1.invariant}}\\
 Error over a block started at \(\pi\) & \sharedlink{Convex/RelativeBias}{convex_ula_gibbs_unweighted_block_defect}{\texttt{convex\_ula\_gibbs\_unweighted\_block\_defect}}\\
@@ -3639,8 +3653,8 @@ Flat direction at the mode & \strictlink{Witness}{data}{\texttt{Witness.data}}\\
 Unbounded cost from the mode & \strictlink{Obstruction}{unbounded_at_mode}{\texttt{unbounded\_at\_mode}}\\
 Gap restriction in \eqref{strict:eq:missing} & \strictlink{Obstruction}{flatAxis_gap_cap}{\texttt{flatAxis\_gap\_cap}}\\
 Two-sided count for one slow coordinate & \strictlink{Obstruction}{flatAxis_matching}{\texttt{flatAxis\_matching}}\\
-Product under Assumption~\ref{strict:a:base} & \strictlink{Product}{data}{\texttt{Product.data}}\\
-Failure of Assumption~\ref{strict:a:gap} at every distance & \strictlink{Product}{no_gap}{\texttt{Product.no\_gap}}\\
+Product under \assumptionref{strict:a:base} & \strictlink{Product}{data}{\texttt{Product.data}}\\
+Failure of \assumptionref{strict:a:gap} at every distance & \strictlink{Product}{no_gap}{\texttt{Product.no\_gap}}\\
 Projection of the optimal count & \strictlink{Projection}{projection_count}{\texttt{projection\_count}}\\
 Lower bound for \(\widetilde U_v\) & \strictlink{Product}{count_lower}{\texttt{Product.count\_lower}}\\
 Gaussian block orthogonal to the flat direction & \strictlink{Rotation}{projected_lower}{\texttt{Witness.projected\_lower}}\\

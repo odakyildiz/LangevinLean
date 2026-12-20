@@ -521,7 +521,7 @@ async function projectLinks(page, viewport) {
     'Strongly convex ULA is contribution 11 with a preprint and bias proof');
   await strongCard.locator('h2 a').click();
   await page.waitForURL(url => url.pathname === '/' + strongPage);
-  check(await page.locator('#assumption-a1 strong').textContent() === 'Assumption 1.' &&
+  check(await page.locator('#assumption-a1 strong').textContent() === 'A1.' &&
     await page.locator('#bias pre[data-declaration="A1.point_bounds"]').count() === 1 &&
     await page.locator('#count pre[data-declaration="A1.count_bounds"]').count() === 1 &&
     await page.locator('#matching pre[data-declaration="matching_from_point"]').count() === 1 &&
@@ -541,19 +541,19 @@ async function projectLinks(page, viewport) {
   await strictCard.locator('h2 a').click();
   await page.waitForURL(url => url.pathname === '/' + strictPage);
   const assumptions = await page.locator('#main-results > .paper-assumption strong').allTextContents();
-  check(assumptions.join(' ') === 'Assumption 2. Assumption 3.' &&
-    await page.locator('#assumption-a1 + #assumption-a2 .katex-display').count() === 1 &&
-    await page.locator('#assumption-a2 .katex-display').evaluate(
+  check(assumptions.join(' ') === 'A2. A3.' &&
+    await page.locator('#assumption-a2 + #assumption-a3 .katex-display').count() === 1 &&
+    await page.locator('#assumption-a3 .katex-display').evaluate(
       el => el.scrollWidth <= el.clientWidth + 1) &&
     await page.locator('#one-scale #long-secants').count() === 1 &&
     await page.locator('#obstruction a[href$="#decl-flatAxis_gap_cap"]').count() === 1,
-    'Project 12 states Assumptions 2 and 3 before deriving the long-secant bound');
-  check(await page.locator('#assumption-a2 + #why-weaker + #gap-class').count() === 1 &&
+    'Project 12 states A2 and A3 before deriving the long-secant bound');
+  check(await page.locator('#assumption-a3 + #why-weaker + #gap-class').count() === 1 &&
     await page.locator('#why-weaker a[href$="Example.html#decl-flatCore_midpoint"]').count() === 1 &&
     await page.locator('#why-weaker a[href$="Example.html#decl-flatCore_separates"]').count() === 1 &&
     await page.locator('#why-weaker .katex-display').evaluateAll(displays =>
       displays.length > 0 && displays.every(el => el.scrollWidth <= el.clientWidth + 1)),
-    'Project 12 explains Assumption 3 with a readable worked example before defining the normalized class');
+    'Project 12 explains A3 with a readable worked example before defining the normalized class');
   check(await page.locator('#one-scale pre[data-declaration="one_scale_from_point"]').count() === 1 &&
     await page.locator('#matching pre[data-declaration="matching_from_point"]').count() === 1 &&
     await page.locator('#flat-mode pre[data-declaration="data"]').count() === 1 &&
@@ -585,7 +585,7 @@ async function projectLinks(page, viewport) {
   await checkProofLinks(page);
   await verifyPreprint(page, viewport, 13);
   const convexTheorem = page.locator('#lean-first-order');
-  check(await convexTheorem.locator('#assumption-a1 strong').textContent() === 'Assumption 4.' &&
+  check(await convexTheorem.locator('#assumption-a4 strong').textContent() === 'A4.' &&
     await convexTheorem.locator('.math-pane').count() === 1 &&
     await convexTheorem.locator('pre[data-declaration="A1.ula_bounds"]').count() === 1,
     'Convex ULA places the exact Lean theorem next to its mathematical statement');
