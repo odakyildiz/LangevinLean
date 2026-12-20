@@ -73,7 +73,7 @@ Its midpoint gap is at least four for every pair eight units apart, yet its
 curvature vanishes at zero. With fixed smoothness and gap parameters, the
 stationary bias is again of order $h\sqrt d$ for small steps.
 
-Fix the mode $c$, any $x_0$, and a gradient Lipschitz bound of one.
+Fix the mode $x_\star$, any $x_0$, and a gradient Lipschitz bound of one.
 Both [Project 11 with $m=1/4$](UnadjustedLangevin/exposition/strong-convex.html#matching)
 and [Project 12 with a midpoint gap of at least 2 at distance 8](UnadjustedLangevin/exposition/strict-convex.html#matching)
 give the same sharp worst-case count for $d\ge1$ and
@@ -81,7 +81,7 @@ $0<\varepsilon\le\sqrt d/32$,
 
 $$
 \Theta\!\left(\frac{\sqrt d}{\varepsilon}
-\log\!\left(\frac{\sqrt d+\lVert x_0-c\rVert}{\varepsilon}\right)\right).
+\log\!\left(\frac{\sqrt d+\lVert x_0-x_\star\rVert}{\varepsilon}\right)\right).
 $$
 
 A translated Gaussian forces the logarithmic dependence on displacement.
