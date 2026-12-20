@@ -14,15 +14,15 @@ Projects 11–13 ask how many fixed-step ULA iterations are needed from a
 prescribed point to keep the absolute $W_2$ error within tolerance at every
 later step. Each page pairs mathematical arguments with the Lean proofs.
 
+The three projects share one preprint, *Matching Wasserstein Bounds for the Unadjusted Langevin Algorithm*
+([LaTeX source](./preprint/matching-wasserstein-ula.tex)).
+
 - [Project 11 · Strong convexity](./strong-convex.html)
-  · [PDF](./preprint/strong-convex-ula.pdf)
-  · [LaTeX source](./preprint/strong-convex-ula.tex)
+  · [Section 2 (PDF)](./preprint/matching-wasserstein-ula.pdf#nameddest=section.2)
 - [Project 12 · Strict convexity](./strict-convex.html)
-  · [PDF](./preprint/strict-convex-ula.pdf)
-  · [LaTeX source](./preprint/strict-convex-ula.tex)
+  · [Section 3 (PDF)](./preprint/matching-wasserstein-ula.pdf#nameddest=section.3)
 - [Project 13 · Convexity](./convex.html)
-  · [PDF](./preprint/convex-ula.pdf)
-  · [LaTeX source](./preprint/convex-ula.tex)
+  · [Section 4 (PDF)](./preprint/matching-wasserstein-ula.pdf#nameddest=section.4)
 
 Project 11 proves bias and count bounds for each strongly convex target and a
 sharp worst-case count. Project 12 recovers the same worst-case order with a

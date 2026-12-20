@@ -1,6 +1,6 @@
 """Two-sided error and iteration bounds for fixed-step ULA under A1."""
 
-from build_site import HELPERS, commands, declaration_header, proof_diagram, shell, toolbar
+from build_site import HELPERS, commands, declaration_header, proof_diagram, shell, toolbar, ula_preprint_details
 from report_citations import citation_panel
 
 
@@ -25,9 +25,7 @@ OVERVIEW = r"""
   <p>The <a href="#finite-bounds">finite bounds</a> preserve both sharp asymptotic constants.
   For a Gaussian and a Huber target with linear tails, the <a href="#unit-gaussian">exact count</a>
   at \(\varepsilon=0.01\) from zero is 150.</p>
-  <p class="small">Preprint by Omer Deniz Akyildiz · <a href="preprint/convex-ula.pdf">PDF</a>
-  · <a href="preprint/convex-ula.tex" download>LaTeX source</a>
-  · <a href="preprint/convex-ula.pdf#nameddest=theorem.1">Main result (Theorem 1)</a></p>
+  """ + ula_preprint_details(CONVEX_ULA_PAGE, 4, 6) + r"""
 </header>
 <nav class="jump-nav" aria-label="On this page">
   <a href="#main-results">Main theorem</a>
@@ -96,13 +94,13 @@ accuracy necessarily satisfies \(h\le D\varepsilon\).</p>
 
 RELATED = r"""
 <section class="section" id="related-work">
-  <h2><a href="preprint/convex-ula.pdf#nameddest=subsection.1.2">Related work and iteration complexity</a></h2>
+  <h2><a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsubsection.4.1.2">Related work and iteration complexity</a></h2>
   <p><strong>Which targets does the lower bound cover?</strong> Fix any \(U\) satisfying A1 and any
   starting point \(x\), even a minimizer. As \(\varepsilon\) decreases, the step can be chosen
-  afresh for each tolerance. The lower bound in Theorem 1 applies to that same \(U,x\)
+  afresh for each tolerance. The lower bound in Theorem 6 applies to that same \(U,x\)
   for the entire accuracy interval. It therefore includes every strongly convex target satisfying A1.</p>
   <p><strong>Dimension dependence.</strong> Only \(\varepsilon\) varies in the first row.
-  Theorem 1 matches the power of \(\varepsilon\) in the sharp strongly convex bound.
+  Theorem 6 matches the power of \(\varepsilon\) in the sharp strongly convex bound.
   The constants \(c_-,c_+\) and the threshold \(\varepsilon_0\) may depend on \(d\).
   For \(\pi=N(0,I_d)\) and \(\|x\|=1\), the <a href="#gaussian">leading coefficient</a>
   of \(\log(1/\varepsilon)/\varepsilon\) is \(\sqrt d/4\).
@@ -124,10 +122,10 @@ RELATED = r"""
     <thead><tr><th scope="col">Source</th><th scope="col">Setting and initialization</th>
       <th scope="col">Gradient evaluations</th></tr></thead>
     <tbody>
-      <tr><td><a href="#main-results">This paper, Theorem 1</a></td>
+      <tr><td><a href="#main-results">This paper, Theorem 6</a></td>
         <td>A1, <strong>fixed \(d,U,x\)</strong>, every \(n\ge N\)</td>
         <td>\(\Theta_{d,U,x}(\log(e/\varepsilon)/\varepsilon)\)</td></tr>
-      <tr><td><a href="#gaussian">This paper, §2.2</a></td>
+      <tr><td><a href="#gaussian">This paper, §4.2.2</a></td>
         <td>A1, worst case over targets at fixed \(d,x,\varepsilon\)</td>
         <td>\(\sup_{U:\,\mathrm{A1}} N_{U,x}(\varepsilon)=\infty\)</td></tr>
       <tr><td><a href="#exponential-example">This paper, Gaussian family</a></td>
@@ -203,7 +201,7 @@ RELATED = r"""
     two at most \(\log(1+\varepsilon^2/(2C_P))\).
     The <a href="https://arxiv.org/pdf/2610.05474#page=2">log-concave Poincaré bound</a>
     relates \(C_P\) to the covariance operator norm up to a universal factor.
-    Theorem 1 imposes no uniform bound on either quantity.</p>
+    Theorem 6 imposes no uniform bound on either quantity.</p>
     <p><strong>Egéa.</strong> The counts follow from the single-chain estimates
     in Propositions 4.3, 4.6 and 4.7. Use \(r=\delta=1/2\), \(U\in C^3\),
     \(\min U=1\), \(U(x)=O(\bar\Psi)\) and \(\sup_y\|\Delta\nabla U(y)\|^2=O(L^3\bar\Psi)\).
@@ -248,7 +246,7 @@ FINITE = r"""
 <section class="section" id="finite-bounds">
   <h2>Sharp bounds from finitely many cold-start laws</h2>
   <article class="proof-step" id="grid">
-    <p>Fix \(U,x\) as in Theorem 1. Write \(N(\varepsilon)=N_{U,x}(\varepsilon)\).
+    <p>Fix \(U,x\) as in Theorem 6. Write \(N(\varepsilon)=N_{U,x}(\varepsilon)\).
     For all sufficiently small \(\varepsilon&gt;0\), the
     <a href="../../docs/modules/UnadjustedLangevin/Convex/FiniteGridCount.html#decl-A1.ula_grid_bounds">finite bounds under A1</a> are</p>
     \[
@@ -291,7 +289,7 @@ FINITE = r"""
     \(W_2(\pi_h,\pi)\ge b_0\min\{h,1/L\}\). If \(\varepsilon&lt;b_0/L\),
     <a href="../Convex/ScoreBias.lean">every successful fixed step</a>
     satisfies \(h\le\varepsilon/b_0\), including steps outside the range of the
-    upper bound. With the center used for the radius in Theorem 1,
+    upper bound. With the center used for the radius in Theorem 6,
     <a href="../Convex/ScoreBiasCount.lean">\(D b_0\ge1\)</a>.</p>
     <p>For a sharper small-step result, set
     \(g_c(y)=\langle\nabla U(y),y-c\rangle\) and
@@ -336,7 +334,7 @@ FINITE = r"""
 
 EXAMPLES = r"""
 <section class="section" id="examples">
-  <h2><a href="preprint/convex-ula.pdf#nameddest=section.2">Examples</a></h2>
+  <h2><a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.4.2">Examples</a></h2>
   <article class="proof-step" id="unit-gaussian">
     <h3>Exactly 150 evaluations, including a target with linear tails</h3>
     <p>Take \(x=0\) and \(\varepsilon=0.01\). Each row gives the
@@ -438,9 +436,9 @@ EXAMPLES = r"""
 
 PROOF = r"""
 <section class="section" id="mathematical-proof">
-  <h2>Proof of Theorem 1</h2>
+  <h2>Proof of Theorem 6</h2>
   <article class="proof-step" id="stationary-quadrature">
-    <h3><a href="preprint/convex-ula.pdf#nameddest=section.3">Stationary bias and upper bounds</a></h3>
+    <h3><a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.4.3">Stationary bias and upper bounds</a></h3>
     <p>Every positive level \(b\) gives an
     <a href="../../docs/modules/UnadjustedLangevin/Convex/RootRadius.html#decl-convex_ula_root_radius">enclosing radius</a> \(R_b\) for the sublevel
     \(U\le\min U+b\). The slope \(b/R_b\) gives a radial drift estimate.
@@ -490,11 +488,11 @@ PROOF = r"""
        +\frac{J}{r}\max\!\left\{1,
        \frac{\log(A/((1-\theta)u))}{\ell(u)}\right\}.
     \]
-    <p>Taking \(u=\varepsilon_0\) covers the whole interval in Theorem 1.</p>
+    <p>Taking \(u=\varepsilon_0\) covers the whole interval in Theorem 6.</p>
     </details>
   </article>
   <article class="proof-step" id="cold-lower">
-    <h3><a href="preprint/convex-ula.pdf#nameddest=section.4">Cold-start lower bounds</a></h3>
+    <h3><a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.4.4">Cold-start lower bounds</a></h3>
     <p>Take \(0&lt;\varepsilon\le\varepsilon_0\). A successful step keeps the second
     moment about \(c\) below \((R+\varepsilon)^2\) from iteration \(N\) onwards.
     Expanding the update gives</p>
@@ -590,7 +588,7 @@ NODES = [
     ('ColdCorrelation', 'cold_correlation', 'A localized test', 'Track its correlation across blocks', []),
     ('RootMixing', 'convex_ula_sublevel_control', 'Convergence from a point', 'Control both transient and bias', ['RootRadius', 'LowerBias', 'StationaryBlock']),
     ('ColdNecessary', 'convex_ula_cold_lower_explicit', 'Necessary elapsed time', 'Recover the logarithmic factor', ['ColdWindow', 'ColdCorrelation']),
-    ('ColdTheorem', 'A1.ula_bounds', 'Theorem 1', 'Optimize over every positive fixed step', ['ColdNecessary', 'RootMixing']),
+    ('ColdTheorem', 'A1.ula_bounds', 'Theorem 6', 'Optimize over every positive fixed step', ['ColdNecessary', 'RootMixing']),
     ('FiniteGridCount', 'A1.ula_grid_bounds', 'Finite tests', 'Preserve the leading constants', ['ColdTheorem']),
 ]
 
@@ -616,7 +614,7 @@ def convex_ula_document(sources, parsed):
     body = (
         math(OVERVIEW)
         + '<section class="section" id="main-results">'
-        '<h2><a href="preprint/convex-ula.pdf#nameddest=subsection.1.1">Theorem 1 · Upper and lower bounds under A1</a></h2>'
+        '<h2><a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsubsection.4.1.1">Theorem 6 · Upper and lower bounds under A1</a></h2>'
         '<div id="lean-statements">'
         + toolbar()
         + '<article class="proof-step" id="lean-first-order">'

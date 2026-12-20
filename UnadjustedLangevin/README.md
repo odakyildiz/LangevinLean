@@ -13,15 +13,15 @@ Projects 11–13 start from any fixed point $x_0$. They minimize the number of
 gradient evaluations $N$ over constant steps $h>0$ subject to the absolute
 Euclidean $W_2$ error being at most $\varepsilon$ at **every** iterate $n\ge N$.
 
+The three projects share one preprint, *Matching Wasserstein Bounds for the Unadjusted Langevin Algorithm*
+([LaTeX source](exposition/preprint/matching-wasserstein-ula.tex)).
+
 - [Project 11 · Strong convexity](exposition/strong-convex.html)
-  · [PDF](exposition/preprint/strong-convex-ula.pdf)
-  · [LaTeX source](exposition/preprint/strong-convex-ula.tex)
+  · [Section 2 (PDF)](exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.2)
 - [Project 12 · Strict convexity](exposition/strict-convex.html)
-  · [PDF](exposition/preprint/strict-convex-ula.pdf)
-  · [LaTeX source](exposition/preprint/strict-convex-ula.tex)
+  · [Section 3 (PDF)](exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.3)
 - [Project 13 · Convexity](exposition/convex.html)
-  · [PDF](exposition/preprint/convex-ula.pdf)
-  · [LaTeX source](exposition/preprint/convex-ula.tex)
+  · [Section 4 (PDF)](exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.4)
 
 ### Project 11 · Strong convexity
 
@@ -68,7 +68,7 @@ dependence on distance. In dimensions $d\ge2$, a
 its mode with zero curvature along one axis there.
 [Rotating the example](StrictConvex/Rotation.lean) gives the same order from
 any prescribed starting point.
-Under A1 alone, [Section 2](exposition/preprint/strict-convex-ula.pdf#nameddest=section.2)
+Under A1 alone, [Section 3.2](exposition/preprint/matching-wasserstein-ula.pdf#nameddest=subsection.3.2)
 shows why the cost can be unbounded even from the mode in fixed dimension.
 The [Gaussian example](StrictConvex/Obstruction.lean) forces the gap parameter
 to satisfy $\mu\le 1/(2v)$ at every distance as the variance $v$ grows.

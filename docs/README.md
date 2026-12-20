@@ -157,17 +157,17 @@ step, copy its § permalink. The same links work offline within a checkout.
 
 Projects 11–13 study stationary bias and the least number of ULA steps
 needed to reach and maintain an absolute $W_2$ tolerance. Each overview links
-to the mathematical proofs, exact Lean declarations and a preprint.
+to the mathematical proofs and exact Lean declarations.
+
+The three projects share one preprint, *Matching Wasserstein Bounds for the Unadjusted Langevin Algorithm*
+([LaTeX source](../UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.tex)).
 
 - [Project 11 · Strong convexity](../UnadjustedLangevin/exposition/strong-convex.html)
-  · [PDF](../UnadjustedLangevin/exposition/preprint/strong-convex-ula.pdf)
-  · [LaTeX source](../UnadjustedLangevin/exposition/preprint/strong-convex-ula.tex)
+  · [Section 2 (PDF)](../UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.2)
 - [Project 12 · Strict convexity](../UnadjustedLangevin/exposition/strict-convex.html)
-  · [PDF](../UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf)
-  · [LaTeX source](../UnadjustedLangevin/exposition/preprint/strict-convex-ula.tex)
+  · [Section 3 (PDF)](../UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.3)
 - [Project 13 · Convexity](../UnadjustedLangevin/exposition/convex.html)
-  · [PDF](../UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
-  · [LaTeX source](../UnadjustedLangevin/exposition/preprint/convex-ula.tex)
+  · [Section 4 (PDF)](../UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.4)
 
 Each Lean statement, proof excerpt, and full-module block has a **Copy Lean**
 button. It copies the displayed source as plain text, preserving indentation and
@@ -318,7 +318,7 @@ rejects unknown references and fails on malformed LaTeX formulas. KaTeX and web
 fonts are bundled so the build works offline.
 
 The site verifier checks source hashes, displayed Lean lines, paired mathematical
-and Lean proofs, links, anchors, diagrams and the PDF and LaTeX files for all three preprints.
+and Lean proofs, links, anchors, diagrams, the shared ULA preprint and its LaTeX source.
 The inventory in `full_proofs.json` records each proof's project, section,
 webpage, anchor, dependencies and content revision. `report_links.py` resolves
 cross-project citations. `verify_report_citations.py` checks each citation

@@ -30,6 +30,8 @@ SPEC = importlib.util.spec_from_file_location("proof_helpers", ROOT / "Unadjuste
 HELPERS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(HELPERS)
 E = html.escape
+ULA_PREPRINT = 'UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula'
+ULA_TITLE = 'Matching Wasserstein Bounds for the Unadjusted Langevin Algorithm'
 
 
 def read_json(path):
@@ -38,6 +40,20 @@ def read_json(path):
 
 def relative(target, page):
     return Path(os.path.relpath(ROOT / target, (ROOT / page).parent)).as_posix()
+
+
+def ula_preprint_link(page, section):
+    pdf = relative(ULA_PREPRINT + '.pdf', page)
+    return f'<a href="{pdf}#nameddest=section.{section}">{ULA_TITLE}, §{section} (PDF)</a>'
+
+
+def ula_preprint_details(page, section, *theorems):
+    pdf = relative(ULA_PREPRINT + '.pdf', page)
+    source = relative(ULA_PREPRINT + '.tex', page)
+    links = ' · '.join(f'<a href="{pdf}#nameddest=theorem.{number}">Theorem {number}</a>'
+                       for number in theorems)
+    return (f'<p class="small">Omer Deniz Akyildiz · {ula_preprint_link(page, section)}'
+            f' · <a href="{source}" download>LaTeX source</a> · {links}</p>')
 
 
 def module_page(path):
@@ -559,9 +575,7 @@ def main():
     inputs += [lib+'/exposition/reference_audit.json' for lib in ('KineticLangevin', 'KIPLMC', 'AverageLMC', 'WassersteinMixing')]
     inputs += [lib+'/exposition/module_notes.json' for lib in LIBRARIES]
     inputs += ['lean-toolchain','lakefile.toml','lake-manifest.json']
-    inputs += ['UnadjustedLangevin/exposition/preprint/' + stem + ext
-               for stem in ('strong-convex-ula', 'strict-convex-ula', 'convex-ula')
-               for ext in ('.pdf', '.tex')]
+    inputs += [ULA_PREPRINT + ext for ext in ('.pdf', '.tex')]
     inputs += pbgso_inputs()
     inputs += latent_inputs()
     inputs += separate_reports.authoring_inputs() + ['docs/lean_latex.py']

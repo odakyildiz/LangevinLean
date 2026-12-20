@@ -280,7 +280,7 @@ standard logical axioms, never on `sorryAx` or an added mathematical axiom. -/
 #print axioms ULA.Convex.pair_weight_integral
 #print axioms ULA.Convex.coldUlaOptimalCount_le_rootCount
 
--- Theorem 1 in the convex ULA preprint.
+-- Theorem 6 in Section 4 of Matching Wasserstein Bounds for the Unadjusted Langevin Algorithm.
 #print axioms ULA.Convex.A1.ula_bounds
 
 -- A1 without a quantitative scale. Optimize over every positive fixed step.

@@ -17,17 +17,17 @@ or the three ULA projects on stationary bias and gradient counts.
 The contribution overviews pair mathematical results with Lean,
 verification commands, and proof diagrams linking to detailed HTML proof pages.
 Cross-project citations open the relevant proof step with its mathematics and
-Lean code side by side. The three ULA projects also have preprints with LaTeX sources.
+Lean code side by side.
+
+Projects 11–13 share one preprint, *Matching Wasserstein Bounds for the Unadjusted Langevin Algorithm*
+([LaTeX source](UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.tex)).
 
 - [Project 11 · Strong convexity](UnadjustedLangevin/exposition/strong-convex.html)
-  · [PDF](UnadjustedLangevin/exposition/preprint/strong-convex-ula.pdf)
-  · [LaTeX source](UnadjustedLangevin/exposition/preprint/strong-convex-ula.tex)
+  · [Section 2 (PDF)](UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.2)
 - [Project 12 · Strict convexity](UnadjustedLangevin/exposition/strict-convex.html)
-  · [PDF](UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf)
-  · [LaTeX source](UnadjustedLangevin/exposition/preprint/strict-convex-ula.tex)
+  · [Section 3 (PDF)](UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.3)
 - [Project 13 · Convexity](UnadjustedLangevin/exposition/convex.html)
-  · [PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf)
-  · [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex)
+  · [Section 4 (PDF)](UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.4)
 
 PBGSO's main page
 pairs its four main paper theorems and final discretisation bounds New A and
@@ -63,7 +63,7 @@ $\varepsilon/\sqrt d$ and an upper bound with one additional logarithmic factor.
 curvature these dimension bounds need. Even under a unit gradient Lipschitz
 bound, [strict convexity under A1](UnadjustedLangevin/exposition/strict-convex.html#assumption-a1)
 allows arbitrarily large counts from the mode in fixed dimension.
-[Section 2 of the preprint](UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf#nameddest=section.2)
+[Section 3.2 of the preprint](UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=subsection.3.2)
 gives a Gaussian example and an example that fails the gap condition at every distance.
 [A2](UnadjustedLangevin/exposition/strict-convex.html#assumption-a2) requires
 a common positive midpoint gap at one distance. The example
@@ -162,17 +162,14 @@ HTML includes the offline fonts, formula rendering, and source viewers.
   [convergence theorem](UnadjustedLangevin/CanonicalULA.lean).
 - **Project 11 · Strongly convex ULA** · [stationary bias and gradient counts](UnadjustedLangevin/exposition/strong-convex.html),
   [Lean theorems](UnadjustedLangevin/StrongConvex/Counts.lean),
-  [preprint PDF](UnadjustedLangevin/exposition/preprint/strong-convex-ula.pdf),
-  and [LaTeX source](UnadjustedLangevin/exposition/preprint/strong-convex-ula.tex).
+  and [Section 2 of the preprint](UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.2).
 - **Project 12 · Strictly convex ULA** · [results and proof](UnadjustedLangevin/exposition/strict-convex.html),
   [step and count](UnadjustedLangevin/exposition/strict-convex.html#constants),
   [Lean theorems](UnadjustedLangevin/StrictConvex/Theorem.lean),
-  [preprint PDF](UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf),
-  and [LaTeX source](UnadjustedLangevin/exposition/preprint/strict-convex-ula.tex).
+  and [Section 3 of the preprint](UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.3).
 - **Project 13 · Convex ULA** · [preprint theorem and proof](UnadjustedLangevin/exposition/convex.html),
   [exact Lean statements and assumptions](UnadjustedLangevin/exposition/convex.html#lean-statements),
-  [preprint PDF](UnadjustedLangevin/exposition/preprint/convex-ula.pdf),
-  and [LaTeX source](UnadjustedLangevin/exposition/preprint/convex-ula.tex).
+  and [Section 4 of the preprint](UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=section.4).
 - **ULA under LSI:** [detailed mathematical argument, Lean scope, and proof diagram](UnadjustedLangevin/LSI/exposition/index.html),
   with a [source-by-source archive](UnadjustedLangevin/LSI/exposition/proof.html).
 - **IPLA under Strong Convexity:** [theorem, workflow, and proof diagram](IPLA/exposition/index.html),
@@ -391,7 +388,7 @@ The hand-authored `exposition/module_notes.json` files explain every native
 declaration and probability instance. The common builder rejects missing
 modules, missing explanations, and malformed formulas. The verifier compares
 all excerpts against Lean, checks source/input/output hashes, validates local
-HTML links and diagram destinations, and checks all three ULA preprints. See the
+HTML links and diagram destinations, and checks the shared ULA preprint. See the
 [documentation guide](docs/README.md) for the file structure and reading controls.
 
 To regenerate the extended teaching documents, reference audits, and standalone

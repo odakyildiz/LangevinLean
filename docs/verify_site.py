@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify module/declaration coverage, source fidelity, local links and the preprints."""
+"""Verify module/declaration coverage, source fidelity, local links and the ULA preprint."""
 from __future__ import annotations
 import hashlib
 from html.parser import HTMLParser
@@ -8,14 +8,12 @@ import os
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
-from build_site import ROOT, LIBRARIES, load, module_page, relative
+from build_site import ROOT, LIBRARIES, ULA_PREPRINT, ULA_TITLE, load, module_page, relative
 from references import DEVELOPMENTS, PAPERS
 from lean_latex import header_lines
 
 
-PREPRINTS = {11: 'UnadjustedLangevin/exposition/preprint/strong-convex-ula',
-             12: 'UnadjustedLangevin/exposition/preprint/strict-convex-ula',
-             13: 'UnadjustedLangevin/exposition/preprint/convex-ula'}
+PREPRINT_SECTIONS = {11: 2, 12: 3, 13: 4}
 
 
 class Page(HTMLParser):
@@ -94,11 +92,12 @@ def verify_source_excerpt(block, sources, parsed, page=''):
 
 
 def verify_preprint_links(doc, project, anchors):
-    base = 'preprint/' + Path(PREPRINTS[project]).name
+    base = 'preprint/' + Path(ULA_PREPRINT).name
     assert doc.links.count(base + '.tex') == 1, f'Missing or repeated Project {project} source link'
     pdf = base + '.pdf'
     destinations = [href for href in doc.links if urlsplit(href).path == pdf]
-    assert sorted(destinations) == sorted([pdf] + [f'{pdf}#nameddest={a}' for a in anchors]), (
+    expected = anchors | {f'section.{PREPRINT_SECTIONS[project]}'}
+    assert sorted(destinations) == sorted(f'{pdf}#nameddest={a}' for a in expected), (
         f'Incorrect Project {project} preprint destinations: {destinations}')
 
 
@@ -107,7 +106,8 @@ def verify_convex_ula_page(doc):
     assert {'main-results', 'assumption-a1', 'proof-map', 'lean-statements', 'lean-first-order', 'related-work', 'examples',
             'inverse-problems', 'gaussian', 'mathematical-proof', 'stationary-quadrature',
             'cold-lower', 'verification'} <= set(doc.ids), 'Missing convex ULA section'
-    anchors = {'theorem.1', 'subsection.1.1', 'subsection.1.2', 'section.2', 'section.3', 'section.4'}
+    anchors = {'theorem.6', 'subsubsection.4.1.1', 'subsubsection.4.1.2',
+               'subsection.4.2', 'subsection.4.3', 'subsection.4.4'}
     verify_preprint_links(doc, 13, anchors)
     statements = [(block['data-source'], block['data-declaration']) for block in doc.blocks
                   if block['data-role'] == 'statement']
@@ -119,8 +119,8 @@ def verify_convex_ula_page(doc):
 
 
 def verify_preprint_files():
-    """The site ships a PDF and a LaTeX source for each of Projects 11, 12 and 13."""
-    expected = {base + ext for base in PREPRINTS.values() for ext in ('.pdf', '.tex')}
+    """Projects 11–13 share a single PDF and its LaTeX source."""
+    expected = {ULA_PREPRINT + ext for ext in ('.pdf', '.tex')}
     actual = set()
     for parent, directories, files in os.walk(ROOT):
         directories[:] = [d for d in directories if not d.startswith('.')
@@ -128,13 +128,12 @@ def verify_preprint_files():
         actual.update((Path(parent)/name).relative_to(ROOT).as_posix()
                       for name in files if name.lower().endswith(('.pdf', '.tex')))
     assert actual == expected, f'Unexpected or missing site PDFs or TeX sources: {actual ^ expected}'
-    for project, base in PREPRINTS.items():
-        data = (ROOT/(base + '.pdf')).read_bytes()
-        assert data.startswith(b'%PDF-') and data.rstrip().endswith(b'%%EOF'), (
-            f'Incomplete Project {project} preprint')
-        source = (ROOT/(base + '.tex')).read_text()
-        assert (r'\documentclass' in source and r'\begin{document}' in source and
-                source.rstrip().endswith(r'\end{document}')), f'Incomplete Project {project} source'
+    data = (ROOT/(ULA_PREPRINT + '.pdf')).read_bytes()
+    assert data.startswith(b'%PDF-') and data.rstrip().endswith(b'%%EOF'), (
+        f'Incomplete preprint {ULA_PREPRINT}.pdf')
+    source = (ROOT/(ULA_PREPRINT + '.tex')).read_text()
+    assert (r'\documentclass' in source and r'\begin{document}' in source and
+            source.rstrip().endswith(r'\end{document}')), f'Incomplete preprint {ULA_PREPRINT}.tex'
 
 
 def verify_proof_panels(doc, expected, page):
@@ -190,15 +189,18 @@ def verify():
             projects = {overview_page(lib) for lib in ALL_REPORTS} | {STRONG_ULA_PAGE, STRICT_ULA_PAGE, CONVEX_ULA_PAGE}
             proofs = {p + '#mathematical-proof' for p in projects}
             assert proofs <= set(doc.links), f'Missing homepage proof links: {proofs - set(doc.links)}'
-            for project, base in PREPRINTS.items():
-                assert doc.links.count(base + '.pdf') == 1, f'Missing or repeated Project {project} PDF on homepage'
+            sections = [f'{ULA_PREPRINT}.pdf#nameddest=section.{n}' for n in PREPRINT_SECTIONS.values()]
+            assert [href for href in doc.links if urlsplit(href).path == ULA_PREPRINT + '.pdf'] == sections, (
+                'Projects 11–13 must link to their sections in order')
+            for n in PREPRINT_SECTIONS.values():
+                assert f'{ULA_TITLE}, §{n} (PDF)' in doc.text, f'Missing preprint section label §{n}'
             assert [i for i in doc.ids if i.endswith('-ula')] == [
                 'strong-convex-ula', 'strict-convex-ula', 'convex-ula'], 'Incorrect project order'
         elif path == CONVEX_ULA_PAGE:
             assert 'Project 13' in ''.join(doc.text)
             verify_convex_ula_page(doc)
         elif path == STRONG_ULA_PAGE:
-            verify_preprint_links(doc, 11, {'theorem.1', 'section.2'})
+            verify_preprint_links(doc, 11, {'theorem.1', 'theorem.2', 'subsection.2.2'})
             assert 'Project 11' in ''.join(doc.text)
             assert {'main-results', 'assumption-a1', 'lean-statements', 'mathematical-proof',
                     'constants', 'proof-map', 'verification', 'related-work'} <= set(doc.ids)
@@ -207,7 +209,8 @@ def verify():
                 'A1.point_bounds', 'A1.step_cap', 'A1.count_bounds', 'A1.fixed_target', 'matching_from_point']
             assert '../../docs/modules/UnadjustedLangevin/StrongConvex/Bias.html#decl-stationary_bias_lower' in doc.links
         elif path == STRICT_ULA_PAGE:
-            verify_preprint_links(doc, 12, {'theorem.1', 'section.2', 'subsection.7.2'})
+            verify_preprint_links(doc, 12, {'theorem.3', 'theorem.4', 'theorem.5',
+                                            'subsection.3.2', 'subsubsection.3.7.2'})
             for proof in ('Projection.html#decl-projection_count', 'Rotation.html#decl-rotated_lower',
                           'Product.html#decl-no_gap', 'Product.html#decl-unbounded_no_gap'):
                 assert '../../docs/modules/UnadjustedLangevin/StrictConvex/' + proof in doc.links, (
@@ -252,8 +255,10 @@ def verify():
             links+=1
             link=urlsplit(href)
             if unquote(link.path).lower().endswith('.tex'):
-                assert href in {relative(base + '.tex', path) for base in PREPRINTS.values()}, (
+                assert href == relative(ULA_PREPRINT + '.tex', path), (
                     f'Unexpected TeX link {path}: {href}')
+            if not link.scheme and not link.netloc and unquote(link.path).lower().endswith('.pdf'):
+                assert link.path == relative(ULA_PREPRINT + '.pdf', path), f'Unexpected PDF link {path}: {href}'
             if link.scheme or link.netloc:
                 assert href not in doc.resources,f'Network-dependent resource {path}: {href}'
                 assert link.scheme in ('https','http'),f'Unexpected scheme: {href}'
@@ -297,7 +302,7 @@ def verify():
                  'ProximalLangevin/exposition/proof.html']:
         assert parse(ROOT/path).robots==['index, follow'],f'Missing legacy search indexing metadata: {path}'
     verify_preprint_files()
-    print(f'Verified {len(sources)} module pages and all three ULA preprints; '
+    print(f'Verified {len(sources)} module pages and the shared ULA preprint; '
           f'{sum(len(d) for d in parsed.values())} explained declarations; '
           f'{blocks} exact source excerpts; {links} links/resources; {len(CONFIG)} standard overviews.')
 
