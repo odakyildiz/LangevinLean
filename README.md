@@ -48,7 +48,7 @@ $n\ge N$. [One exact iterate](UnadjustedLangevin/StrongConvex/Counts.lean)
 can be followed by a biased one.
 
 [Project 11](UnadjustedLangevin/exposition/strong-convex.html) uses
-[Assumption 1](UnadjustedLangevin/exposition/strong-convex.html#assumption-a1), which requires
+[A1](UnadjustedLangevin/exposition/strong-convex.html#assumption-a1), which requires
 $m$-strong convexity and an $L$-Lipschitz gradient. For every such target
 and $0<h\le\min(1,1/L)$, the
 [stationary bias](UnadjustedLangevin/exposition/strong-convex.html#bias)
@@ -62,14 +62,14 @@ $\varepsilon/\sqrt d$ and an upper bound with one additional logarithmic factor.
 
 [Project 12](UnadjustedLangevin/exposition/strict-convex.html) asks how much
 curvature these dimension bounds need. Even under a unit gradient Lipschitz
-bound, [Assumption 2 on strictly convex targets](UnadjustedLangevin/exposition/strict-convex.html#assumption-a1)
+bound, [A2 on strictly convex targets](UnadjustedLangevin/exposition/strict-convex.html#assumption-a2)
 allows arbitrarily large counts from the mode in fixed dimension.
 [Section 3.2 of the preprint](UnadjustedLangevin/exposition/preprint/matching-wasserstein-ula.pdf#nameddest=subsection.3.2)
 gives a Gaussian example and an example that fails the gap condition at every distance.
-[Assumption 3](UnadjustedLangevin/exposition/strict-convex.html#assumption-a2) requires
+[A3](UnadjustedLangevin/exposition/strict-convex.html#assumption-a3) requires
 a common positive midpoint gap at one distance. The example
 $U(x)=x^2/2-\sqrt{1+x^2}+1$ shows
-[why Assumption 3 is weaker than strong convexity](UnadjustedLangevin/exposition/strict-convex.html#why-weaker).
+[why A3 is weaker than strong convexity](UnadjustedLangevin/exposition/strict-convex.html#why-weaker).
 Its midpoint gap is at least four for every pair eight units apart, yet its
 curvature vanishes at zero. With fixed smoothness and gap parameters, the
 stationary bias is again of order $h\sqrt d$ for small steps.
@@ -91,7 +91,7 @@ attains the same order for any prescribed start even with zero curvature
 in one direction at the mode.
 
 [Project 13](UnadjustedLangevin/exposition/convex.html#main-results) uses
-[Assumption 4](UnadjustedLangevin/exposition/convex.html#assumption-a1), which requires
+[A4](UnadjustedLangevin/exposition/convex.html#assumption-a4), which requires
 convexity, a Lipschitz gradient and a finite Gibbs partition function.
 Its [Lean proof](UnadjustedLangevin/Convex/ColdTheorem.lean) gives upper and
 lower bounds on the stationary bias, the error over all later iterates

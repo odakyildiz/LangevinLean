@@ -38,7 +38,7 @@ INTRO = r"""
 <section class="section" id="main-results">
   <h2>Assumptions and results</h2>
   <div class="paper-assumption" id="assumption-a1">
-    <p><strong>Assumption 1.</strong> Let \(d\ge1\). The potential \(U:\mathbb R^d\to\mathbb R\) is differentiable.
+    <p><strong>A1.</strong> Let \(d\ge1\). The potential \(U:\mathbb R^d\to\mathbb R\) is differentiable.
     For \(m,L\gt0\), the function \(U-m\|\cdot\|^2/2\) is convex and the gradient \(g=\nabla U\) satisfies
     \(\|g(x)-g(y)\|\le L\|x-y\|\) for all \(x,y\).</p>
   </div>
@@ -58,7 +58,7 @@ INTRO = r"""
   at zero, \(h=1/2\) gives an exact first sample, yet the second has covariance \(5I_d/4\).
   <a href="../../docs/modules/UnadjustedLangevin/StrongConvex/Counts.html#decl-single_hit">Proof of this example</a>.</p>
   <h3>Theorem 1 · Bounds for every target</h3>
-  <p>Under <a href="#assumption-a1">Assumption 1</a>, set
+  <p>Under <a href="#assumption-a1">A1</a>, set
   \(b=m^{3/2}/(2(m+L))\) and \(H=\min\{1,1/L\}\).
   The positive constants <a href="#constants">\(B,C\)</a> depend only on \(m,L\).
   For \(0\lt h\le H\) there is a unique invariant law \(\pi_h\) and</p>
@@ -74,14 +74,14 @@ INTRO = r"""
   For the <a href="#matching">worst case</a> at \(m=1/4,L=1\) and prescribed mode,
   the logarithm in the upper bound is necessary with a dimension-independent coefficient.
   These two statements have different quantifiers.</p>
-  <p>The Lean statements below use <code>ULA.StrongConvex.A1</code> for Assumption 1
+  <p>The Lean statements below use <code>ULA.StrongConvex.A1</code> for A1
   and <code>c</code> for the minimizer \(x_\star\).</p>
 </section>
 """
 
 RESULTS = [
     ('bias', 'Theorem 1 · Stationary bias and convergence', 'Counts', 'A1.point_bounds', r"""
-      <p>For \(0\lt h\le H\), the unique stationary law has error between
+      <p>Under A1, for \(0\lt h\le H\), the unique stationary law has error between
       \(bh\sqrt d\) and \(Bh\sqrt d\). At each \(n\ge0\) the distance to that law satisfies</p>
       \[W_2(\delta_{x_0}Q_h^n,\pi_h)\le
         \big(\|x_0-x_\star\|+\sqrt{2d/m}\big)e^{-mnh}.\]
@@ -89,13 +89,13 @@ RESULTS = [
       The <a href="../../docs/modules/UnadjustedLangevin/StrongConvex/Bias.html#decl-stationary_bias_lower">lower bias bound</a>
       applies to any invariant probability at any positive step.</p>"""),
     ('step', 'Theorem 1 · A necessary step size', 'Necessary', 'A1.step_cap', r"""
-      <p>Suppose \(\mu\) is any initial probability and all marginals from \(N\) onwards
+      <p>Under A1, suppose \(\mu\) is any initial probability and all marginals from \(N\) onwards
       are within \(\varepsilon\gt0\) of the target. Then</p>
       \[h\le\frac{2(m+L)\varepsilon}{m^{3/2}\sqrt d}.\]
       <p>No stability restriction is imposed in advance. The proof uses the second moment
       of the accurate marginals and works without a moment assumption on \(\mu\).</p>"""),
     ('count', 'Theorem 1 · The count from any point', 'Counts', 'A1.count_bounds', r"""
-      <p>In the tolerance range of Theorem 1, a point mass needs at least \(1/(8Lh)\)
+      <p>Under A1, in the tolerance range of Theorem 1, a point mass needs at least \(1/(8Lh)\)
       steps to spread. The step restriction gives</p>
       \[N_{U,x_0}(\varepsilon)\ge\frac{b\sqrt d}{8L\varepsilon}.\]
       <p>The upper bound holds for all \(0\lt\varepsilon\le\sqrt d\).
@@ -103,15 +103,15 @@ RESULTS = [
       \[N_{U,x_0}(\varepsilon)\le C\frac{\sqrt d}{\varepsilon}
         \big(1+\log(D_0/\varepsilon)\big).\]"""),
     ('fixed-target', 'Theorem 2 · Fix the dimension, target and start', 'Counts', 'A1.fixed_target', r"""
-      <p>The minimum exists for every \(\varepsilon\gt0\). As \(\varepsilon\downarrow0\),</p>
+      <p>Under A1, the minimum exists for every \(\varepsilon\gt0\). As \(\varepsilon\downarrow0\),</p>
       \[N_{U,x_0}(\varepsilon)=\Theta_{d,U,x_0}
           \left(\frac{\log(1/\varepsilon)}{\varepsilon}\right).\]
       <p>The constants in this comparison can vary with the target. The uniform
       lower bound in Theorem 1 has a different purpose. It keeps the dependence on
       dimension explicit for every target.</p>"""),
     ('matching', 'Theorem 2 · Fix the mode and take the worst case', 'Counts', 'matching_from_point', r"""
-      <p>Let \(\mathcal S_d(x_\star)\) contain all potentials satisfying Assumption 1 with \(m=1/4,L=1\)
-      and mode \(x_\star\). For any \(x_\star,x_0\) and \(0\lt\varepsilon\le\sqrt d/32\), put</p>
+      <p>Under A1 with \(m=1/4,L=1\), let \(\mathcal S_d(x_\star)\) contain all such potentials
+      with mode \(x_\star\). For any \(x_\star,x_0\) and \(0\lt\varepsilon\le\sqrt d/32\), put</p>
       \[F=\frac{\sqrt d}{\varepsilon}\log\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}.\]
       <p>Then, with \(C\) evaluated at these parameters,</p>
       \[\frac F{32}\le\sup_{U\in\mathcal S_d(x_\star)}N_{U,x_0}(\varepsilon)\le 2CF.\]
@@ -249,7 +249,7 @@ PROOF = r"""
   study first-order bias of observables. Here the quadratic moment identity gives a positive
   discrepancy for every target and the coupling estimate converts it to \(W_2\).</p>
   <p><a href="https://arxiv.org/abs/2608.02430">Pedrotti and Whalley, Theorem 1</a>
-  give an upper bound of order \(h\sqrt d\) under continuous Hessian bounds. Assumption 1 requires
+  give an upper bound of order \(h\sqrt d\) under continuous Hessian bounds. A1 requires
   only differentiability, strong convexity and a Lipschitz gradient.
   The <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.A.1">full comparison in Appendix A.1</a>
   also covers weak expansions, moment identities, other initializations and accuracy criteria.</p>

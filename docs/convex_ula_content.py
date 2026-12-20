@@ -1,4 +1,4 @@
-"""Two-sided error and iteration bounds for fixed-step ULA under Assumption 4."""
+"""Two-sided error and iteration bounds for fixed-step ULA under A4."""
 
 from build_site import HELPERS, commands, declaration_header, proof_diagram, shell, toolbar, ula_preprint_details
 from report_citations import citation_panel
@@ -19,7 +19,7 @@ OVERVIEW = r"""
   A large step can leave too much stationary bias, while a small step can slow
   the decay of the initial error. We quantify this trade-off without assuming
   strong convexity.</p>
-  <p class="subtitle">For fixed dimension \(d\), potential \(U\) satisfying Assumption 4 and starting point \(x\), ULA needs
+  <p class="subtitle">For fixed dimension \(d\), convex potential \(U\) with Lipschitz gradient and finite partition function, and starting point \(x\), ULA needs
   \(\Theta_{d,U,x}(\varepsilon^{-1}\log(1/\varepsilon))\) gradient evaluations to reach
   and maintain absolute Euclidean \(W_2\) error at most \(\varepsilon\).</p>
   <p>The <a href="#finite-bounds">finite bounds</a> preserve both sharp asymptotic constants.
@@ -43,7 +43,7 @@ OVERVIEW = r"""
 
 
 STATEMENT = r"""
-<p class="paper-assumption" id="assumption-a1"><strong>Assumption 4.</strong> Let \(d\ge1\) and let \(U:\mathbb R^d\to\mathbb R\) be convex
+<p class="paper-assumption" id="assumption-a4"><strong>A4.</strong> Let \(d\ge1\) and let \(U:\mathbb R^d\to\mathbb R\) be convex
 and differentiable with globally \(L\)-Lipschitz gradient for some \(L&gt;0\). Assume
 \(Z=\int_{\mathbb R^d}e^{-U(y)}\,dy&lt;\infty\) and write
 \(\pi(dy)=Z^{-1}e^{-U(y)}\,dy\).</p>
@@ -59,7 +59,7 @@ X_{k+1}=X_k-h\nabla U(X_k)+\sqrt{2h}\,\xi_{k+1}.
  N_{U,x}(\varepsilon)&=\min\{N\in\mathbb N_0\mid \exists h&gt;0,\ E_{U,x}(h,N)\le\varepsilon\}.
 \end{aligned}
 \]
-<p><strong>Under Assumption 4</strong>, there are positive constants \(c_b,B,a_1,a_2,r_1,r_2,h_0\)
+<p><strong>Under A4</strong>, there are positive constants \(c_b,B,a_1,a_2,r_1,r_2,h_0\)
 such that for \(0&lt;h\le h_0\), \(Q_h\) has a unique invariant law \(\pi_h\)
 and for every \(N\ge0\),</p>
 \[
@@ -70,8 +70,8 @@ and for every \(N\ge0\),</p>
 \]
 <p>The minimum exists for every \(\varepsilon&gt;0\). To specify the
 <a href="../../docs/modules/UnadjustedLangevin/Convex/ColdWindow.html#decl-convex_ula_cold_window">accuracy interval</a>,
-take any minimizer \(x_\star\) of \(U\) and use the bound \(L\) in Assumption 4.
-Lean uses <code>ULA.Convex.A1</code> for Assumption 4 and <code>c</code> for this minimizer in
+take any minimizer \(x_\star\) of \(U\) and use the bound \(L\) in A4.
+Lean uses <code>ULA.Convex.A1</code> for A4 and <code>c</code> for this minimizer in
 <code>A1.ula_explicit</code>. Set</p>
 \[
  \begin{gathered}
@@ -97,10 +97,10 @@ accuracy necessarily satisfies \(h\le D\varepsilon\).</p>
 RELATED = r"""
 <section class="section" id="related-work">
   <h2><a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.A.2">Related work and iteration complexity</a></h2>
-  <p><strong>Which targets does the lower bound cover?</strong> Fix any \(U\) satisfying Assumption 4 and any
+  <p><strong>Which targets does the lower bound cover?</strong> Fix any \(U\) satisfying A4 and any
   starting point \(x\), even a minimizer. As \(\varepsilon\) decreases, the step can be chosen
   afresh for each tolerance. The lower bound in Theorem 6 applies to that same \(U,x\)
-  for the entire accuracy interval. It therefore includes every strongly convex target satisfying Assumption 1.</p>
+  for the entire accuracy interval. It therefore includes every strongly convex target satisfying A1.</p>
   <p><strong>Dimension dependence.</strong> Only \(\varepsilon\) varies in the first row.
   Theorem 6 matches the power of \(\varepsilon\) in the sharp strongly convex bound.
   The constants \(c_-,c_+\) and the threshold \(\varepsilon_0\) may depend on \(d\).
@@ -108,7 +108,7 @@ RELATED = r"""
   of \(\log(1/\varepsilon)/\varepsilon\) is \(\sqrt d/4\).
   <a href="strong-convex.html">Project 11</a> and <a href="strict-convex.html">Project 12</a>
   give dimension bounds under common curvature or midpoint gap parameters.
-  Under Assumption 4 alone, the <a href="#gaussian">worst case is unbounded</a> even at fixed dimension.</p>
+  Under A4 alone, the <a href="#gaussian">worst case is unbounded</a> even at fixed dimension.</p>
   <p><strong>Why require every later iterate?</strong> For \(\pi=N(0,I_d)\)
   and \(x=0\), take \(h=1/2\). Then \(X_1=\xi_1\) is an exact sample.
   At the next step \(X_2=\xi_1/2+\xi_2\) has covariance \(5I_d/4\).
@@ -125,11 +125,11 @@ RELATED = r"""
       <th scope="col">Gradient evaluations</th></tr></thead>
     <tbody>
       <tr><td><a href="#main-results">This paper, Theorem 6</a></td>
-        <td>Assumption 4, <strong>fixed \(d,U,x\)</strong>, every \(n\ge N\)</td>
+        <td>A4, <strong>fixed \(d,U,x\)</strong>, every \(n\ge N\)</td>
         <td>\(\Theta_{d,U,x}(\log(e/\varepsilon)/\varepsilon)\)</td></tr>
       <tr><td><a href="#gaussian">This paper, §9.1.2</a></td>
-        <td>Assumption 4, worst case over targets at fixed \(d,x,\varepsilon\)</td>
-        <td>\(\sup_{U:\,\text{Assumption 4}} N_{U,x}(\varepsilon)=\infty\)</td></tr>
+        <td>A4, worst case over targets at fixed \(d,x,\varepsilon\)</td>
+        <td>\(\sup_{U:\,\text{A4}} N_{U,x}(\varepsilon)=\infty\)</td></tr>
       <tr><td><a href="#exponential-example">This paper, Gaussian family</a></td>
         <td>One variance \(4^d\), all others one, \(L=1\), start at zero</td>
         <td>\(\Theta(4^d\sqrt d\,\log(2^d/\varepsilon)/\varepsilon)\)</td></tr>
@@ -185,7 +185,7 @@ RELATED = r"""
     <a href="https://arxiv.org/abs/2408.13115">Y. Chen et al., Proposition 3.1 and Appendix D</a>.
     Such expansions involve smoothness or interchange of limits and integrals, and the first
     coefficient can vanish for a chosen observable.</p>
-    <p>Under Assumption 4, the <a href="#stationary-quadrature">radial identity</a> instead gives a
+    <p>Under A4, the <a href="#stationary-quadrature">radial identity</a> instead gives a
     discrepancy with a fixed sign. Related moment identities appear in
     <a href="https://arxiv.org/abs/1810.00004">Yaida, equation (9)</a> for stochastic gradients
     and <a href="https://arxiv.org/abs/2002.02405">Wenzel et al., Appendix I.2</a> for Gibbs laws.
@@ -250,13 +250,13 @@ FINITE = r"""
   <article class="proof-step" id="grid">
     <p>Fix \(U,x\) as in Theorem 6. Write \(N(\varepsilon)=N_{U,x}(\varepsilon)\).
     For all sufficiently small \(\varepsilon&gt;0\), the
-    <a href="../../docs/modules/UnadjustedLangevin/Convex/FiniteGridCount.html#decl-A1.ula_grid_bounds">finite bounds under Assumption 4</a> are</p>
+    <a href="../../docs/modules/UnadjustedLangevin/Convex/FiniteGridCount.html#decl-A1.ula_grid_bounds">finite bounds under A4</a> are</p>
     \[
        \boxed{G(\varepsilon)\le N(\varepsilon)\le G(\varepsilon-\varepsilon^2)}.
     \]
-    <p>To define \(G(s)\), set \(\ell=\log(1/s)\), \(M=\lceil\ell^3/s\rceil\).
+    <p>To define \(G(s)\), set \(\ell_s=\log(1/s)\), \(M=\lceil\ell_s^3/s\rceil\).
     Test each step \(h=j s^4\), \(j\) a positive integer, in
-    \([s/\ell,s\ell]\). Take the least \(k\le M\) for which one such step satisfies</p>
+    \([s/\ell_s,s\ell_s]\). Take the least \(k\le M\) for which one such step satisfies</p>
     \[
        \max_{k\le n\le M} W_2(\delta_x Q_h^n,\pi)\le s+s^2/2.
     \]
@@ -273,7 +273,7 @@ FINITE = r"""
       <p>At any tested step the omitted part of the trajectory increases the maximum
       by at most \(2A e^{-rMh}\). Indeed, both the last tested law and every
       later law are within \(A e^{-rMh}\) of the same invariant law.
-      Since \(Mh\ge\ell^2\), the
+      Since \(Mh\ge\ell_s^2\), the
       <a href="../Convex/FiniteGrid.lean">remainder</a> is at most \(s^2/2\)
       for small \(s\). A passing step gives error at most \(s+s^2\) forever.
       Taking \(s=\varepsilon-\varepsilon^2\) gives the upper bound.
@@ -281,7 +281,7 @@ FINITE = r"""
       preserves both normalized limits.</p>
     </details>
   </article>
-  <details class="proof-step" id="score"><summary>A sharper necessary step bound under Assumption 4</summary>
+  <details class="proof-step" id="score"><summary>A sharper necessary step bound under A4</summary>
     <p>For any center \(z_0\) put \(I=\int\|\nabla U(y)\|^2\,\pi(dy)\),
     \(S=\int\|y-z_0\|^2\,\pi(dy)\), and</p>
     \[
@@ -311,7 +311,7 @@ FINITE = r"""
       F_T(h)=\frac{W_2(\pi Q_h^{\lceil T/h\rceil},\pi)}{h},\qquad
       S_x(h,n)=W_2(\delta_x Q_h^n,\pi Q_h^n).
     \]
-    <p>Under Assumption 4, the <a href="../Convex/FiniteResponse.lean">finite-time estimate</a>
+    <p>Under A4, the <a href="../Convex/FiniteResponse.lean">finite-time estimate</a>
     makes \(F_T(h)\) arbitrarily close to \(W_2(\pi_h,\pi)/h\) for all sufficiently
     large \(T\) and small \(h\). Even the existence of fixed-time limits of
     \(F_T\) along arbitrarily large \(T\) implies
@@ -355,7 +355,7 @@ EXAMPLES = r"""
     \(n\ge149\). The <a href="../Convex/HuberTarget.lean">Huber potential</a>
     is affine on both tails and has no positive strong convexity constant.</p>
     <details><summary>Why changing both tails preserves the exact count</summary>
-      <p>The same count holds for every one-dimensional potential satisfying Assumption 4 with
+      <p>The same count holds for every one-dimensional potential satisfying A4 with
       \(1\)-Lipschitz gradient equal to \(y-1\) on \(|y-1|\le10\).
       For \(0&lt;h\le3/4\), an
       <a href="../Convex/CoreMoment.lean">exponential moment bound</a> gives
@@ -428,7 +428,7 @@ EXAMPLES = r"""
   <details class="proof-step" id="inverse-problems"><summary>An inverse problem with linear tails</summary>
     <p>For linear \(A\) and \(\lambda&gt;0\), the potential
     \(U(y)=\tfrac12\|Ay-z\|^2+\lambda\sqrt{1+\|y\|^2}\) satisfies
-    <a href="../../docs/modules/UnadjustedLangevin/Convex/InverseProblems.html">Assumption 4</a>
+    <a href="../../docs/modules/UnadjustedLangevin/Convex/InverseProblems.html">A4</a>
     with gradient Lipschitz bound \(\|A\|_{\rm op}^2+\lambda\).
     It grows linearly along each nonzero null direction of \(A\).</p>
   </details>
@@ -616,7 +616,7 @@ def convex_ula_document(sources, parsed):
     body = (
         math(OVERVIEW)
         + '<section class="section" id="main-results">'
-        '<h2><a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.4.1">Theorem 6 · Upper and lower bounds under Assumption 4</a></h2>'
+        '<h2><a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.4.1">Theorem 6 · Upper and lower bounds under A4</a></h2>'
         '<div id="lean-statements">'
         + toolbar()
         + '<article class="proof-step" id="lean-first-order">'

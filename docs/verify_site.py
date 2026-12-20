@@ -103,7 +103,7 @@ def verify_preprint_links(doc, project, anchors):
 
 def verify_convex_ula_page(doc):
     """Keep the preprint overview aligned with its single theorem and proof sections."""
-    assert {'main-results', 'assumption-a1', 'proof-map', 'lean-statements', 'lean-first-order', 'related-work', 'examples',
+    assert {'main-results', 'assumption-a4', 'proof-map', 'lean-statements', 'lean-first-order', 'related-work', 'examples',
             'inverse-problems', 'gaussian', 'mathematical-proof', 'stationary-quadrature',
             'cold-lower', 'verification'} <= set(doc.ids), 'Missing convex ULA section'
     anchors = {'theorem.6', 'subsection.4.1', 'subsection.A.2',
@@ -216,10 +216,10 @@ def verify():
                 assert '../../docs/modules/UnadjustedLangevin/StrictConvex/' + proof in doc.links, (
                     f'Missing Project 12 example proof {proof}')
             assert [i for i in doc.ids if i.startswith('assumption-')] == [
-                'assumption-a1', 'assumption-a2'], 'Expected Project 12 assumptions 2 then 3'
-            assert [i for i in doc.ids if i in {'assumption-a2', 'why-weaker', 'gap-class'}] == [
-                'assumption-a2', 'why-weaker', 'gap-class'], 'Show the flat example between Assumption 3 and the normalized class'
-            assert {'#assumption-a1', '#assumption-a2', '#why-weaker', '#long-secants',
+                'assumption-a2', 'assumption-a3'], 'Expected Project 12 A2 then A3'
+            assert [i for i in doc.ids if i in {'assumption-a3', 'why-weaker', 'gap-class'}] == [
+                'assumption-a3', 'why-weaker', 'gap-class'], 'Show the flat example between A3 and the normalized class'
+            assert {'#assumption-a2', '#assumption-a3', '#why-weaker', '#long-secants',
                     '../../docs/modules/UnadjustedLangevin/StrictConvex/Gap.html#decl-strongConvex_iff_all_midpointGaps',
                     '../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_midpoint',
                     '../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_separates',
