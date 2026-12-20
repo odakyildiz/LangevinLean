@@ -15,9 +15,9 @@ INTRO = r"""
   <p class="subtitle">How much curvature does ULA need to match the dimension
   dependence of the strongly convex case?</p>
   <p>Strict convexity alone allows arbitrarily slow convergence, even from the mode.
-  Fix the mode \(c\) and choose <strong>any starting point</strong> \(x_0\).
+  Fix the mode \(x_\star\) and choose <strong>any starting point</strong> \(x_0\).
   A uniform midpoint gap at one fixed distance gives a sharp worst-case count of order</p>
-  \[\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
+  \[\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right).\]
   <p>The distance to the mode enters only through the logarithm. A translated Gaussian
   shows why this distance matters. In dimension \(d\ge2\) the same order holds
   even if we exclude every strongly convex potential. The key is to choose a
@@ -41,7 +41,7 @@ INTRO = r"""
   <div class="paper-assumption" id="assumption-a1">
     <p><strong>A1.</strong> Let \(d\ge1\). The potential \(U:\mathbb R^d\to\mathbb R\) is strictly convex and
     differentiable. Its gradient is \(L\)-Lipschitz for some \(L\gt0\), and
-    \(Z=\int_{\mathbb R^d}e^{-U(z)}\,dz\lt\infty\). Write \(c\) for its minimizer.</p>
+    \(Z=\int_{\mathbb R^d}e^{-U(z)}\,dz\lt\infty\). Write \(x_\star\) for its minimizer.</p>
   </div>
   <div class="paper-assumption" id="assumption-a2">
     <p><strong>A2.</strong> There are constants \(R\gt0\) and \(\mu\gt0\) such that
@@ -87,14 +87,14 @@ INTRO = r"""
     <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_lower">Rotating this example</a>
     gives a sharp lower bound from any starting point.</p>
   </div>
-  <p id="gap-class">For the <a href="#matching">main comparison</a>, \(\mathcal G_d(c)\)
-  consists of the potentials satisfying A1 and A2 with mode \(c\) and
+  <p id="gap-class">For the <a href="#matching">main comparison</a>, \(\mathcal G_d(x_\star)\)
+  consists of the potentials satisfying A1 and A2 with mode \(x_\star\) and
   \(L=1,\ \mu=1/8,\ R=8\). The required gap is then at least \(2\).
   The normalized class of <a href="strong-convex.html#matching">Project 11</a>
   has strong convexity modulus \(1/4\) and \(L=1\), so it lies inside
-  \(\mathcal G_d(c)\). The flat example makes this inclusion strict.</p>
+  \(\mathcal G_d(x_\star)\). The flat example makes this inclusion strict.</p>
   <h3>What the count measures</h3>
-  <p>Write \(\pi(dz)=Z^{-1}e^{-U(z)}\,dz\), so \(c\) is the mode of \(\pi\).
+  <p>Write \(\pi(dz)=Z^{-1}e^{-U(z)}\,dz\), so \(x_\star\) is the mode of \(\pi\).
   Start at \(X_0=x_0\in\mathbb R^d\) and use one positive step \(h\) throughout, with independent
   standard Gaussian innovations.</p>
   \[X_{n+1}=X_n-h\nabla U(X_n)+\sqrt{2h}\,\xi_{n+1}.\]
@@ -109,36 +109,37 @@ INTRO = r"""
   the count is \(\Theta_{d,U,x_0}(\varepsilon^{-1}\log(1/\varepsilon))\) as
   \(\varepsilon\downarrow0\). Its constants can depend on the target.
   Combining A1 with <a href="#assumption-a2">A2</a> gives the uniform upper bound
-  below and the matching worst-case order on \(\mathcal G_d(c)\).</p>
+  below and the matching worst-case order on \(\mathcal G_d(x_\star)\).</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Class</th><th>Start</th><th>Dependence on dimension and error</th></tr></thead>
     <tbody>
       <tr><td><a href="../../WassersteinMixing/exposition/index.html#main-results">Project 10</a> · \(C^2\) with \(\alpha I\preceq\nabla^2 U\preceq\beta I\) for fixed \(0\lt\alpha\le\beta\)</td>
         <td>Any \(x_0\)</td>
-        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right)\)
+        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right)\right)\)
         for \(0\lt\varepsilon\le\sqrt d/32\)</td></tr>
-      <tr><td>A1 alone, \(L\le1\)</td><td>\(x_0=c\)</td>
+      <tr><td>A1 alone, \(L\le1\)</td><td>\(x_0=x_\star\)</td>
         <td><a href="#obstruction">Unbounded</a> even at fixed \(d,\varepsilon\)</td></tr>
       <tr><td>A1 and A2, fixed \(L,\mu,R\)</td>
         <td>Any \(x_0\)</td>
-        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\left(1+\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right)\right)\)
+        <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\left(1+\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right)\right)\right)\)
         for \(0\lt\varepsilon\le\sqrt d\)</td></tr>
-      <tr><td><a href="#matching">Worst case</a> over \(\mathcal G_d(c)\)</td>
+      <tr><td><a href="#matching">Worst case</a> over \(\mathcal G_d(x_\star)\)</td>
         <td>Any \(x_0\)</td>
-        <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right)\)
+        <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right)\right)\)
         for \(0\lt\varepsilon\le\sqrt d/32\)</td></tr>
-      <tr><td><a href="#flat-mode">One flat direction</a> perpendicular to \(x_0-c\) and \(d-1\) Gaussian coordinates</td><td>Any \(x_0\)</td>
-        <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right)\)
+      <tr><td><a href="#flat-mode">One flat direction</a> perpendicular to \(x_0-x_\star\) and \(d-1\) Gaussian coordinates</td><td>Any \(x_0\)</td>
+        <td>\(\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right)\right)\)
         for \(d\ge2,\ 0\lt\varepsilon\le\sqrt d/32\)</td></tr>
     </tbody>
   </table></div>
   <p class="small">The comparison concerns powers and logarithms of dimension and accuracy.
   For absolute error \(\varepsilon\), use tolerance \(\sqrt\alpha\,\varepsilon\) in
   <a href="../../WassersteinMixing/Theorem.lean">Project 10</a>. The lower Hessian bound
-  and the Gibbs identity \(\mathbb E_\pi\langle\nabla U(Y),Y-c\rangle=d\) give
-  \(\mathbb E_\pi\|Y-c\|^2\le d/\alpha\). Its bias estimate and the triangle inequality
-  then give \(W_2(\delta_{x_0},\pi_h)=O(\sqrt d+\|x_0-c\|)\).
+  and the Gibbs identity \(\mathbb E_\pi\langle\nabla U(Y),Y-x_\star\rangle=d\) give
+  \(\mathbb E_\pi\|Y-x_\star\|^2\le d/\alpha\). Its bias estimate and the triangle inequality
+  then give \(W_2(\delta_{x_0},\pi_h)=O(\sqrt d+\|x_0-x_\star\|)\).
   That theorem also permits general initial laws with finite second moment.</p>
+  <p>The Lean statements below use <code>c</code> for the minimizer \(x_\star\).</p>
 </section>
 """
 
@@ -148,7 +149,7 @@ RESULTS = [
 <p>Under <a href="#assumption-a1">A1</a> and <a href="#assumption-a2">A2</a>,
 for every \(x_0\in\mathbb R^d\) and \(0\lt\varepsilon\le\sqrt d\),</p>
 \[N_{U,x_0}(\varepsilon)\le C\frac{\sqrt d}{\varepsilon}
-\left(1+\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right)\right).\]
+\left(1+\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right)\right).\]
 <p>The <a href="#constants">constant</a> \(C=C(L,\mu/2,R)\) is independent of
 the dimension, mode and starting point.</p>
 <p id="long-secants">From A1 and A2 we
@@ -162,28 +163,28 @@ At \(R=0\) the inequality is strong convexity. For \(R\gt0\) it implies A2
 with midpoint parameter \(m/4\) at distance \(2R\).</p>
 """),
     ('matching', 'Theorem 3 · Matching worst-case counts from any point', 'Theorem', 'matching_from_point', r"""
-<p>Fix \(d\ge1\) and any \(c,x_0\in\mathbb R^d\). Take the supremum over the
-<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#decl-gapClass">class \(\mathcal G_d(c)\)</a>
+<p>Fix \(d\ge1\) and any \(x_\star,x_0\in\mathbb R^d\). Take the supremum over the
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#decl-gapClass">class \(\mathcal G_d(x_\star)\)</a>
 defined by A1 and A2 with \(L=1,\ \mu=1/8,\ R=8\), so every chord of length
 \(8\) has midpoint gap at least \(2\).
 For \(0\lt\varepsilon\le\sqrt d/32\),</p>
 \[\begin{aligned}
-\sup_{U\in\mathcal G_d(c)} N_{U,x_0}(\varepsilon)&\ge\frac{\sqrt d}{32\varepsilon}
-\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right),\\
-\sup_{U\in\mathcal G_d(c)} N_{U,x_0}(\varepsilon)&\le C_*\frac{\sqrt d}{\varepsilon}
-\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).
+\sup_{U\in\mathcal G_d(x_\star)} N_{U,x_0}(\varepsilon)&\ge\frac{\sqrt d}{32\varepsilon}
+\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right),\\
+\sup_{U\in\mathcal G_d(x_\star)} N_{U,x_0}(\varepsilon)&\le C_*\frac{\sqrt d}{\varepsilon}
+\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right).
 \end{aligned}\]
 <p>Here \(C_*=2C(1,1/16,8)\). The
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Translation.html#decl-translated_lower">translated Gaussian</a>
-with potential \(U_c(z)=\|z-c\|^2/2\) gives the lower bound for every start and tolerance
+with potential \(U_{x_\star}(z)=\|z-x_\star\|^2/2\) gives the lower bound for every start and tolerance
 in this range. Its midpoint gap at distance \(8\) equals \(8\).</p>
-<p>Holding \(x_0\) fixed while moving \(c\) arbitrarily far away makes the lower
+<p>Holding \(x_0\) fixed while moving \(x_\star\) arbitrarily far away makes the lower
 bound diverge. Thus taking the supremum over all modes would give
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Translation.html#decl-unbounded_from_point">infinite cost</a>
 even with these fixed smoothness and gap parameters.</p>
 """),
     ('flat-mode', 'Sharpness at a flat minimum', 'Witness', 'data', r"""
-<p>For \(d\ge2\), set \(x_0=c=0\). With coordinates indexed from zero, let</p>
+<p>For \(d\ge2\), set \(x_0=x_\star=0\). With coordinates indexed from zero, let</p>
 \[V(z)=\tfrac12\|z\|^2-\sqrt{1+z_0^2}+1.\]
 <p>For every \(0\lt\varepsilon\le\sqrt d/32\),</p>
 \[N_{V,0}(\varepsilon)\ge\frac{\sqrt d}{128\varepsilon}
@@ -195,14 +196,14 @@ holds with \(m=1/2,\ R=4\), so the midpoint gap at distance
 \(\mathcal G_d(0)\), and the <a href="#matching">upper bound</a> applies.
 At the mode the worst-case order therefore remains sharp even when we exclude
 all strongly convex potentials.</p>
-<p>For arbitrary \(x_0,c\), choose a unit vector \(e\) perpendicular to
-\(x_0-c\). The
+<p>For arbitrary \(x_0,x_\star\), choose a unit vector \(e\) perpendicular to
+\(x_0-x_\star\). The
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_lower">rotated example</a>
-\(V_{c,e}(z)=\|z-c\|^2/2-\sqrt{1+\langle e,z-c\rangle^2}+1\)
-belongs to \(\mathcal G_d(c)\) and has no positive strong convexity modulus.
+\(V_{x_\star,e}(z)=\|z-x_\star\|^2/2-\sqrt{1+\langle e,z-x_\star\rangle^2}+1\)
+belongs to \(\mathcal G_d(x_\star)\) and has no positive strong convexity modulus.
 For the same range of tolerances, this single choice of \(e\) gives</p>
-\[N_{V_{c,e},x_0}(\varepsilon)\ge\frac{\sqrt d}{96\varepsilon}
-\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
+\[N_{V_{x_\star,e},x_0}(\varepsilon)\ge\frac{\sqrt d}{96\varepsilon}
+\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right).\]
 <p>For a second example, <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html">the radial potential</a>
 \((\sqrt{1+\|z\|^2}-1)^2/2\) has zero curvature in every direction at zero.
 The upper bound applies in all positive dimensions.</p>
@@ -212,10 +213,10 @@ The upper bound applies in all positive dimensions.</p>
 there is a unique invariant probability law \(\pi_h\). Its bias satisfies</p>
 \[b h\sqrt d\ \le\ W_2(\pi_h,\pi)\ \le\ B h\sqrt d.\]
 <p>For every \(x_0\in\mathbb R^d\) and \(n\ge0\),</p>
-\[W_2(\mathcal L(X_n),\pi_h)\le A(\sqrt d+\|x_0-c\|)\,e^{-rnh}.\]
+\[W_2(\mathcal L(X_n),\pi_h)\le A(\sqrt d+\|x_0-x_\star\|)\,e^{-rnh}.\]
 <p>The triangle inequality therefore gives, for every integer \(N\ge0\),</p>
 \[\sup_{n\ge N}W_2(\mathcal L(X_n),\pi)
- \le A(\sqrt d+\|x_0-c\|)e^{-rNh}+Bh\sqrt d.\]
+ \le A(\sqrt d+\|x_0-x_\star\|)e^{-rNh}+Bh\sqrt d.\]
 <p>The <a href="#constants">coefficients</a> depend only on \(L,m,R\).
 The starting point affects only the decaying term.</p>
 """),
@@ -260,7 +261,7 @@ For \(d\ge3\) and \(v\ge d\), keep the slow Gaussian block \(U_v\) in
 \(d-1\) dimensions and put a term with linear tails in the first coordinate.</p>
 \[\widetilde U_v(s,z)=\sqrt{1+s^2}+U_v(z).\]
 <p>This <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-data">product satisfies A1</a>
-with \(L=1\) and \(c=0\). Far along the first axis the function
+with \(L=1\) and \(x_\star=0\). Far along the first axis the function
 \(\sqrt{1+s^2}\) approaches \(s\), so its
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-no_gap">midpoint gaps approach zero</a>
 for each fixed chord length. The
@@ -285,7 +286,7 @@ For \(0\lt\varepsilon\le\sqrt d\), reserve at most half the tolerance for
 bias. The same step works for every starting point. Only the count depends on \(x_0\).
 Every iterate from \(N\) onward meets the tolerance with</p>
 \[h=\min\!\left(H,\frac{\varepsilon}{2B\sqrt d}\right),\qquad
-N=\left\lceil\frac{1}{rh}\log\!\left(\frac{A(\sqrt d+\|x_0-c\|)}{\varepsilon-Bh\sqrt d}\right)\right\rceil_+.\]
+N=\left\lceil\frac{1}{rh}\log\!\left(\frac{A(\sqrt d+\|x_0-x_\star\|)}{\varepsilon-Bh\sqrt d}\right)\right\rceil_+.\]
 <p>Here \(\lceil z\rceil_+=\max(0,\lceil z\rceil)\).
 The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Point.html#decl-Regular.sufficient_from_point">integer certificate</a>
 is sufficient. The optimal count can be smaller.</p>
@@ -338,19 +339,19 @@ distance. Iterate over blocks and sum the
 from <a href="convex.html#stationary-quadrature">Project 13</a>. Their fourth-moment coefficient is bounded by \(G\sqrt d\),
 so the geometric sum costs \(Bh\sqrt d\).</p>
 <h3>4. Compare the stationary radial identities</h3>
-<p>Write \(J(z)=\langle\nabla U(z),z-c\rangle\). The Gibbs identity and one
+<p>Write \(J(z)=\langle\nabla U(z),z-x_\star\rangle\). The Gibbs identity and one
 stationary Euler step give</p>
 \[\mathbb E_\pi J=d,\qquad
   \mathbb E_{\pi_h}J=d+\tfrac h2\mathbb E_{\pi_h}\|\nabla U\|^2.\]
-<p>Both laws have second moment about \(c\) at most \(Sd\). Cauchy–Schwarz gives
+<p>Both laws have second moment about \(x_\star\) at most \(Sd\). Cauchy–Schwarz gives
 \(\mathbb E_{\pi_h}\|\nabla U\|^2\ge d/S\), and the difference between the
 expectations of \(J\) is at most \(2L\sqrt{Sd}\,W_2(\pi_h,\pi)\).
 This yields the lower bias.</p>
 <h3>5. Keep the initial distance explicit</h3>
 <p>Couple the chain from \(x_0\) to one starting in \(\pi_h\).
 The second moment bound and the contraction estimate give the transient prefactor</p>
-\[\frac{2}{\sqrt q}\sqrt{\|x_0-c\|^2+Sd}
-\ \le\ A(\sqrt d+\|x_0-c\|).\]
+\[\frac{2}{\sqrt q}\sqrt{\|x_0-x_\star\|^2+Sd}
+\ \le\ A(\sqrt d+\|x_0-x_\star\|).\]
 <p>Solving the <a href="#bias">error bound</a> for \(N\) gives the
 <a href="#constants">step and count</a>. Since \(\varepsilon-Bh\sqrt d\ge\varepsilon/2\)
 and \(1/h\le\max(1/H,2B)\sqrt d/\varepsilon\),
@@ -358,19 +359,19 @@ and \(1/h\le\max(1/H,2B)\sqrt d/\varepsilon\),
 adds at most one step to the positive part of the real-valued bound.
 This gives the <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Point.html#decl-Regular.count_from_point">count from any point</a>.</p>
 <h3>6. A translated Gaussian forces the distance term</h3>
-<p>For \(U_c(z)=\|z-c\|^2/2\), steps \(h\ge2\) have unbounded second moments.
+<p>For \(U_{x_\star}(z)=\|z-x_\star\|^2/2\), steps \(h\ge2\) have unbounded second moments.
 For \(0\lt h\lt2\), the mean displacement and covariance at step \(N\) are</p>
-\[(1-h)^N(x_0-c),\qquad \frac{1-(1-h)^{2N}}{1-h/2}\,I_d.\]
+\[(1-h)^N(x_0-x_\star),\qquad \frac{1-(1-h)^{2N}}{1-h/2}\,I_d.\]
 <p>The limiting standard deviation \((1-h/2)^{-1/2}\) exceeds one by at least
 \(h/4\), so persistent accuracy requires \(h\sqrt d\le4\varepsilon\).
 When \(\varepsilon\le\sqrt d/32\), this gives \(h\le1/8\).
 At step \(N\), the mean and the centered root mean square radius must each
 be within \(\varepsilon\) of their target values. This gives the
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Translation.html#decl-translated_constraints">two necessary inequalities</a></p>
-\[\|x_0-c\|(1-h)^N\le\varepsilon,\qquad \sqrt d(1-h)^{2N}\le4\varepsilon.\]
-<p>Adding gives \((\sqrt d+\|x_0-c\|)(1-h)^{2N}\le5\varepsilon\).
-Since \(-\log(1-h)\le2h\) and \((\sqrt d+\|x_0-c\|)/\varepsilon\ge32\gt5^2\),</p>
-\[8hN\ge\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
+\[\|x_0-x_\star\|(1-h)^N\le\varepsilon,\qquad \sqrt d(1-h)^{2N}\le4\varepsilon.\]
+<p>Adding gives \((\sqrt d+\|x_0-x_\star\|)(1-h)^{2N}\le5\varepsilon\).
+Since \(-\log(1-h)\le2h\) and \((\sqrt d+\|x_0-x_\star\|)/\varepsilon\ge32\gt5^2\),</p>
+\[8hN\ge\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right).\]
 <p>Combining this with the step restriction proves the
 <a href="#matching">lower bound</a>. The upper bound follows from
 <a href="#one-scale">the midpoint gap</a> because the logarithm is at least one.</p>
@@ -396,21 +397,21 @@ forces \(ha\le4\varepsilon\). At the proposed count \(N\), the same comparison
 requires \((1-h)^{2N}\le4\varepsilon/a\). These conditions give the
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/WitnessBlock.html">Gaussian block lower bound</a>.
 Since \(a\ge\sqrt d/2\), it gives the stated constant \(1/128\) in full dimension.</p>
-<p>For arbitrary \(x_0,c\) in dimension \(d\ge2\), choose a unit vector \(e\) perpendicular to
-\(x_0-c\). Rotate and translate the example to</p>
-\[V_{c,e}(z)=\tfrac12\|z-c\|^2-\sqrt{1+\langle e,z-c\rangle^2}+1.\]
+<p>For arbitrary \(x_0,x_\star\) in dimension \(d\ge2\), choose a unit vector \(e\) perpendicular to
+\(x_0-x_\star\). Rotate and translate the example to</p>
+\[V_{x_\star,e}(z)=\tfrac12\|z-x_\star\|^2-\sqrt{1+\langle e,z-x_\star\rangle^2}+1.\]
 <p>The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_data">change of coordinates</a>
-preserves the midpoint gaps and puts the mode at \(c\).
+preserves the midpoint gaps and puts the mode at \(x_\star\).
 The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-projected_lower">Gaussian block on \(e^\perp\)</a>
 carries the full initial displacement. Since \(a\ge\sqrt d/2\), the range
 \(0\lt\varepsilon\le\sqrt d/32\) ensures \(\varepsilon\le a/16\). The
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Translation.html#decl-translated_block_lower">mean and variance estimates</a>
 give \(h\le 8\varepsilon/\sqrt d\le1/4\) and</p>
-\[(\sqrt d+\|x_0-c\|)(1-h)^{2N}\le 8\varepsilon+\varepsilon=9\varepsilon.\]
+\[(\sqrt d+\|x_0-x_\star\|)(1-h)^{2N}\le 8\varepsilon+\varepsilon=9\varepsilon.\]
 <p>Since \(9^3\le32^2\), dividing the logarithm's argument by nine leaves
 at least one third of its logarithm. Using \(-\log(1-h)\le2h\) yields</p>
-\[N_{V_{c,e},x_0}(\varepsilon)\ge\frac{\sqrt d}{96\varepsilon}
-\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
+\[N_{V_{x_\star,e},x_0}(\varepsilon)\ge\frac{\sqrt d}{96\varepsilon}
+\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right).\]
 <p>The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_lower">lower bound for every start</a>
 in <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsubsection.3.7.2">§3.7.2 of the preprint</a>
 uses one direction \(e\) for the entire tolerance range.</p>

@@ -27,7 +27,7 @@ The three projects share one preprint, *Matching Wasserstein Bounds for the Unad
 
 Assume $m$-strong convexity and an $L$-Lipschitz gradient for $m,L>0$.
 The [assumptions](StrongConvex/Contraction.lean) imply a finite Gibbs
-partition function and a unique mode $c$. For $0<h\le\min(1,1/L)$ the
+partition function and a unique mode $x_\star$. For $0<h\le\min(1,1/L)$ the
 [main bounds](StrongConvex/Counts.lean) give a unique invariant law $\pi_h$ and
 
 $$
@@ -55,11 +55,11 @@ The [worked example](exposition/strict-convex.html#why-weaker) has gap at
 least four at distance eight and zero curvature at the origin.
 Lean proves [the separation in every positive dimension](StrictConvex/Example.lean).
 
-Fix the mode $c$ and any starting point $x_0$. Over targets satisfying A1
+Fix the mode $x_\star$ and any starting point $x_0$. Over targets satisfying A1
 with a 1-Lipschitz gradient and A2 with a midpoint gap of at least 2 at
 distance 8, the sharp worst-case
 count is
-$\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\lVert x_0-c\rVert}{\varepsilon}\right)\right)$
+$\Theta\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\lVert x_0-x_\star\rVert}{\varepsilon}\right)\right)$
 for $d\ge1$ and $0<\varepsilon\le\sqrt d/32$.
 The [step](StrictConvex/Point.lean) works for every start.
 A [translated Gaussian](StrictConvex/Translation.lean) forces the logarithmic

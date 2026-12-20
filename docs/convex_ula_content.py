@@ -70,10 +70,11 @@ and for every \(N\ge0\),</p>
 \]
 <p>The minimum exists for every \(\varepsilon&gt;0\). To specify the
 <a href="../../docs/modules/UnadjustedLangevin/Convex/ColdWindow.html#decl-convex_ula_cold_window">accuracy interval</a>,
-take any minimizer \(c\) of \(U\) and use the bound \(L\) in A1. Set</p>
+take any minimizer \(x_\star\) of \(U\) and use the bound \(L\) in A1.
+The Lean theorem <code>A1.ula_explicit</code> calls this minimizer <code>c</code>. Set</p>
 \[
  \begin{gathered}
- R^2=\int\|y-c\|^2\,\pi(dy),\\
+ R^2=\int\|y-x_\star\|^2\,\pi(dy),\\
  D=\frac{4LR^3}{d^2},\qquad
  \varepsilon_0=\min\{1,1/(LD)\}.
  \end{gathered}
@@ -169,12 +170,12 @@ RELATED = r"""
   Theorem 10 and Proposition 11</a> work in Rényi divergence with large initial variance and a
   separate step restriction for radial targets. Our <a href="#cold-lower">point-start proof</a>
   recovers the logarithm by tracking the probability near the prescribed \(x\).</p>
-  <p>For \(\pi=N(c,H^{-1})\), <a href="https://proceedings.mlr.press/v75/wibisono18a.html">Wibisono,
+  <p>For \(\pi=N(x_\star,H^{-1})\), <a href="https://proceedings.mlr.press/v75/wibisono18a.html">Wibisono,
   Example 2</a> gives the stationary bias coefficient \(\sqrt{\operatorname{tr}H}/4\).
   <a href="https://arxiv.org/abs/2108.00682">Durmus and Eberle, Example 19</a> treat the standard Gaussian.
   <a href="https://arxiv.org/abs/2610.12052">Perbost et al., Theorem 1</a> analyze Gaussian error at
   a prescribed step proportional to \(\log(N)/N\). Our <a href="#gaussian-spectrum">count formula</a>
-  optimizes over all positive fixed steps and accounts for the direction of \(x-c\).</p>
+  optimizes over all positive fixed steps and accounts for the direction of \(x-x_\star\).</p>
   <details><summary>Stationary bias and earlier first-order calculations</summary>
     <p><a href="https://arxiv.org/abs/hep-lat/9205008">Kronfeld, equation (3.8)</a> derives the formal
     first correction to the Euler equilibrium density. For weak expansions of expectations see
@@ -280,8 +281,8 @@ FINITE = r"""
     </details>
   </article>
   <details class="proof-step" id="score"><summary>A sharper necessary step bound under A1</summary>
-    <p>For any center \(c\) put \(I=\int\|\nabla U(y)\|^2\,\pi(dy)\),
-    \(S=\int\|y-c\|^2\,\pi(dy)\), and</p>
+    <p>For any center \(z_0\) put \(I=\int\|\nabla U(y)\|^2\,\pi(dy)\),
+    \(S=\int\|y-z_0\|^2\,\pi(dy)\), and</p>
     \[
       b_0=\frac{I}{\sqrt{4I+4Ld+L^2 S}+L\sqrt S}.
     \]
@@ -289,16 +290,16 @@ FINITE = r"""
     \(W_2(\pi_h,\pi)\ge b_0\min\{h,1/L\}\). If \(\varepsilon&lt;b_0/L\),
     <a href="../Convex/ScoreBias.lean">every successful fixed step</a>
     satisfies \(h\le\varepsilon/b_0\), including steps outside the range of the
-    upper bound. With the center used for the radius in Theorem 6,
+    upper bound. With \(z_0=x_\star\) as in Theorem 6,
     <a href="../Convex/ScoreBiasCount.lean">\(D b_0\ge1\)</a>.</p>
     <p>For a sharper small-step result, set
-    \(g_c(y)=\langle\nabla U(y),y-c\rangle\) and
-    \(J_c^2=\int\|Dg_c(y)\|^2\,\pi(dy)\), using the almost everywhere derivative.
+    \(g_{z_0}(y)=\langle\nabla U(y),y-z_0\rangle\) and
+    \(J_{z_0}^2=\int\|Dg_{z_0}(y)\|^2\,\pi(dy)\), using the almost everywhere derivative.
     The <a href="../Convex/ScoreBiasLimit.lean">first variation bound</a> is</p>
     \[
-       \liminf_{h\downarrow0}\frac{W_2(\pi_h,\pi)}{h}\ge\frac{I}{2J_c}.
+       \liminf_{h\downarrow0}\frac{W_2(\pi_h,\pi)}{h}\ge\frac{I}{2J_{z_0}}.
     \]
-    <p>For a quadratic centered at \(c\), this
+    <p>For a quadratic potential, taking \(z_0=x_\star\) in this bound
     <a href="../Convex/ScoreBiasGaussian.lean">attains the exact Gaussian slope</a>.</p>
   </details>
   <details class="proof-step" id="coefficient"><summary>When is there a single leading coefficient?</summary>
@@ -380,14 +381,14 @@ EXAMPLES = r"""
   </article>
   <article class="proof-step" id="gaussian-spectrum">
     <h3>Exact leading cost for every positive definite Gaussian precision</h3>
-    <p>Let \(U(y)=\tfrac12\langle H(y-c),y-c\rangle\) with \(H\) symmetric
+    <p>Let \(U(y)=\tfrac12\langle H(y-x_\star),y-x_\star\rangle\) with \(H\) symmetric
     positive definite. In an orthonormal eigenbasis, let \(\alpha_i\) be
-    the eigenvalues and \(u_i\) the coordinates of \(x-c\). Define</p>
+    the eigenvalues and \(u_i\) the coordinates of \(x-x_\star\). Define</p>
     \[
       b=\frac{\sqrt{\operatorname{tr}H}}4,\qquad
       r_x=\min_i\begin{cases}\alpha_i &amp; u_i\ne0,\\2\alpha_i &amp; u_i=0.\end{cases}
     \]
-    <p>For every fixed \(H,c,x\), the
+    <p>For every fixed \(H,x_\star,x\), the
     <a href="../../docs/modules/UnadjustedLangevin/Convex/DiagonalPrecision.html#decl-bias_limit">stationary bias</a>
     and <a href="../../docs/modules/UnadjustedLangevin/Convex/DiagonalPrecision.html#decl-count_limit">optimal count</a>
     satisfy</p>
@@ -404,7 +405,7 @@ EXAMPLES = r"""
   </article>
   <article class="proof-step" id="gaussian">
     <h3>Why the target scale matters</h3>
-    <p>For \(H=\alpha I\), \(\|c\|=1\), and \(x=0\), the coefficient is
+    <p>For \(H=\alpha I\), \(\|x_\star\|=1\), and \(x=0\), the coefficient is
     \(\sqrt{d/\alpha}/4\). Fixing \(\alpha=1\) recovers the
     \(\sqrt d/4\) coefficient. Allowing \(\alpha\downarrow0\) makes the
     <a href="../Convex/ColdBudgetSup.lean">count unbounded</a> even at fixed
@@ -448,16 +449,16 @@ PROOF = r"""
     <a href="../../docs/modules/UnadjustedLangevin/Convex/GridQuadrature.html">fourth-moment quadrature estimate</a>.
     <a href="../Convex/RootSecant.lean">Synchronous coupling</a> propagates the
     resulting <a href="../../docs/modules/UnadjustedLangevin/Convex/StationaryBlock.html#decl-convex_ula_gibbs_weighted_block_defect">\(O(h)\) block error</a>.</p>
-    <p>For the reverse inequality set \(g_c(y)=\langle y-c,\nabla U(y)\rangle\),
-    with \(c\) a minimizer. Integration by parts for the
+    <p>For the reverse inequality set \(g_{x_\star}(y)=\langle y-x_\star,\nabla U(y)\rangle\),
+    with \(x_\star\) a minimizer. Integration by parts for the
     <a href="../../docs/modules/UnadjustedLangevin/Convex/LowerBias.html#decl-convex_gibbs_integral_radial_score">Gibbs law</a>
     and stationarity of the <a href="../../docs/modules/UnadjustedLangevin/Convex/LowerBias.html#decl-convex_ula_invariant_radial_score">ULA second moment</a>
     give</p>
     \[
-      \int g_c\,d\pi=d,\qquad
-      \int g_c\,d\pi_h=d+\frac h2\int\|\nabla U\|^2\,d\pi_h .
+      \int g_{x_\star}\,d\pi=d,\qquad
+      \int g_{x_\star}\,d\pi_h=d+\frac h2\int\|\nabla U\|^2\,d\pi_h .
     \]
-    <p>For small \(h\), the second moment about \(c\) stays bounded under \(\pi_h\).
+    <p>For small \(h\), the second moment about \(x_\star\) stays bounded under \(\pi_h\).
     Cauchy–Schwarz in the second identity therefore bounds the gradient integral
     away from zero. Under a coupling the difference of the two left sides is at most
     a constant times the root mean square distance, by Lipschitz continuity of \(\nabla U\).
@@ -494,11 +495,11 @@ PROOF = r"""
   <article class="proof-step" id="cold-lower">
     <h3><a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.4.4">Cold-start lower bounds</a></h3>
     <p>Take \(0&lt;\varepsilon\le\varepsilon_0\). A successful step keeps the second
-    moment about \(c\) below \((R+\varepsilon)^2\) from iteration \(N\) onwards.
+    moment about \(x_\star\) below \((R+\varepsilon)^2\) from iteration \(N\) onwards.
     Expanding the update gives</p>
     \[
-      \mathbb E\|X_{n+1}-c\|^2-\mathbb E\|X_n-c\|^2
-      =2h(d-\mathbb E g_c(X_n))+h^2\mathbb E\|\nabla U(X_n)\|^2 .
+      \mathbb E\|X_{n+1}-x_\star\|^2-\mathbb E\|X_n-x_\star\|^2
+      =2h(d-\mathbb E g_{x_\star}(X_n))+h^2\mathbb E\|\nabla U(X_n)\|^2 .
     \]
     <p>Coupling \(X_n\) with the Gibbs law controls the first term.
     For \(h&gt;D\varepsilon\) the positive term forces a uniform increase
@@ -550,10 +551,10 @@ PROOF = r"""
     after adjusting constants for larger tolerances.</p>
   </article>
   <details class="proof-step" id="reference"><summary>Comparing the actual gradient along a cold trajectory</summary>
-    <p>For a quadratic reference \(V(y)=\alpha\|y-c\|^2/2\) with \(\alpha&gt;0\),
-    suppose for every \(0&lt;h\le H\le1/\alpha\) and all \(n\) that</p>
+    <p>Let \(V(y)=\alpha\|y-x_\star^V\|^2/2\) with \(\alpha&gt;0\).
+    Its minimizer \(x_\star^V\) need not minimize \(U\). Suppose for every \(0&lt;h\le H\le1/\alpha\) and all \(n\) that</p>
     \[
-       \left(\mathbb E\|\nabla U(X_n)-\alpha(X_n-c)\|^2\right)^{1/2}\le M .
+       \left(\mathbb E\|\nabla U(X_n)-\alpha(X_n-x_\star^V)\|^2\right)^{1/2}\le M .
     \]
     <p>Using <a href="../Convex/ColdComparison.lean">the same noise</a> in both
     chains bounds their distance by \(M/\alpha\). Taking long times and

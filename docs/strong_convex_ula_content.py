@@ -15,9 +15,9 @@ INTRO = r"""
   <p class="subtitle">How small must the step be, and how many gradient evaluations does ULA need from a given starting point?</p>
   <p>Every target in this class has stationary bias of order \(h\sqrt d\).
   This forces a cost of at least order \(\sqrt d/\varepsilon\) from
-  <strong>any point</strong>. In the worst case, for a fixed mode \(c\) and any prescribed
+  <strong>any point</strong>. In the worst case, for a fixed mode \(x_\star\) and any prescribed
   start \(x_0\), the matching upper and lower bounds have order</p>
-  \[\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
+  \[\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right).\]
   <p>The logarithm is necessary even when the chain starts at the mode. Its role for a single
   fixed target is treated separately below.</p>
   """ + ula_preprint_details(STRONG_ULA_PAGE, 2, 1, 2) + r"""
@@ -42,7 +42,7 @@ INTRO = r"""
     For \(m,L\gt0\), the function \(U-m\|\cdot\|^2/2\) is convex and the gradient \(g=\nabla U\) satisfies
     \(\|g(x)-g(y)\|\le L\|x-y\|\) for all \(x,y\).</p>
   </div>
-  <p>Quadratic growth gives a unique minimizer \(c\) and a finite positive normalizing constant
+  <p>Quadratic growth gives a unique minimizer \(x_\star\) and a finite positive normalizing constant
   for \(\pi(dy)=Z^{-1}e^{-U(y)}\,dy\).
   <a href="../../docs/modules/UnadjustedLangevin/StrongConvex/Contraction.html#decl-A1.target">Proof of these consequences</a>.
   In dimension comparisons \(m,L\) stay fixed. No bound on the initial distance is needed.</p>
@@ -67,13 +67,14 @@ INTRO = r"""
   initial probability. For every point \(x_0\) and
   \(0\lt\varepsilon\le\sqrt d\min\{1,b/L,1/(2\sqrt L)\}\),</p>
   \[\frac{b\sqrt d}{8L\varepsilon}\le N_{U,x_0}(\varepsilon)\le
-  C\frac{\sqrt d}{\varepsilon}\left(1+\log\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
+  C\frac{\sqrt d}{\varepsilon}\left(1+\log\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right).\]
   <h3>Theorem 2 · When is the logarithm necessary?</h3>
   <p>For a <a href="#fixed-target">fixed target and start</a>, the exact order as
   \(\varepsilon\downarrow0\) is \(\varepsilon^{-1}\log(1/\varepsilon)\), with constants allowed to depend on the target.
   For the <a href="#matching">worst case</a> at \(m=1/4,L=1\) and prescribed mode,
   the logarithm in the upper bound is necessary with a dimension-independent coefficient.
   These two statements have different quantifiers.</p>
+  <p>The Lean statements below use <code>c</code> for the minimizer \(x_\star\).</p>
 </section>
 """
 
@@ -82,7 +83,7 @@ RESULTS = [
       <p>For \(0\lt h\le H\), the unique stationary law has error between
       \(bh\sqrt d\) and \(Bh\sqrt d\). At each \(n\ge0\) the distance to that law satisfies</p>
       \[W_2(\delta_{x_0}Q_h^n,\pi_h)\le
-        \big(\|x_0-c\|+\sqrt{2d/m}\big)e^{-mnh}.\]
+        \big(\|x_0-x_\star\|+\sqrt{2d/m}\big)e^{-mnh}.\]
       <p>The existence, uniqueness and convergence estimates extend to \(h\le1/L\).
       The <a href="../../docs/modules/UnadjustedLangevin/StrongConvex/Bias.html#decl-stationary_bias_lower">lower bias bound</a>
       applies to any invariant probability at any positive step.</p>"""),
@@ -97,7 +98,7 @@ RESULTS = [
       steps to spread. The step restriction gives</p>
       \[N_{U,x_0}(\varepsilon)\ge\frac{b\sqrt d}{8L\varepsilon}.\]
       <p>The upper bound holds for all \(0\lt\varepsilon\le\sqrt d\).
-      With \(D_0=\sqrt d+\|x_0-c\|\) it reads</p>
+      With \(D_0=\sqrt d+\|x_0-x_\star\|\) it reads</p>
       \[N_{U,x_0}(\varepsilon)\le C\frac{\sqrt d}{\varepsilon}
         \big(1+\log(D_0/\varepsilon)\big).\]"""),
     ('fixed-target', 'Theorem 2 · Fix the dimension, target and start', 'Counts', 'A1.fixed_target', r"""
@@ -108,18 +109,18 @@ RESULTS = [
       lower bound in Theorem 1 has a different purpose. It keeps the dependence on
       dimension explicit for every target.</p>"""),
     ('matching', 'Theorem 2 · Fix the mode and take the worst case', 'Counts', 'matching_from_point', r"""
-      <p>Let \(\mathcal S_d(c)\) contain all A1 potentials with \(m=1/4,L=1\)
-      and mode \(c\). For any \(c,x_0\) and \(0\lt\varepsilon\le\sqrt d/32\), put</p>
-      \[F=\frac{\sqrt d}{\varepsilon}\log\frac{\sqrt d+\|x_0-c\|}{\varepsilon}.\]
+      <p>Let \(\mathcal S_d(x_\star)\) contain all A1 potentials with \(m=1/4,L=1\)
+      and mode \(x_\star\). For any \(x_\star,x_0\) and \(0\lt\varepsilon\le\sqrt d/32\), put</p>
+      \[F=\frac{\sqrt d}{\varepsilon}\log\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}.\]
       <p>Then, with \(C\) evaluated at these parameters,</p>
-      \[\frac F{32}\le\sup_{U\in\mathcal S_d(c)}N_{U,x_0}(\varepsilon)\le 2CF.\]
-      <p>The Gaussian with mean \(c\) and identity covariance supplies the lower bound for every starting point.</p>"""),
+      \[\frac F{32}\le\sup_{U\in\mathcal S_d(x_\star)}N_{U,x_0}(\varepsilon)\le 2CF.\]
+      <p>The Gaussian with mean \(x_\star\) and identity covariance supplies the lower bound for every starting point.</p>"""),
 ]
 
 CONSTANTS = r"""
 <section class="section" id="constants">
   <h2>Step size and constants</h2>
-  <p>For \(0\lt\varepsilon\le\sqrt d\), set \(D_0=\sqrt d+\|x_0-c\|\) and</p>
+  <p>For \(0\lt\varepsilon\le\sqrt d\), set \(D_0=\sqrt d+\|x_0-x_\star\|\) and</p>
   \[\begin{aligned}
   A&=1+\sqrt{2/m},\\
   G&=L\big((3L^2)^{1/4}+\sqrt2\,3^{1/4}\big),\\
@@ -140,16 +141,16 @@ PROOF = r"""
 <section class="section" id="mathematical-proof">
   <h2>Proof</h2>
   <h3>1. A radial test detects the stationary bias</h3>
-  <p>Put \(J(x)=\langle x-c,g(x)\rangle\). Since \(g(c)=0\), strong convexity and
-  Cauchy–Schwarz give \(J(x)\ge m\|x-c\|^2\) and \(\|g(x)\|^2\ge mJ(x)\).
+  <p>Put \(J(x)=\langle x-x_\star,g(x)\rangle\). Since \(g(x_\star)=0\), strong convexity and
+  Cauchy–Schwarz give \(J(x)\ge m\|x-x_\star\|^2\) and \(\|g(x)\|^2\ge mJ(x)\).
   Integration by parts against \(e^{-U}\) gives
-  \(\mathbb E_\pi J=d\) and hence \(\mathbb E_\pi\|Y-c\|^2\le d/m\).</p>
+  \(\mathbb E_\pi J=d\) and hence \(\mathbb E_\pi\|Y-x_\star\|^2\le d/m\).</p>
   <p>For \(X\sim\nu\) let \(a=\mathbb E J(X)\), \(q^2=\mathbb E\|g(X)\|^2\) and
-  \(M=\mathbb E\|X-c\|^2\). Write \(M^+\) for the same moment after one update.
+  \(M=\mathbb E\|X-x_\star\|^2\). Write \(M^+\) for the same moment after one update.
   Expanding the square and using the centered, independent noise gives</p>
   \[M^+-M=2h(d-a)+h^2q^2.\]
   <p>For any coupling with \(Y\sim\pi\), expand \(J(X)-J(Y)\) as the sum of
-  \(\langle X-Y,g(X)\rangle\) and \(\langle Y-c,g(X)-g(Y)\rangle\).
+  \(\langle X-Y,g(X)\rangle\) and \(\langle Y-x_\star,g(X)-g(Y)\rangle\).
   Cauchy–Schwarz and the Lipschitz bound, followed by the infimum over couplings, give</p>
   \[|a-d|\le (q+L\sqrt{d/m})W_2(\nu,\pi).\]
   <p>At stationarity, \(a-d=hq^2/2\) and \(q^2\ge ma\ge md\).
@@ -222,12 +223,12 @@ PROOF = r"""
   · <a href="../../docs/modules/UnadjustedLangevin/Convex/ColdTheorem.html#decl-A1.ula_bounds">Convex theorem</a>.</p>
 
   <h3>6. A Gaussian forces the worst-case logarithm</h3>
-  <p>Take \(U(z)=\|z-c\|^2/2\). Success forces \(0\lt h\lt2\) because the variance
-  otherwise diverges. The mean displacement is \((1-h)^n(x_0-c)\) and the covariance is \(v_n I_d\), with</p>
+  <p>Take \(U(z)=\|z-x_\star\|^2/2\). Success forces \(0\lt h\lt2\) because the variance
+  otherwise diverges. The mean displacement is \((1-h)^n(x_0-x_\star)\) and the covariance is \(v_n I_d\), with</p>
   \[v_n=\frac{1-(1-h)^{2n}}{1-h/2},\qquad
-    W_2^2(\delta_{x_0}Q_h^n,\pi)=(1-h)^{2n}\|x_0-c\|^2+d(\sqrt{v_n}-1)^2.\]
+    W_2^2(\delta_{x_0}Q_h^n,\pi)=(1-h)^{2n}\|x_0-x_\star\|^2+d(\sqrt{v_n}-1)^2.\]
   <p>Taking the limit along a successful tail gives \(h\le4\varepsilon/\sqrt d\le1/8\).
-  At step \(N\), the mean term bounds \((1-h)^N\|x_0-c\|\) by \(\varepsilon\).
+  At step \(N\), the mean term bounds \((1-h)^N\|x_0-x_\star\|\) by \(\varepsilon\).
   The variance term gives \((1-h)^{2N}\le h/2+2\varepsilon/\sqrt d\).
   Consequently \(D_0(1-h)^{2N}\le5\varepsilon\).
   Since \(D_0/\varepsilon\ge32\) and \(-\log(1-h)\le2h\), this yields
