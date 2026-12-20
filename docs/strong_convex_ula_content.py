@@ -1,6 +1,6 @@
 """Project 11. Matching Wasserstein bounds for strongly convex potentials."""
 
-from build_site import HELPERS, commands, declaration_header, proof_diagram, shell, toolbar
+from build_site import HELPERS, commands, declaration_header, proof_diagram, shell, toolbar, ula_preprint_details
 from report_citations import citation_panel
 
 STRONG_ULA_PAGE = 'UnadjustedLangevin/exposition/strong-convex.html'
@@ -20,9 +20,7 @@ INTRO = r"""
   \[\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
   <p>The logarithm is necessary even when the chain starts at the mode. Its role for a single
   fixed target is treated separately below.</p>
-  <p class="small">Preprint by Omer Deniz Akyildiz · <a href="preprint/strong-convex-ula.pdf">PDF</a>
-  · <a href="preprint/strong-convex-ula.tex" download>LaTeX source</a>
-  · <a href="preprint/strong-convex-ula.pdf#nameddest=theorem.1">Main result (Theorem 1)</a></p>
+  """ + ula_preprint_details(STRONG_ULA_PAGE, 2, 1, 2) + r"""
 </header>
 <nav class="jump-nav" aria-label="On this page">
   <a href="#main-results">Theorem 1</a>
@@ -251,7 +249,7 @@ PROOF = r"""
   <p><a href="https://arxiv.org/abs/2608.02430">Pedrotti and Whalley, Theorem 1</a>
   give an upper bound of order \(h\sqrt d\) under continuous Hessian bounds. A1 requires
   only differentiability, strong convexity and a Lipschitz gradient.
-  The <a href="preprint/strong-convex-ula.pdf#nameddest=section.2">full comparison in Section 2</a>
+  The <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.2.2">full comparison in Section 2.2</a>
   also covers weak expansions, moment identities, other initializations and accuracy criteria.</p>
 </section>
 """

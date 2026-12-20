@@ -1,6 +1,6 @@
 """Project 12. Dimension dependence of ULA for strictly convex potentials."""
 
-from build_site import HELPERS, commands, declaration_header, proof_diagram, shell, toolbar
+from build_site import HELPERS, commands, declaration_header, proof_diagram, shell, toolbar, ula_preprint_details
 from report_citations import citation_panel
 
 STRICT_ULA_PAGE = 'UnadjustedLangevin/exposition/strict-convex.html'
@@ -22,9 +22,7 @@ INTRO = r"""
   shows why this distance matters. In dimension \(d\ge2\) the same order holds
   even if we exclude every strongly convex potential. The key is to choose a
   <a href="#flat-mode">flat direction perpendicular to the initial displacement</a>.</p>
-  <p class="small">Preprint by Omer Deniz Akyildiz · <a href="preprint/strict-convex-ula.pdf">PDF</a>
-  · <a href="preprint/strict-convex-ula.tex" download>LaTeX source</a>
-  · <a href="preprint/strict-convex-ula.pdf#nameddest=theorem.1">Main result (Theorem 1)</a></p>
+  """ + ula_preprint_details(STRICT_ULA_PAGE, 3, 3, 4, 5) + r"""
 </header>
 <nav class="jump-nav" aria-label="On this page">
   <a href="#main-results">Assumptions and results</a>
@@ -163,7 +161,7 @@ inequality for any \(m\gt0,\ R\ge0\), with \(C=C(L,m,R)\). We call these
 At \(R=0\) the inequality is strong convexity. For \(R\gt0\) it implies A2
 with midpoint parameter \(m/4\) at distance \(2R\).</p>
 """),
-    ('matching', 'Theorem 1. Matching worst-case counts from any point', 'Theorem', 'matching_from_point', r"""
+    ('matching', 'Theorem 3 · Matching worst-case counts from any point', 'Theorem', 'matching_from_point', r"""
 <p>Fix \(d\ge1\) and any \(c,x_0\in\mathbb R^d\). Take the supremum over the
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#decl-gapClass">class \(\mathcal G_d(c)\)</a>
 defined by A1 and A2 with \(L=1,\ \mu=1/8,\ R=8\), so every chord of length
@@ -209,7 +207,7 @@ For the same range of tolerances, this single choice of \(e\) gives</p>
 \((\sqrt{1+\|z\|^2}-1)^2/2\) has zero curvature in every direction at zero.
 The upper bound applies in all positive dimensions.</p>
 """),
-    ('bias', 'Stationary bias and convergence from a point', 'Point', 'Regular.point_bounds', r"""
+    ('bias', 'Theorem 5 · Stationary bias and convergence from a point', 'Point', 'Regular.point_bounds', r"""
 <p>For every <a href="#long-secants">regular target</a> and \(0\lt h\le H=\min(1/2,1/(4L))\),
 there is a unique invariant probability law \(\pi_h\). Its bias satisfies</p>
 \[b h\sqrt d\ \le\ W_2(\pi_h,\pi)\ \le\ B h\sqrt d.\]
@@ -221,7 +219,7 @@ there is a unique invariant probability law \(\pi_h\). Its bias satisfies</p>
 <p>The <a href="#constants">coefficients</a> depend only on \(L,m,R\).
 The starting point affects only the decaying term.</p>
 """),
-    ('necessary', 'What every point start requires', 'Count', 'Regular.count_lower', r"""
+    ('necessary', 'Theorem 5 · What every point start requires', 'Count', 'Regular.count_lower', r"""
 <p>For each <a href="#long-secants">regular target</a> set \(S=R^2+2/m\) and \(D=4L(\sqrt S+1)^3\).
 At every \(0\lt\varepsilon\le\sqrt d\), any fixed step achieving persistent
 accuracy must satisfy \(h\le D\varepsilon/\sqrt d\).</p>
@@ -232,7 +230,7 @@ accuracy must satisfy \(h\le D\varepsilon/\sqrt d\).</p>
 This lower bound is uniform over the class. The extra logarithm in the
 <a href="#matching">sharp worst-case bound</a> comes from an explicit example.</p>
 """),
-    ('obstruction', 'Why qualitative strictness is insufficient', 'Obstruction', 'flatAxis_matching', r"""
+    ('obstruction', 'Theorem 4 · Why qualitative strictness is insufficient', 'Obstruction', 'flatAxis_matching', r"""
 <p>Under <a href="#assumption-a1">A1 alone</a>, the cost can be arbitrarily large
 even from the mode. In dimension \(d=k+2\), take \(v\ge d\), \(x_0=0\) and</p>
 \[U_v(z)=\frac{z_0^2}{2v}+\frac12\sum_{i=1}^{d-1}z_i^2.\]
@@ -256,7 +254,7 @@ N_{U_v,0}(\varepsilon)&\le\frac{v\sqrt d}{2\varepsilon}
 <p>Taking \(v=d\) adds a factor of \(d\) even though the initial distance is
 \(W_2(\delta_0,\pi)=\sqrt{2d-1}\). Taking \(v=4^d\) gives exponential cost at
 fixed accuracy. Both families lose the uniform gap required by A2.</p>
-<p>In <a href="preprint/strict-convex-ula.pdf#nameddest=section.2">Section 2 of the preprint</a>
+<p>In <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.3.2">Section 3.2 of the preprint</a>
 each member of a second family fails A2 at <em>every</em> distance.
 For \(d\ge3\) and \(v\ge d\), keep the slow Gaussian block \(U_v\) in
 \(d-1\) dimensions and put a term with linear tails in the first coordinate.</p>
@@ -414,7 +412,7 @@ at least one third of its logarithm. Using \(-\log(1-h)\le2h\) yields</p>
 \[N_{V_{c,e},x_0}(\varepsilon)\ge\frac{\sqrt d}{96\varepsilon}
 \log\!\left(\frac{\sqrt d+\|x_0-c\|}{\varepsilon}\right).\]
 <p>The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_lower">lower bound for every start</a>
-in <a href="preprint/strict-convex-ula.pdf#nameddest=subsection.7.2">§7.2 of the preprint</a>
+in <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsubsection.3.7.2">§3.7.2 of the preprint</a>
 uses one direction \(e\) for the entire tolerance range.</p>
 <p>For comparison, the <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Lower.html">unit Gaussian</a>
 at unit starting displacement gives a lower bound of

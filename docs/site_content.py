@@ -2,7 +2,7 @@
 from pathlib import Path
 from references import reference_notice, DEVELOPMENTS, PAPERS
 from build_site import (E, LIBRARIES, relative, module_page, anchor, shell,
-                        toolbar, commands, proof_diagram, declaration_header, code)
+                        toolbar, commands, proof_diagram, declaration_header, code, ula_preprint_link)
 
 
 def node(identifier, row, col, file, title, detail, parents=(), final=False):
@@ -356,7 +356,7 @@ def project_document(notes, catalog=None):
            '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
            f'<h2><a href="{STRONG_ULA_PAGE}">Unadjusted Langevin under Strong Convexity · Matching Bounds</a></h2>'
            '<p>How small must the step be for each target? A lower bound on stationary bias gives a necessary step size and a minimum gradient count from every point.</p></div>'
-           '<div class="entry-meta"><p class="entry-source"><a href="UnadjustedLangevin/exposition/preprint/strong-convex-ula.pdf">Preprint (PDF)</a></p>'
+           f'<div class="entry-meta"><p class="entry-source">{ula_preprint_link(page, 2)}</p>'
            '<p class="card-scope">Strong convexity and a Lipschitz gradient give matching bounds on bias and worst-case cost.</p>'
            f'<p><a href="{STRONG_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
            f'<a href="{STRONG_ULA_PAGE}#bias">Stationary bias</a> · '
@@ -365,7 +365,7 @@ def project_document(notes, catalog=None):
            '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
            f'<h2><a href="{STRICT_ULA_PAGE}">Unadjusted Langevin under Strict Convexity</a></h2>'
            '<p>A uniform midpoint gap at one distance gives matching worst-case counts from any starting point. The distance to the mode enters only through a logarithm.</p></div>'
-           '<div class="entry-meta"><p class="entry-source"><a href="UnadjustedLangevin/exposition/preprint/strict-convex-ula.pdf">Preprint (PDF)</a></p>'
+           f'<div class="entry-meta"><p class="entry-source">{ula_preprint_link(page, 3)}</p>'
            '<p class="card-scope">Strict convexity alone allows arbitrarily slow convergence even in fixed dimension.</p>'
            f'<p><a href="{STRICT_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
            f'<a href="{STRICT_ULA_PAGE}#matching">Matching bounds</a> · '
@@ -374,7 +374,7 @@ def project_document(notes, catalog=None):
            '<div class="entry-main"><div class="eyebrow">Wasserstein distance</div>'
            f'<h2><a href="{CONVEX_ULA_PAGE}">Unadjusted Langevin under Convexity</a></h2>'
            '<p>Matching cold-start bounds for fixed-step ULA, with an exact iteration count for a target with linear tails.</p></div>'
-           '<div class="entry-meta"><p class="entry-source"><a href="UnadjustedLangevin/exposition/preprint/convex-ula.pdf">Preprint (PDF)</a></p>'
+           f'<div class="entry-meta"><p class="entry-source">{ula_preprint_link(page, 4)}</p>'
            '<p class="card-scope">The theorem assumes convexity, a Lipschitz gradient, and a normalizable Gibbs target.</p>'
            f'<p><a href="{CONVEX_ULA_PAGE}#mathematical-proof">Read the proof</a> · '
            f'<a href="{CONVEX_ULA_PAGE}#lean-first-order">Exact Lean statement</a></p></div></article>'
