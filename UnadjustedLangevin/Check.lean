@@ -622,3 +622,14 @@ standard logical axioms, never on `sorryAx` or an added mathematical axiom. -/
 #print axioms ULA.StrictConvex.Witness.rotated_data
 #print axioms ULA.StrictConvex.Witness.rotated_count
 #print axioms ULA.StrictConvex.Witness.rotated_lower
+
+-- Matching Wasserstein bounds, examples and comparisons.
+#print axioms ULA.StrongConvex.half_step_variance
+#print axioms ULA.StrongConvex.unit_gaussian_count_limit
+#print axioms ULA.StrictConvex.translated_flatCore
+#print axioms ULA.StrictConvex.strongClass_ssubset_gapClass
+#print axioms ULA.StrictConvex.bounded_shift
+#print axioms ULA.StrictConvex.matching_without_strong
+#print axioms ULA.Convex.inversePosterior_count
+#print axioms ULA.Convex.spherical_count_lower
+#print axioms ULA.Convex.spherical_fourth_moment

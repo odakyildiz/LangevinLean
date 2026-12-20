@@ -106,8 +106,8 @@ def verify_convex_ula_page(doc):
     assert {'main-results', 'assumption-a1', 'proof-map', 'lean-statements', 'lean-first-order', 'related-work', 'examples',
             'inverse-problems', 'gaussian', 'mathematical-proof', 'stationary-quadrature',
             'cold-lower', 'verification'} <= set(doc.ids), 'Missing convex ULA section'
-    anchors = {'theorem.6', 'subsubsection.4.1.1', 'subsubsection.4.1.2',
-               'subsection.4.2', 'subsection.4.3', 'subsection.4.4'}
+    anchors = {'theorem.6', 'subsection.4.1', 'subsection.A.2',
+               'subsection.9.1', 'subsection.8.1', 'subsection.8.2'}
     verify_preprint_links(doc, 13, anchors)
     statements = [(block['data-source'], block['data-declaration']) for block in doc.blocks
                   if block['data-role'] == 'statement']
@@ -200,7 +200,7 @@ def verify():
             assert 'Project 13' in ''.join(doc.text)
             verify_convex_ula_page(doc)
         elif path == STRONG_ULA_PAGE:
-            verify_preprint_links(doc, 11, {'theorem.1', 'theorem.2', 'subsection.2.2'})
+            verify_preprint_links(doc, 11, {'theorem.1', 'theorem.2', 'subsection.A.1'})
             assert 'Project 11' in ''.join(doc.text)
             assert {'main-results', 'assumption-a1', 'lean-statements', 'mathematical-proof',
                     'constants', 'proof-map', 'verification', 'related-work'} <= set(doc.ids)
@@ -210,15 +210,15 @@ def verify():
             assert '../../docs/modules/UnadjustedLangevin/StrongConvex/Bias.html#decl-stationary_bias_lower' in doc.links
         elif path == STRICT_ULA_PAGE:
             verify_preprint_links(doc, 12, {'theorem.3', 'theorem.4', 'theorem.5',
-                                            'subsection.3.2', 'subsubsection.3.7.2'})
+                                            'subsection.3.2', 'subsubsection.7.7.2'})
             for proof in ('Projection.html#decl-projection_count', 'Rotation.html#decl-rotated_lower',
                           'Product.html#decl-no_gap', 'Product.html#decl-unbounded_no_gap'):
                 assert '../../docs/modules/UnadjustedLangevin/StrictConvex/' + proof in doc.links, (
                     f'Missing Project 12 example proof {proof}')
             assert [i for i in doc.ids if i.startswith('assumption-')] == [
-                'assumption-a1', 'assumption-a2'], 'Expected Project 12 assumptions A1 then A2'
+                'assumption-a1', 'assumption-a2'], 'Expected Project 12 assumptions 2 then 3'
             assert [i for i in doc.ids if i in {'assumption-a2', 'why-weaker', 'gap-class'}] == [
-                'assumption-a2', 'why-weaker', 'gap-class'], 'Show the flat example between A2 and the normalized class'
+                'assumption-a2', 'why-weaker', 'gap-class'], 'Show the flat example between Assumption 3 and the normalized class'
             assert {'#assumption-a1', '#assumption-a2', '#why-weaker', '#long-secants',
                     '../../docs/modules/UnadjustedLangevin/StrictConvex/Gap.html#decl-strongConvex_iff_all_midpointGaps',
                     '../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_midpoint',

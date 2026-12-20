@@ -1,5 +1,5 @@
 # GitHub Pages snapshot
 
-Source commit: `383b4107a9e9aa4a9265d36cf2042db92fc271a0`.
+Source commit: `21fe4402945a92c6ff5ab1f0d14c30efffaa8701`.
 
 Proof citations link to the relevant webpages. Line-numbered manuscript views are available in HTML. The export omits `papers/`, `.lake/` and `.github/`.
