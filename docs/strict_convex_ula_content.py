@@ -26,7 +26,7 @@ INTRO = r"""
 </header>
 <nav class="jump-nav" aria-label="On this page">
   <a href="#main-results">Assumptions and results</a>
-  <a href="#why-weaker">Why A2 is weaker</a>
+  <a href="#why-weaker">Why Assumption 3 is weaker</a>
   <a href="#matching">Matching bounds</a>
   <a href="#obstruction">Counterexample</a>
   <a href="#constants">Step and constants</a>
@@ -39,20 +39,20 @@ INTRO = r"""
 <section class="section" id="main-results">
   <h2>Assumptions and results</h2>
   <div class="paper-assumption" id="assumption-a1">
-    <p><strong>A1.</strong> Let \(d\ge1\). The potential \(U:\mathbb R^d\to\mathbb R\) is strictly convex and
+    <p><strong>Assumption 2.</strong> Let \(d\ge1\). The potential \(U:\mathbb R^d\to\mathbb R\) is strictly convex and
     differentiable. Its gradient is \(L\)-Lipschitz for some \(L\gt0\), and
     \(Z=\int_{\mathbb R^d}e^{-U(z)}\,dz\lt\infty\). Write \(x_\star\) for its minimizer.</p>
   </div>
   <div class="paper-assumption" id="assumption-a2">
-    <p><strong>A2.</strong> There are constants \(R\gt0\) and \(\mu\gt0\) such that
+    <p><strong>Assumption 3.</strong> There are constants \(R\gt0\) and \(\mu\gt0\) such that
     for all \(y,z\in\mathbb R^d\) with \(\|y-z\|=R\), the midpoint gap satisfies</p>
     <div style="font-size: min(1em, 3.95vw)">
     \[\frac{U(y)+U(z)}2-U\!\left(\frac{y+z}2\right)\ge\frac{\mu R^2}{4}.\]
     </div>
   </div>
   <div id="why-weaker">
-    <h3>Why A2 is weaker than strong convexity</h3>
-    <p>Strict convexity gives a positive gap for each chord. A2 picks <strong>one length</strong>
+    <h3>Why Assumption 3 is weaker than strong convexity</h3>
+    <p>Strict convexity gives a positive gap for each chord. Assumption 3 fixes <strong>one length</strong>
     \(R\) and requires the same positive lower bound for every chord of that length,
     wherever it lies and in every direction. For uniform bounds we fix \(L,\mu,R\)
     across targets and dimensions.</p>
@@ -66,7 +66,7 @@ INTRO = r"""
     <p>Its second derivative \(U''(x)=1-(1+x^2)^{-3/2}\) is positive except at zero.
     Thus \(U'\) increases strictly on every interval and \(U\) is strictly convex.
     Since \(U''(0)=0\), no positive strong convexity modulus works.
-    Also \(U''\le1\) and \(U(x)\ge x^2/2-|x|\), so A1 holds with \(L=1\).</p>
+    Also \(U''\le1\) and \(U(x)\ge x^2/2-|x|\), so Assumption 2 holds with \(L=1\).</p>
     <p>Now take any \(x,y\) with \(|x-y|=8\). The quadratic contributes
     \(8^2/8=8\) to the gap. The function \(f(x)=\sqrt{1+x^2}\) satisfies
     \(|f'(x)|=|x|/\sqrt{1+x^2}\le1\). Each endpoint lies four units from the
@@ -74,7 +74,7 @@ INTRO = r"""
     midpoint value by at most \(4\). Subtracting \(f\) leaves a
     <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_midpoint">midpoint gap</a>
     of at least \(8-4=4\ge2\). Thus
-    <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_separates">A2 holds without strong convexity</a>
+    <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Example.html#decl-flatCore_separates">Assumption 3 holds without strong convexity</a>
     for \(\mu=1/8,\ R=8\).</p>
     <p>On a shorter interval \([-a,a]\), divide the midpoint gap by the squared distance \(4a^2\).
     The ratio is \(a^2/(8(\sqrt{1+a^2}+1)^2)\), which tends to zero as \(a\) tends to zero.
@@ -88,7 +88,7 @@ INTRO = r"""
     gives a sharp lower bound from any starting point.</p>
   </div>
   <p id="gap-class">For the <a href="#matching">main comparison</a>, \(\mathcal G_d(x_\star)\)
-  consists of the potentials satisfying A1 and A2 with mode \(x_\star\) and
+  consists of the potentials satisfying Assumptions 2 and 3 with mode \(x_\star\) and
   \(L=1,\ \mu=1/8,\ R=8\). The required gap is then at least \(2\).
   The normalized class of <a href="strong-convex.html#matching">Project 11</a>
   has strong convexity modulus \(1/4\) and \(L=1\), so it lies inside
@@ -103,12 +103,12 @@ INTRO = r"""
   \[N_{U,x_0}(\varepsilon)=\min\{N:\exists h\gt0,\ \forall n\ge N,\quad
       W_2(\mathcal L(X_n),\pi)\le\varepsilon\}.\]
   <p>The tolerance is absolute Euclidean distance. A single early crossing does
-  not suffice. Under <a href="#assumption-a1">A1 alone</a> the minimum exists.
+  not suffice. Under <a href="#assumption-a1">Assumption 2 alone</a>, the minimum exists.
   By <a href="convex.html#main-results">Project 13</a>, for a
   <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#decl-fixed_target">fixed target and point</a>
   the count is \(\Theta_{d,U,x_0}(\varepsilon^{-1}\log(1/\varepsilon))\) as
   \(\varepsilon\downarrow0\). Its constants can depend on the target.
-  Combining A1 with <a href="#assumption-a2">A2</a> gives the uniform upper bound
+  Adding the gap in <a href="#assumption-a2">Assumption 3</a> gives the uniform upper bound
   below and the matching worst-case order on \(\mathcal G_d(x_\star)\).</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Class</th><th>Start</th><th>Dependence on dimension and error</th></tr></thead>
@@ -117,9 +117,9 @@ INTRO = r"""
         <td>Any \(x_0\)</td>
         <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right)\right)\)
         for \(0\lt\varepsilon\le\sqrt d/32\)</td></tr>
-      <tr><td>A1 alone, \(L\le1\)</td><td>\(x_0=x_\star\)</td>
+      <tr><td>Assumption 2 alone, \(L\le1\)</td><td>\(x_0=x_\star\)</td>
         <td><a href="#obstruction">Unbounded</a> even at fixed \(d,\varepsilon\)</td></tr>
-      <tr><td>A1 and A2, fixed \(L,\mu,R\)</td>
+      <tr><td>Assumptions 2 and 3, fixed \(L,\mu,R\)</td>
         <td>Any \(x_0\)</td>
         <td>\(O\!\left(\frac{\sqrt d}{\varepsilon}\left(1+\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right)\right)\right)\)
         for \(0\lt\varepsilon\le\sqrt d\)</td></tr>
@@ -139,33 +139,34 @@ INTRO = r"""
   \(\mathbb E_\pi\|Y-x_\star\|^2\le d/\alpha\). Its bias estimate and the triangle inequality
   then give \(W_2(\delta_{x_0},\pi_h)=O(\sqrt d+\|x_0-x_\star\|)\).
   That theorem also permits general initial laws with finite second moment.</p>
-  <p>The Lean statements below use <code>c</code> for the minimizer \(x_\star\).</p>
+  <p>In Lean, <code>one_scale_from_point</code> lists the hypotheses of Assumption 2 separately.
+  It uses <code>MidpointGap</code> for Assumption 3 and <code>c</code> for the minimizer \(x_\star\).</p>
 </section>
 """
 
 # Each result is paired with the header extracted from the compiled source.
 RESULTS = [
     ('one-scale', 'A uniform gap at one distance', 'Theorem', 'one_scale_from_point', r"""
-<p>Under <a href="#assumption-a1">A1</a> and <a href="#assumption-a2">A2</a>,
+<p>Under <a href="#assumption-a1">Assumption 2</a> and <a href="#assumption-a2">Assumption 3</a>,
 for every \(x_0\in\mathbb R^d\) and \(0\lt\varepsilon\le\sqrt d\),</p>
 \[N_{U,x_0}(\varepsilon)\le C\frac{\sqrt d}{\varepsilon}
 \left(1+\log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right)\right).\]
 <p>The <a href="#constants">constant</a> \(C=C(L,\mu/2,R)\) is independent of
 the dimension, mode and starting point.</p>
-<p id="long-secants">From A1 and A2 we
+<p id="long-secants">From Assumptions 2 and 3, we
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Gap.html">derive the long-secant inequality</a>
 with \(m=\mu/2\). For every \(\|u-v\|\ge R\),</p>
 \[\langle\nabla U(u)-\nabla U(v),u-v\rangle\ge m\|u-v\|^2.\]
-<p>The bias, convergence and count bounds also hold directly under A1 and this
+<p>The bias, convergence and count bounds also hold directly under Assumption 2 and this
 inequality for any \(m\gt0,\ R\ge0\), with \(C=C(L,m,R)\). We call these
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Bounds.html#decl-Regular">regular targets</a>.
-At \(R=0\) the inequality is strong convexity. For \(R\gt0\) it implies A2
+At \(R=0\) the inequality is strong convexity. For \(R\gt0\) it implies Assumption 3
 with midpoint parameter \(m/4\) at distance \(2R\).</p>
 """),
     ('matching', 'Theorem 3 · Matching worst-case counts from any point', 'Theorem', 'matching_from_point', r"""
 <p>Fix \(d\ge1\) and any \(x_\star,x_0\in\mathbb R^d\). Take the supremum over the
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Theorem.html#decl-gapClass">class \(\mathcal G_d(x_\star)\)</a>
-defined by A1 and A2 with \(L=1,\ \mu=1/8,\ R=8\), so every chord of length
+defined by Assumptions 2 and 3 with \(L=1,\ \mu=1/8,\ R=8\), so every chord of length
 \(8\) has midpoint gap at least \(2\).
 For \(0\lt\varepsilon\le\sqrt d/32\),</p>
 \[\begin{aligned}
@@ -192,7 +193,7 @@ even with these fixed smoothness and gap parameters.</p>
 <p>On the first axis this is the <a href="#why-weaker">one-dimensional example</a>
 above, so no positive strong convexity modulus works. The long-secant condition
 holds with \(m=1/2,\ R=4\), so the midpoint gap at distance
-\(8\) is at least \(2\). Thus \(V\) satisfies A1 and A2 with the parameters of
+\(8\) is at least \(2\). Thus \(V\) satisfies Assumptions 2 and 3 with the parameters of
 \(\mathcal G_d(0)\), and the <a href="#matching">upper bound</a> applies.
 At the mode the worst-case order therefore remains sharp even when we exclude
 all strongly convex potentials.</p>
@@ -232,14 +233,14 @@ This lower bound is uniform over the class. The extra logarithm in the
 <a href="#matching">sharp worst-case bound</a> comes from an explicit example.</p>
 """),
     ('obstruction', 'Theorem 4 · Why qualitative strictness is insufficient', 'Obstruction', 'flatAxis_matching', r"""
-<p>Under <a href="#assumption-a1">A1 alone</a>, the cost can be arbitrarily large
+<p>Under <a href="#assumption-a1">Assumption 2 alone</a>, the cost can be arbitrarily large
 even from the mode. In dimension \(d=k+2\), take \(v\ge d\), \(x_0=0\) and</p>
 \[U_v(z)=\frac{z_0^2}{2v}+\frac12\sum_{i=1}^{d-1}z_i^2.\]
-<p>Every \(U_v\) satisfies A1 with optimal gradient Lipschitz constant one.
+<p>Every \(U_v\) satisfies Assumption 2 with optimal gradient Lipschitz constant one.
 Its smallest precision is \(1/v\). For any \(R\gt0\), the chord from \(0\)
 to \(Re_0\) along the first coordinate has gap</p>
 \[\frac{U_v(0)+U_v(Re_0)}2-U_v(Re_0/2)=\frac{R^2}{8v}.\]
-<p>Thus <a href="#assumption-a2">A2</a> would require
+<p>Thus <a href="#assumption-a2">Assumption 3</a> would require
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Obstruction.html#decl-flatAxis_gap_cap">\(\mu\le1/(2v)\)</a>
 at <em>every</em> choice of distance. Each potential is strongly convex, yet
 no common positive \(\mu\) works as \(v\) grows. Likewise,
@@ -254,13 +255,13 @@ N_{U_v,0}(\varepsilon)&\le\frac{v\sqrt d}{2\varepsilon}
 \end{aligned}\]
 <p>Taking \(v=d\) adds a factor of \(d\) even though the initial distance is
 \(W_2(\delta_0,\pi)=\sqrt{2d-1}\). Taking \(v=4^d\) gives exponential cost at
-fixed accuracy. Both families lose the uniform gap required by A2.</p>
+fixed accuracy. Both families lose the uniform gap required by Assumption 3.</p>
 <p>In <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.3.2">Section 3.2 of the preprint</a>
-each member of a second family fails A2 at <em>every</em> distance.
+each member of a second family fails Assumption 3 at <em>every</em> distance.
 For \(d\ge3\) and \(v\ge d\), keep the slow Gaussian block \(U_v\) in
 \(d-1\) dimensions and put a term with linear tails in the first coordinate.</p>
 \[\widetilde U_v(s,z)=\sqrt{1+s^2}+U_v(z).\]
-<p>This <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-data">product satisfies A1</a>
+<p>This <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-data">product satisfies Assumption 2</a>
 with \(L=1\) and \(x_\star=0\). Far along the first axis the function
 \(\sqrt{1+s^2}\) approaches \(s\), so its
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-no_gap">midpoint gaps approach zero</a>
@@ -270,7 +271,7 @@ for \(0\lt\varepsilon\le1/8\) survives projection onto the Gaussian block.</p>
 \[N_{\widetilde U_v,0}(\varepsilon)\ge N_{U_v,0}(\varepsilon)
 \ge\frac{v\sqrt{d-1}}{96\varepsilon}\log\!\left(\frac{\sqrt v}{\varepsilon}\right).\]
 <p>Thus the cost is
-<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-unbounded_no_gap">unbounded even among targets that fail A2 individually</a>.</p>
+<a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-unbounded_no_gap">unbounded even among targets that fail Assumption 3 individually</a>.</p>
 <p>At any fixed \(d\ge1,\varepsilon\gt0\), the
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Obstruction.html#decl-unbounded_at_mode">worst-case count is infinite</a>
 even from the minimizer under a unit smoothness ceiling.</p>
@@ -280,7 +281,7 @@ even from the minimizer under a unit smoothness ceiling.</p>
 CONSTANTS = r"""
 <section class="section" id="constants">
 <h2>Choosing a step and a count</h2>
-<p>Under A1 and A2 use \(m=\mu/2\). For a direct
+<p>Under Assumptions 2 and 3, use \(m=\mu/2\). For a direct
 <a href="#long-secants">long-secant bound</a> use its \(m,R\) instead.
 For \(0\lt\varepsilon\le\sqrt d\), reserve at most half the tolerance for
 bias. The same step works for every starting point. Only the count depends on \(x_0\).
@@ -309,7 +310,7 @@ PROOF = r"""
 <section class="section" id="mathematical-proof">
 <h2>How the dimension enters the proof</h2>
 <h3>1. Extract a uniform increase of the gradient</h3>
-<p>At distance \(R\), apply the two supporting planes from A1 to the midpoint. The gap in A2
+<p>At distance \(R\), apply the two supporting planes from Assumption 2 to the midpoint. The gap in Assumption 3
 gives \(\langle\nabla U(x)-\nabla U(y),x-y\rangle\ge\mu R^2\).
 Divide a longer segment into pieces of length \(R\) and a remainder.
 The full pieces cover at least half the length. The directional gradient is
@@ -413,7 +414,7 @@ at least one third of its logarithm. Using \(-\log(1-h)\le2h\) yields</p>
 \[N_{V_{x_\star,e},x_0}(\varepsilon)\ge\frac{\sqrt d}{96\varepsilon}
 \log\!\left(\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}\right).\]
 <p>The <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Rotation.html#decl-rotated_lower">lower bound for every start</a>
-in <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsubsection.3.7.2">§3.7.2 of the preprint</a>
+in <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsubsection.7.7.2">§7.7.2 of the preprint</a>
 uses one direction \(e\) for the entire tolerance range.</p>
 <p>For comparison, the <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Lower.html">unit Gaussian</a>
 at unit starting displacement gives a lower bound of
@@ -428,7 +429,7 @@ limit the step, while the first coordinate needs elapsed time of order
 \((s+\delta)^2\gt1+s^2\), so \(s\le f(s)\lt s+\delta\). The upper bound
 holds at both endpoints of \([s,s+R]\), and \(f(s+R/2)\ge s+R/2\).
 Consequently the midpoint gap is strictly less than \(\delta\).
-This <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-no_gap">violates A2</a>
+This <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-no_gap">violates Assumption 3</a>
 for each \(v\). Deleting the first coordinate
 <a href="../../docs/modules/UnadjustedLangevin/StrictConvex/Product.html#decl-projected_count">retains the slow Gaussian block</a>,
 so its lower bound still forces the cost to grow without limit as \(v\to\infty\).</p>
@@ -444,7 +445,7 @@ NODES = [
     ('Gap', 'Strictness at one distance', 'From midpoint gaps to long secants', ['Smoothing']),
     ('Bounds', 'Stationary and transient errors', 'Extract the dimension factor', ['Contraction', 'Mixing', 'Moment']),
     ('Lower', 'The isotropic Gaussian', 'Compare with a unit displacement', []),
-    ('Example', 'A flat minimum', 'Verify A2 without strong convexity', ['Gap']),
+    ('Example', 'A flat minimum', 'Verify Assumption 3 without strong convexity', ['Gap']),
     ('Count', 'Necessary step and count', 'Use the second moment bound', ['Bounds']),
     ('Rounding', 'Integer count', 'Keep the distance in the logarithm', []),
     ('WitnessTarget', 'One flat coordinate', 'Verify the lower example', ['Example']),
@@ -453,7 +454,7 @@ NODES = [
     ('Witness', 'A sharp lower bound', 'Start at a flat minimum', ['WitnessTarget', 'WitnessBlock']),
     ('Obstruction', 'An arbitrarily slow Gaussian', 'Test qualitative strictness alone', ['Gap']),
     ('Projection', 'Projecting the chain', 'Transfer a lower bound from a block', ['WitnessBlock']),
-    ('Product', 'Failure of A2 at every distance', 'Keep the slow Gaussian block', ['Obstruction', 'Projection']),
+    ('Product', 'Failure of Assumption 3 at every distance', 'Keep the slow Gaussian block', ['Obstruction', 'Projection']),
     ('Rotation', 'A flat direction for any start', 'Keep the entire displacement', ['Projection', 'Translation', 'Witness']),
     ('Theorem', 'Matching orders', 'Fix the mode and starting point', ['Point', 'Gap', 'Translation']),
 ]

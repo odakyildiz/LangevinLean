@@ -38,7 +38,7 @@ INTRO = r"""
 <section class="section" id="main-results">
   <h2>Assumptions and results</h2>
   <div class="paper-assumption" id="assumption-a1">
-    <p><strong>A1.</strong> Let \(d\ge1\). The potential \(U:\mathbb R^d\to\mathbb R\) is differentiable.
+    <p><strong>Assumption 1.</strong> Let \(d\ge1\). The potential \(U:\mathbb R^d\to\mathbb R\) is differentiable.
     For \(m,L\gt0\), the function \(U-m\|\cdot\|^2/2\) is convex and the gradient \(g=\nabla U\) satisfies
     \(\|g(x)-g(y)\|\le L\|x-y\|\) for all \(x,y\).</p>
   </div>
@@ -58,7 +58,7 @@ INTRO = r"""
   at zero, \(h=1/2\) gives an exact first sample, yet the second has covariance \(5I_d/4\).
   <a href="../../docs/modules/UnadjustedLangevin/StrongConvex/Counts.html#decl-single_hit">Proof of this example</a>.</p>
   <h3>Theorem 1 · Bounds for every target</h3>
-  <p>Under <a href="#assumption-a1">A1</a> set
+  <p>Under <a href="#assumption-a1">Assumption 1</a>, set
   \(b=m^{3/2}/(2(m+L))\) and \(H=\min\{1,1/L\}\).
   The positive constants <a href="#constants">\(B,C\)</a> depend only on \(m,L\).
   For \(0\lt h\le H\) there is a unique invariant law \(\pi_h\) and</p>
@@ -74,7 +74,8 @@ INTRO = r"""
   For the <a href="#matching">worst case</a> at \(m=1/4,L=1\) and prescribed mode,
   the logarithm in the upper bound is necessary with a dimension-independent coefficient.
   These two statements have different quantifiers.</p>
-  <p>The Lean statements below use <code>c</code> for the minimizer \(x_\star\).</p>
+  <p>The Lean statements below use <code>ULA.StrongConvex.A1</code> for Assumption 1
+  and <code>c</code> for the minimizer \(x_\star\).</p>
 </section>
 """
 
@@ -109,7 +110,7 @@ RESULTS = [
       lower bound in Theorem 1 has a different purpose. It keeps the dependence on
       dimension explicit for every target.</p>"""),
     ('matching', 'Theorem 2 · Fix the mode and take the worst case', 'Counts', 'matching_from_point', r"""
-      <p>Let \(\mathcal S_d(x_\star)\) contain all A1 potentials with \(m=1/4,L=1\)
+      <p>Let \(\mathcal S_d(x_\star)\) contain all potentials satisfying Assumption 1 with \(m=1/4,L=1\)
       and mode \(x_\star\). For any \(x_\star,x_0\) and \(0\lt\varepsilon\le\sqrt d/32\), put</p>
       \[F=\frac{\sqrt d}{\varepsilon}\log\frac{\sqrt d+\|x_0-x_\star\|}{\varepsilon}.\]
       <p>Then, with \(C\) evaluated at these parameters,</p>
@@ -152,7 +153,7 @@ PROOF = r"""
   <p>For any coupling with \(Y\sim\pi\), expand \(J(X)-J(Y)\) as the sum of
   \(\langle X-Y,g(X)\rangle\) and \(\langle Y-x_\star,g(X)-g(Y)\rangle\).
   Cauchy–Schwarz and the Lipschitz bound, followed by the infimum over couplings, give</p>
-  \[|a-d|\le (q+L\sqrt{d/m})W_2(\nu,\pi).\]
+  \[a-d\le (q+L\sqrt{d/m})W_2(\nu,\pi).\]
   <p>At stationarity, \(a-d=hq^2/2\) and \(q^2\ge ma\ge md\).
   The ratio \(q^2/(q+L\sqrt{d/m})\) is increasing for \(q\ge0\).
   Substitution gives \(W_2(\nu,\pi)\ge bh\sqrt d\).
@@ -248,9 +249,9 @@ PROOF = r"""
   study first-order bias of observables. Here the quadratic moment identity gives a positive
   discrepancy for every target and the coupling estimate converts it to \(W_2\).</p>
   <p><a href="https://arxiv.org/abs/2608.02430">Pedrotti and Whalley, Theorem 1</a>
-  give an upper bound of order \(h\sqrt d\) under continuous Hessian bounds. A1 requires
+  give an upper bound of order \(h\sqrt d\) under continuous Hessian bounds. Assumption 1 requires
   only differentiability, strong convexity and a Lipschitz gradient.
-  The <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.2.2">full comparison in Section 2.2</a>
+  The <a href="preprint/matching-wasserstein-ula.pdf#nameddest=subsection.A.1">full comparison in Appendix A.1</a>
   also covers weak expansions, moment identities, other initializations and accuracy criteria.</p>
 </section>
 """

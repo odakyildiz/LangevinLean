@@ -121,3 +121,4 @@ import UnadjustedLangevin.StrictConvex.Theorem
 import UnadjustedLangevin.StrongConvex.Counts
 import UnadjustedLangevin.StrictConvex.Product
 import UnadjustedLangevin.StrictConvex.Rotation
+import UnadjustedLangevin.Paper
